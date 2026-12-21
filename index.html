@@ -22,20 +22,21 @@ header{background:var(--green);color:white;position:sticky;top:0;z-index:5;box-s
 <div class="overlay" id="menuOverlay" onclick="outsideClose(event,'menuOverlay')"><div class="drawer"><div class="drawer-head"><div><small style="color:#728077">MENU</small><h2 id="menuTitle">Restaurant</h2></div><button class="close" onclick="closeOverlay('menuOverlay')">✕</button></div><div id="menuItems"></div></div></div>
 <div class="overlay" id="cartOverlay" onclick="outsideClose(event,'cartOverlay')"><div class="drawer"><div class="drawer-head"><h2>Your cart</h2><button class="close" onclick="closeOverlay('cartOverlay')">✕</button></div><div id="cartItems"></div><div id="cartBottom"></div></div></div>
 <script>
-const categories=[['All','🍽️'],['Meals','🍱'],['Biryani','🍛'],['Snacks','🍟'],['Noodles','🍜'],['Beverages','☕']];
+const categories=[['All','🍽️'],['Breakfast','☕'],['Lunch','🍱'],['Roti & Curry','🫓'],['Noodles','🍜']];
 const restaurants=[
 {id:1,name:'Ghar Ka Zaika',type:'Home-style food · Kapra',time:'Availability to be confirmed',price:'Menu prices are sample estimates',rating:'',emoji:'🍲',cover:'green',category:'Meals',items:[
-['Veg Lunch Meal','Home-style rice, dal, seasonal curry and roti',129,'Meals'],
-['Mix Veg Curry with Roti','Homestyle mixed vegetable curry with rotis',119,'Meals'],
-['Aloo Curry with Roti','Simple home-style potato curry and rotis',99,'Meals'],
-['Dal with Rice','Comforting dal served with steamed rice',99,'Meals'],
-['Veg Biryani','Vegetable biryani',139,'Biryani'],
-['Egg Biryani','Egg biryani',159,'Biryani'],
-['Bread Pakoda','Crispy bread pakoda',49,'Snacks'],
-['Masala Maggi','Classic masala Maggi',69,'Noodles'],
+['Morning Tea','Freshly prepared tea',39,'Breakfast'],
+['Bread Pakoda','Crispy bread pakoda',49,'Breakfast'],
+['Veg Lunch','Rice, 2 wheat rotis, dal tadka and mix veg curry',149,'Lunch'],
+['Veg Biryani','Home-style vegetable biryani',139,'Lunch'],
+['Egg Biryani','Home-style egg biryani',159,'Lunch'],
+['Roti','Fresh wheat rotis',15,'Roti & Curry'],
+['Mix Veg Curry','Home-style mixed vegetable curry',89,'Roti & Curry'],
+['Aloo Curry','Simple home-style potato curry',79,'Roti & Curry'],
+['Daal','Homestyle dal',69,'Roti & Curry'],
+['Maggi','Classic masala Maggi',69,'Noodles'],
 ['Egg Maggi','Maggi prepared with egg',89,'Noodles'],
-['Veg Chow Mein','Street-style vegetable noodles',99,'Noodles'],
-['Tea','A cup of tea',20,'Beverages']
+['Chow Mein','Street-style noodles',99,'Noodles']
 ]}];
 let activeCategory='All',cart={};
 function renderCategories(){document.getElementById('categoryChips').innerHTML=categories.map(([name,emoji])=>'<button class="chip '+(activeCategory===name?'active':'')+'" onclick="setCategory('+JSON.stringify(name)+')"><span>'+emoji+'</span>'+name+'</button>').join('')}
