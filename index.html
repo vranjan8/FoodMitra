@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b2d"><meta name="description" content="FoodMitra — Your Local Food Companion. Discover food around Kapra, Sainikpuri and AS Rao Nagar.">
+<meta name="theme-color" content="#123b2d"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="description" content="FoodMitra — Your Local Food Companion. Discover food around Kapra, Sainikpuri and AS Rao Nagar.">
 <title>FoodMitra — Your Local Food Companion</title>
 <style>
 :root{--green:#123b2d;--green2:#1e6349;--orange:#f28b35;--cream:#fffaf3;--ink:#18231e;--muted:#68756e;--line:#e8eee9;--white:#fff}
@@ -50,4 +50,5 @@ function openCart(){updateCart();document.getElementById('cartOverlay').classLis
 function closeOverlay(id){document.getElementById(id).classList.remove('show')}
 function outsideClose(e,id){if(e.target.id===id)closeOverlay(id)}
 renderCategories();renderRestaurants();updateCart();
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
 </script></body></html>
