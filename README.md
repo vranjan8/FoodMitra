@@ -1,43 +1,42 @@
 # FoodMitra
 
-**Your Local Food Companion** — a local food discovery and ordering platform planned for Kapra, Sainikpuri and AS Rao Nagar, Hyderabad.
+**Your Local Food Companion** — starting with **Ghar Ka Zaika** as the only kitchen in the first release, serving the planned Kapra, Sainikpuri and AS Rao Nagar launch area.
 
-## Project status
+## Current prototype
 
-The first customer-facing website prototype is available in `index.html`.
+The repository contains a responsive customer website and installable PWA foundation.
 
-### Available in this prototype
-- Responsive homepage for mobile and desktop
-- Food category filters
-- Restaurant and dish search
-- Sample restaurant menus
-- Add-to-cart and quantity controls
-- Cart subtotal calculation
+- Ghar Ka Zaika is the only restaurant/kitchen listed
+- Menu browsing and category filters
+- Restaurant/menu search
+- Demo cart with quantity controls and subtotal
+- PWA manifest, app icon and basic offline cache
+- Responsive mobile and desktop layout
 
-### Not connected yet
-This is a front-end demo. Restaurant listings, ratings, menus and prices are sample data. Authentication, live restaurant availability, order placement, payments, delivery assignment, tracking and admin/partner dashboards are not implemented yet.
+## Important demo limitations
 
-## Planned build sequence
-1. Customer experience and menu browsing
-2. Backend, database and customer accounts
-3. Restaurant partner and admin dashboards
-4. Order processing, delivery workflow and payments
-5. Testing, deployment and Android packaging
+This is not yet a live ordering platform. Menu items and displayed prices are draft/sample content and must be confirmed by the kitchen owner. Opening hours, delivery radius, availability, delivery fees and service charges are not configured. Login, order submission, payments, notifications, real-time tracking, database and admin/restaurant dashboards are not connected. The demo checkout does not place orders or collect money.
 
-## Planned technology
-- Next.js / React customer and dashboard interfaces
-- Supabase (PostgreSQL, authentication and storage)
-- Vercel hosting
-- Razorpay for payments, subject to account approval
-- GitHub for source control
+## Next development steps
 
-Technology choices may be adjusted as the MVP is built.
+1. Confirm Ghar Ka Zaika's final menu, prices, timings, address/service area and delivery arrangements.
+2. Add a backend and database for customers, menu, orders and inventory/availability.
+3. Build owner/admin order management.
+4. Add delivery workflow, customer notifications and payment gateway after account setup.
+5. Test with real devices and a small pilot before public launch.
 
-## Local preview
-The current prototype is a static website. Open `index.html` in a browser to preview it. No build step is required.
+## Preview locally
 
-## Launch area
+Open `index.html` in a browser. For PWA install/offline features, serve the folder over HTTPS (or localhost); opening the file directly will not enable service workers.
+
+## Planned launch area
+
 Kapra · Sainikpuri · AS Rao Nagar, Hyderabad
 
-## Important
-FoodMitra is a project in development, not a live ordering service. Complete food-business licensing, partner onboarding, payment setup, customer policies and operational testing before accepting real orders.
+## Planned production stack
+
+A hosted frontend, Supabase/PostgreSQL backend and an approved payment gateway are under consideration. Final choices will be made before connecting real customer data or accepting payments.
+
+## Compliance and operations
+
+Before taking real orders, confirm applicable FSSAI requirements for the kitchen, payment gateway onboarding, partner/consumer terms, privacy policy, refund/cancellation policy, tax/invoicing requirements and safe delivery operations.
