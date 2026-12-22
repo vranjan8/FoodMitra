@@ -108,7 +108,7 @@ declare
  v_price integer;
 begin
  if v_user_id is null then raise exception 'Please sign in before placing an order.'; end if;
- if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) < 1 then
+ if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) < 1 then
   raise exception 'Your cart is empty.';
  end if;
  if jsonb_array_length(p_items) > 50 then raise exception 'Too many different items in one order.'; end if;
@@ -122,8 +122,9 @@ begin
   v_qty := (v_item->>'quantity')::integer;
   if v_qty < 1 or v_qty > 50 then raise exception 'Item quantity must be between 1 and 50.'; end if;
   select mi.name,mi.price_paise into v_menu_name,v_price
-  from public.menu_items mi
-  where mi.id=v_menu_id and mi.restaurant_id=p_restaurant_id and mi.is_available=true;
+  from public.menu_items mi join public.restaurants r on r.id=mi.restaurant_id
+  where mi.id=v_menu_id and mi.restaurant_id=p_restaurant_id and mi.is_available=true and r.is_active=true
+  for share of mi;
   if not found then raise exception 'A menu item is unavailable. Refresh the menu and try again.'; end if;
   v_subtotal := v_subtotal + (v_price::bigint * v_qty);
  end loop;
