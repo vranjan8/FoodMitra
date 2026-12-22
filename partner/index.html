@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b2d">
+<title>Join FoodMitra | Restaurant Partners</title>
+<style>
+:root{--green:#123b2d;--green2:#1e6349;--orange:#f28b35;--cream:#fff7e9;--ink:#18231e;--muted:#68756e;--line:#eadfce}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 5%,#f7d6ac66,transparent 30%),linear-gradient(140deg,#fff9ef,#fff0d9);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{background:linear-gradient(100deg,#0e3024,#1d6045);color:#fff;padding:17px 20px}.nav{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:25px;font-weight:900}.brand span{color:var(--orange)}a{color:inherit}.back{font-size:13px;color:#ffe0bf;text-decoration:none;font-weight:700}
+main{max-width:960px;margin:34px auto;padding:0 18px;display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;align-items:start}.intro,.form-card{border:1px solid #efdfc8;border-radius:22px;padding:26px;box-shadow:0 12px 32px #6c482015}.intro{background:linear-gradient(145deg,#123b2d,#24714e);color:white;position:sticky;top:20px}.eyebrow{color:#ffd3a4;font-size:11px;letter-spacing:1.8px;font-weight:900}.intro h1{font-size:38px;line-height:1.08;margin:13px 0}.intro p{color:#e0eee6;line-height:1.65;font-size:14px}.steps{padding-left:19px;color:#f9e8d5;font-size:13px;line-height:1.9}.form-card{background:#fffdf8}.form-card h2{margin:0 0 6px;font-size:24px}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}.field{display:block;margin:13px 0}.field span{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;outline-color:var(--green2)}.field textarea{min-height:85px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.submit{width:100%;border:0;border-radius:11px;background:linear-gradient(100deg,#123b2d,#24704d);color:white;padding:14px;font-weight:900;font-size:15px;cursor:pointer;margin-top:8px}.submit:disabled{opacity:.6;cursor:wait}.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}.result{display:none;padding:14px;border-radius:12px;margin-top:14px;font-size:13px;line-height:1.5}.result.ok{display:block;background:#edf7ef;color:#205c35;border:1px solid #cce5d1}.result.err{display:block;background:#fff0ee;color:#9b2820;border:1px solid #f0c5bf}footer{text-align:center;padding:22px;color:#68756e;font-size:12px}
+@media(max-width:720px){main{grid-template-columns:1fr;margin:18px auto}.intro{position:static;padding:22px}.intro h1{font-size:31px}.form-card{padding:20px}.two{grid-template-columns:1fr}.nav{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">Food<span>Mitra</span></div><a class="back" href="../customer/">← Back to FoodMitra</a></div></header>
+<main>
+<section class="intro">
+<div class="eyebrow">GROW WITH YOUR NEIGHBOURHOOD</div>
+<h1>Bring your restaurant to FoodMitra.</h1>
+<p>We welcome local restaurants, home kitchens and food businesses. Share your details and our team will contact you to discuss onboarding.</p>
+<ul class="steps"><li>Submit your restaurant details</li><li>FoodMitra reviews your application</li><li>We contact you for menu, pricing and documents</li><li>Your listing goes live after approval and setup</li></ul>
+<p><strong>Important:</strong> Submitting this form does not automatically publish your restaurant or activate orders.</p>
+</section>
+<section class="form-card">
+<h2>Restaurant partner application</h2>
+<p class="sub">Fill in the details below. Required fields are marked with an asterisk.</p>
+<form id="partnerForm">
+<label class="field"><span>Restaurant / kitchen name *</span><input name="restaurant_name" maxlength="100" required placeholder="e.g. Your Kitchen Name"></label>
+<div class="two">
+<label class="field"><span>Owner / contact person *</span><input name="owner_name" maxlength="100" required placeholder="Full name"></label>
+<label class="field"><span>Mobile number *</span><input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10-digit mobile"></label>
+</div>
+<div class="two">
+<label class="field"><span>Email address</span><input name="email" type="email" maxlength="150" placeholder="you@example.com"></label>
+<label class="field"><span>Food category *</span><select name="cuisine" required><option value="">Select category</option><option>Veg</option><option>Non-veg</option><option>Veg & Non-veg</option><option>Bakery & Snacks</option><option>Home kitchen</option><option>Other</option></select></label>
+</div>
+<label class="field"><span>Restaurant address / area *</span><textarea name="address" maxlength="500" required placeholder="Full address, area, city and PIN code"></textarea></label>
+<div class="two">
+<label class="field"><span>FSSAI licence number (if available)</span><input name="fssai_number" maxlength="30" placeholder="Optional at application stage"></label>
+<label class="field"><span>Expected opening hours</span><input name="opening_hours" maxlength="100" placeholder="e.g. 9 AM – 10 PM"></label>
+</div>
+<label class="field"><span>Tell us about your restaurant (optional)</span><textarea name="message" maxlength="1000" placeholder="Popular dishes, pickup availability, delivery arrangements, etc."></textarea></label>
+<button class="submit" id="submitBtn" type="submit">Submit partnership request</button>
+<p class="note">Your details will be used by FoodMitra to review this application and contact you. Do not enter passwords, bank details or payment card information.</p>
+<div id="result" class="result" role="status" aria-live="polite"></div>
+</form>
+</section>
+</main>
+<footer>© 2026 FoodMitra · Local food, local partners.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://pfsxkrmuldhujkyglylx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const form=document.getElementById("partnerForm"),btn=document.getElementById("submitBtn"),result=document.getElementById("result");
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(btn.disabled)return;
+ const d=new FormData(form),payload={restaurant_name:String(d.get("restaurant_name")||"").trim(),owner_name:String(d.get("owner_name")||"").trim(),mobile:String(d.get("mobile")||"").trim(),email:String(d.get("email")||"").trim()||null,cuisine:String(d.get("cuisine")||""),address:String(d.get("address")||"").trim(),fssai_number:String(d.get("fssai_number")||"").trim()||null,opening_hours:String(d.get("opening_hours")||"").trim()||null,message:String(d.get("message")||"").trim()||null};
+ btn.disabled=true;btn.textContent="Submitting…";result.className="result";result.textContent="";
+ try{const {error}=await db.from("restaurant_applications").insert(payload);if(error)throw error;result.className="result ok";result.textContent="Thank you! Your application has been received. FoodMitra will contact you after reviewing the details. Your restaurant is not live yet.";form.reset();}
+ catch(err){result.className="result err";result.textContent="Could not submit right now: "+(err.message||"Please try again later.")+" If the application table has not been set up yet, ask the FoodMitra admin to complete the database setup.";}
+ finally{btn.disabled=false;btn.textContent="Submit partnership request";}
+});
+</script>
+</body></html>
