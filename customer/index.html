@@ -151,8 +151,47 @@ header,.hero,main.wrap,.footer{width:100vw!important;max-width:none!important;mi
 const SUPABASE_URL="https://pfsxkrmuldhujkyglylx.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let customerAuthBusy=false;
+async function refreshCustomerAuth(){
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ const button=document.getElementById('accountBtn');
+ if(button)button.textContent=user?'My account · '+(user.email||'Signed in'):'Customer sign in';
+}
+function openAuth(){document.getElementById('authOverlay').classList.add('show');document.getElementById('authMessage').textContent='';}
+async function submitAuth(event){
+ event.preventDefault();
+ if(customerAuthBusy)return;
+ customerAuthBusy=true;
+ const form=event.target,button=event.submitter;
+ const message=document.getElementById('authMessage');
+ const data=new FormData(form),mode=button?.value||'signin';
+ const email=String(data.get('email')||'').trim(),password=String(data.get('password')||''),fullName=String(data.get('fullName')||'').trim();
+ message.textContent=mode==='signup'?'Creating your account…':'Signing in…';
+ if(button)button.disabled=true;
+ try{
+  if(mode==='signup'){
+   const {data:result,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+   if(error)throw error;
+   if(result.session){message.textContent='Account created and signed in. You can now place a pickup order.';await refreshCustomerAuth();}
+   else message.textContent='Account created. Please check your email and confirm the address, then return here and sign in.';
+  }else{
+   const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   message.textContent='Signed in. You can now place your pickup order.';
+   await refreshCustomerAuth();
+  }
+ }catch(error){message.textContent=error.message||'Could not complete sign-in.';}
+ finally{customerAuthBusy=false;if(button)button.disabled=false;}
+}
+async function signOutUser(){
+ const {error}=await supabaseClient.auth.signOut();
+ document.getElementById('authMessage').textContent=error?error.message:'Signed out.';
+ await refreshCustomerAuth();
+}
+supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshCustomerAuth,0);});
+
 async function checkDatabaseConnection(){const status=document.getElementById("dbStatus");try{const {data:dbRestaurants,error:restaurantError}=await supabaseClient.from("restaurants").select("id,name,slug,area").eq("is_active",true).order("name");if(restaurantError)throw restaurantError;if(!dbRestaurants||!dbRestaurants.length){status.textContent="Database connected · no active restaurants found";return;}let totalItems=0;const categoryNames=new Set(["All"]);for(const dbRestaurant of dbRestaurants){const local=restaurants.find(x=>x.slug===dbRestaurant.slug);if(!local)continue;const [{data:cats,error:catError},{data:items,error:itemError}]=await Promise.all([supabaseClient.from("menu_categories").select("id,name,sort_order").eq("restaurant_id",dbRestaurant.id).order("sort_order"),supabaseClient.from("menu_items").select("id,name,description,price_paise,category_id,is_available").eq("restaurant_id",dbRestaurant.id).eq("is_available",true).order("name")]);if(catError)throw catError;if(itemError)throw itemError;local.databaseId=dbRestaurant.id;local.name=dbRestaurant.name;local.type=local.type+" · "+(dbRestaurant.area||"");if(items&&items.length){const categoryById=Object.fromEntries((cats||[]).map(x=>[x.id,x.name]));local.items=items.map(x=>[x.name,x.description||"",Number(x.price_paise)/100,categoryById[x.category_id]||"Snacks"]);local.databaseItems=items;local.isOrderable=true;totalItems+=local.items.length;(cats||[]).forEach(x=>categoryNames.add(x.name));}else{local.databaseItems=[];local.isOrderable=false;}}const icons={Breakfast:"☕",Lunch:"🍱","Roti & Curry":"🫓",Noodles:"🍜",Snacks:"🍟",Fries:"🍟",Beverages:"🥤"};categories.splice(0,categories.length,...Array.from(categoryNames).map(n=>[n,icons[n]||"🍴"]));renderCategories();renderRestaurants();status.textContent="Database connected · "+dbRestaurants.length+" restaurants · "+totalItems+" live menu items";}catch(error){status.textContent="Database connection needs attention · "+(error.message||"Please check Supabase settings");console.error("FoodMitra Supabase connection:",error);}}
-checkDatabaseConnection();
+checkDatabaseConnection();\nrefreshCustomerAuth();
 const categories=[['All','🍽️'],['Breakfast','☕'],['Lunch','🍱'],['Roti & Curry','🫓'],['Noodles','🍜']];
 const restaurants=[
 {id:1,slug:'ghar-ka-zaika',name:'Ghar Ka Zaika',type:'Home-style food · Kapra',time:'Availability to be confirmed',price:'Menu prices are sample estimates',rating:'',emoji:'🍲',cover:'green',category:'Meals',items:[
@@ -183,49 +222,38 @@ function openMenu(id){const r=restaurants.find(x=>x.id===id);document.getElement
 function addToCart(rid,i){const r=restaurants.find(x=>x.id===rid),it=r.items[i],key=rid+'-'+i;if(!r.isOrderable||!r.databaseId||!r.databaseItems?.[i]){alert('This restaurant is not accepting pickup orders yet.');return;}if(Object.keys(cart).length&& !cart[key] && Object.values(cart).some(x=>x.rid!==rid)){if(!confirm('Your cart has items from another restaurant. Start a new cart?'))return;cart={}}window.foodmitraRestaurantId=r.databaseId;if(!cart[key])cart[key]={rid,name:it[0],price:it[2],qty:0,menuItemId:r.databaseItems[i].id};cart[key].qty++;updateCart();document.getElementById('cartCount').textContent=cartCount()}
 function cartCount(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
 function updateCart(){document.getElementById('cartCount').textContent=cartCount();const entries=Object.entries(cart);document.getElementById('cartItems').innerHTML=entries.length?entries.map(([k,x])=>'<div class="cartitem"><div><strong>'+x.name+'</strong><p>₹'+x.price+' each</p></div><div class="qty"><button onclick="changeQty(\''+k+'\',-1)">−</button><b>'+x.qty+'</b><button onclick="changeQty(\''+k+'\',1)">+</button></div></div>').join(''):'<div class="empty">Your cart is empty.<br>Explore restaurants and add a dish.</div>';const total=Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);const deliveryCharge=0;const orderTotal=total+deliveryCharge;document.getElementById('cartBottom').innerHTML=entries.length?'<div class="total"><span>Subtotal</span><span>₹'+total+'</span></div><div style="display:flex;justify-content:space-between;padding:0 0 14px;color:#21643c;font-size:14px;font-weight:700"><span>Pickup</span><span>No delivery fee</span></div><div class="total" style="border-top:1px solid var(--line)"><span>Order total</span><span>₹'+orderTotal+'</span></div><button class="checkout" onclick="showCheckout()">Continue to checkout · ₹'+orderTotal+'</button><p style="font-size:11px;color:#718078;text-align:center">Customer pickup · Cash on pickup · No delivery service</p>':''}
-function showCheckout(){if(!cartCount())return;const total=Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);document.getElementById('checkoutTotal').innerHTML='<span>Order total · customer pickup</span><span>₹'+total+'</span>';closeOverlay('cartOverlay');document.getElementById('checkoutOverlay').classList.add('show')}
+async function showCheckout(){if(!cartCount())return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user){openAuth();document.getElementById('authMessage').textContent='Sign in or create an account before checkout.';return;}const total=Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);document.getElementById('checkoutTotal').innerHTML='<span>Order total · customer pickup</span><span>₹'+total+'</span>';closeOverlay('cartOverlay');document.getElementById('checkoutOverlay').classList.add('show')}
 async function submitDemoOrder(event){
  event.preventDefault();
  const form=event.target;
  if(!form.reportValidity())return;
  const submitButton=form.querySelector('button[type="submit"]');
- if(submitButton){submitButton.disabled=true;submitButton.textContent='Placing test order…';}
+ if(submitButton){submitButton.disabled=true;submitButton.textContent='Sending pickup request…';}
  try{
   const {data:{user},error:userError}=await supabaseClient.auth.getUser();
   if(userError)throw userError;
-  if(!user){openAuth();throw new Error('Please sign in or create a customer account before placing an order.');}
-  if(!window.foodmitraRestaurantId)throw new Error('Ghar Ka Zaika is not connected in the database yet. Please try again in a moment.');
+  if(!user){closeOverlay('checkoutOverlay');openAuth();throw new Error('Please sign in to place your pickup order.');}
+  const restaurant=restaurants.find(x=>x.databaseId===window.foodmitraRestaurantId);
+  if(!restaurant||!restaurant.isOrderable)throw new Error('This kitchen is not accepting orders yet. Please try again later.');
   const data=new FormData(form);
-  const items=Object.values(cart).map(x=>({name:x.name,price:Number(x.price),qty:Number(x.qty)}));
-  if(!items.length)throw new Error('Your cart is empty.');
-  const subtotal=items.reduce((sum,x)=>sum+x.price*x.qty,0);
-  const orderPayload={
-   customer_id:user.id,
-   restaurant_id:window.foodmitraRestaurantId,
-   customer_name:String(data.get('customerName')).trim(),
-   mobile:String(data.get('mobile')).trim(),
-   delivery_address:String(data.get('address')).trim(),
-   area:String(data.get('area')),
-   payment_method:'cod',
-   payment_status:'pending',
-   status:'new',
-   subtotal_paise:Math.round(subtotal*100),
-   delivery_fee_paise:0,
-   total_paise:Math.round(subtotal*100)
-  };
-  const {data:order,error:orderError}=await supabaseClient.from('orders').insert(orderPayload).select('id').single();
+  const items=Object.values(cart).map(x=>({menu_item_id:x.menuItemId,quantity:Number(x.qty)}));
+  if(!items.length||items.some(x=>!x.menu_item_id||!Number.isInteger(x.quantity)||x.quantity<1))throw new Error('Your cart needs refreshing. Please add the items again.');
+  const {data:orderId,error:orderError}=await supabaseClient.rpc('place_pickup_order',{
+   p_restaurant_id:restaurant.databaseId,
+   p_customer_name:String(data.get('customerName')).trim(),
+   p_mobile:String(data.get('mobile')).trim(),
+   p_area:String(data.get('area')),
+   p_items:items
+  });
   if(orderError)throw orderError;
-  const orderItems=items.map(x=>({order_id:order.id,menu_item_id:null,item_name:x.name,unit_price_paise:Math.round(x.price*100),quantity:x.qty,line_total_paise:Math.round(x.price*x.qty*100)}));
-  const {error:itemError}=await supabaseClient.from('order_items').insert(orderItems);
-  if(itemError)throw new Error('Order '+order.id+' was created, but its item details could not be saved: '+itemError.message);
-  const safeName=kitchenEscape(orderPayload.customer_name);
-  document.getElementById('checkoutContent').innerHTML='<div class="success-note"><strong>Test order placed successfully!</strong><br>Order reference: '+kitchenEscape(order.id.slice(0,8).toUpperCase())+'<br>Thank you, '+safeName+'.<br>Order total: ₹'+subtotal+' (free delivery).<br>Your order has been saved to FoodMitra.</div><p class="form-note">Test mode: cash on delivery is not collected and delivery is not arranged. The kitchen dashboard should receive this order.</p><button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to FoodMitra</button>';
+  if(!orderId)throw new Error('The kitchen did not confirm that the order was saved. Please check your orders before trying again.');
+  const total=Object.values(cart).reduce((sum,x)=>sum+x.price*x.qty,0);
+  document.getElementById('checkoutContent').innerHTML='<div class="success-note"><strong>Pickup request sent!</strong><br>Order reference: '+kitchenEscape(String(orderId).slice(0,8).toUpperCase())+'<br>Thank you, '+kitchenEscape(String(data.get('customerName')).trim())+'.<br>Order total: ₹'+total+'.</div><p class="form-note">Your order is pending until the restaurant accepts it. The kitchen will contact you to confirm the pickup time. Pay cash at pickup. Please wait for confirmation before travelling.</p><button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to FoodMitra</button>';
  }catch(error){
-  const message=error.message||'Please try again.';
   const msg=document.getElementById('checkoutError');
-  if(msg)msg.textContent=message;
-  else alert(message);
-  if(submitButton){submitButton.disabled=false;submitButton.textContent='Place test order';}
+  if(msg)msg.textContent=error.message||'Please try again.';
+  else alert(error.message||'Please try again.');
+  if(submitButton){submitButton.disabled=false;submitButton.textContent='Place pickup order';}
  }
 }
 function finishDemo(){cart={};updateCart();closeOverlay('checkoutOverlay');document.getElementById('checkoutContent').innerHTML='<p style="color:var(--muted);font-size:13px">Enter your contact details for customer pickup.</p><form id="checkoutForm" onsubmit="submitDemoOrder(event)"><label class="field"><span>Your name</span><input name="customerName" required maxlength="60" placeholder="Enter your full name"></label><label class="field"><span>Mobile number</span><input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label><label class="field"><span>Pickup area</span><select name="area" required><option value="">Select your area</option><option>Kapra</option><option>Sainikpuri</option><option>AS Rao Nagar</option></select></label><div id="checkoutTotal" class="total"></div><p class="form-note">Customer pickup only. Pay cash at the restaurant after it confirms your order and pickup time.</p><p id="checkoutError" class="form-note" style="color:#b42318"></p><button class="checkout" type="submit">Place pickup order</button></form>'}
