@@ -64,6 +64,19 @@ where lower(u.email) = lower('ranjankumar12352@gmail.com')
   and r.is_active = true
 on conflict (user_id, restaurant_id) do nothing;
 
+-- Ensure the first kitchen has categories so its owner can add confirmed menu items.
+insert into public.menu_categories (restaurant_id, name, sort_order)
+select r.id, v.name, v.sort_order
+from public.restaurants r
+cross join (values
+  ('Breakfast', 1),
+  ('Lunch', 2),
+  ('Roti & Curry', 3),
+  ('Noodles', 4)
+) as v(name, sort_order)
+where r.slug = 'ghar-ka-zaika'
+on conflict (restaurant_id, name) do nothing;
+
 -- One atomic, server-validated checkout: menu prices and item names come from
 -- the database, not from values sent by the customer's browser.
 create or replace function public.place_pickup_order(
