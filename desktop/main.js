@@ -16,7 +16,7 @@ function createWindow() {
     }
   });
 
-  win.loadFile(path.join(__dirname, "..", "index.html"));
+  win.loadFile(path.join(process.resourcesPath, "app", "index.html"));
 
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("https://") || url.startsWith("mailto:")) {
