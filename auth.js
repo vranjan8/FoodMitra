@@ -120,7 +120,7 @@ submitDemoOrder = async function (event) {
       restaurant_id: window.foodmitraRestaurantId,
       customer_name: String(data.get("customerName")).trim(),
       mobile: String(data.get("mobile")).trim(),
-      delivery_address: String(data.get("address")).trim(),
+      delivery_address: "Customer pickup",\n      fulfillment_method: "pickup",
       area: String(data.get("area")),
       payment_method: "cod",
       subtotal_paise: Math.round(subtotal * 100),
@@ -131,7 +131,7 @@ submitDemoOrder = async function (event) {
 
     const orderItems = items.map(item => ({
       order_id: order.id,
-      menu_item_id: null,
+      menu_item_id: item.menuItemId || null,
       item_name: item.name,
       unit_price_paise: Math.round(item.price * 100),
       quantity: item.qty,
@@ -141,14 +141,14 @@ submitDemoOrder = async function (event) {
     if (itemError) throw itemError;
 
     document.getElementById("checkoutContent").innerHTML =
-      '<div class="success-note"><strong>Order received: #' + order.id.slice(0, 8).toUpperCase() +
+      '<div class="success-note"><strong>Pickup order request sent: #' + order.id.slice(0, 8).toUpperCase() +
       '</strong><br>Thank you, ' + String(data.get("customerName")).replace(/[<>&"]/g, "") +
-      '.<br>Total: ₹' + subtotal + ' · Cash on delivery.</div>' +
-      '<p class="form-note">Your order has been saved. The kitchen will need to confirm availability and delivery timing.</p>' +
-      '<button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to Ghar Ka Zaika</button>';
+      '.<br>Total: ₹' + subtotal + ' · Pay cash at pickup.</div>' +
+      '<p class="form-note">Your request is saved. Wait for the restaurant to accept it and confirm your pickup time before travelling.</p>' +
+      '<button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to FoodMitra</button>';
   } catch (error) {
     submitButton.disabled = false;
-    submitButton.textContent = "Place order (Cash on delivery)";
+    submitButton.textContent = "Place pickup order";
     alert("Could not save your order: " + (error.message || "Please try again."));
   }
 };
