@@ -143,8 +143,9 @@ begin
   v_menu_id := (v_item->>'menu_item_id')::uuid;
   v_qty := (v_item->>'quantity')::integer;
   select mi.name,mi.price_paise into v_menu_name,v_price
-  from public.menu_items mi
-  where mi.id=v_menu_id and mi.restaurant_id=p_restaurant_id and mi.is_available=true;
+  from public.menu_items mi join public.restaurants r on r.id=mi.restaurant_id
+  where mi.id=v_menu_id and mi.restaurant_id=p_restaurant_id and mi.is_available=true and r.is_active=true
+  for share of mi;
   insert into public.order_items(order_id,menu_item_id,item_name,unit_price_paise,quantity,line_total_paise)
   values(v_order_id,v_menu_id,v_menu_name,v_price,v_qty,v_price*v_qty);
  end loop;
