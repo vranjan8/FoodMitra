@@ -32,19 +32,27 @@ async function submitAuth(event) {
   const email = String(form.get("email") || "").trim();
   const password = String(form.get("password") || "");
   const fullName = String(form.get("fullName") || "").trim();
+  const mode = event.submitter && event.submitter.value === "signup" ? "signup" : "signin";
   const message = document.getElementById("authMessage");
   message.textContent = "Please wait…";
   try {
     let result;
-    if (fullName) {
+    if (mode === "signup") {
+      if (!fullName) {
+        message.textContent = "Please enter your full name to create an account.";
+        return;
+      }
       result = await supabaseClient.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName } }
+        options: {
+          data: { full_name: fullName },
+          emailRedirectTo: window.location.origin
+        }
       });
       if (result.error) throw result.error;
       if (!result.data.session) {
-        message.textContent = "Account created. Confirm your email, then sign in with your email and password.";
+        message.textContent = "Account created. Please check your email and open the confirmation link. After confirmation, return here and press Sign in (not Create account).";
         return;
       }
     } else {
