@@ -48,6 +48,46 @@ header strong{display:block;color:#fff;font-size:28px;line-height:1.2;margin-top
 .growth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.growth-metric{background:#242424;border:1px solid #383838;border-radius:15px;padding:16px;min-width:0}.growth-metric span,.growth-metric small{display:block;color:#aaa;font-size:12px}.growth-metric b{display:block;color:#fff;font-size:25px;margin:8px 0;overflow-wrap:anywhere}.growth-card{min-height:0;margin:12px 0}.growth-card h2{font-size:18px;margin:0 0 15px}.growth-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;min-height:160px}.growth-day{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;height:150px;min-width:0}.growth-day strong{font-size:10px;color:#ddd;overflow-wrap:anywhere}.growth-day span{font-size:10px;color:#aaa}.growth-bar-track{height:105px;width:100%;display:flex;align-items:end;background:#171717;border-radius:8px;overflow:hidden}.growth-bar-fill{width:100%;min-height:3px;background:linear-gradient(180deg,#ff967e,#e85d3f);border-radius:8px 8px 0 0}.growth-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #3b3b3b;color:#eee}.growth-row:last-child{border-bottom:0}.growth-row small{color:#aaa}.growth-empty{padding:20px;text-align:center;color:#aaa;background:#1c1c1c;border-radius:12px}@media(max-width:420px){.growth-metric{padding:12px}.growth-metric b{font-size:21px}.growth-bars{gap:4px}}
 /* Restore the earlier FoodMitra wallpaper only; keep the Zomato-style dashboard layout and cards unchanged. */
 html,body{background:radial-gradient(circle at 90% 5%,rgba(247,223,189,.9),transparent 30%),linear-gradient(180deg,#fff8ed 0%,#f4f8ef 100%);background-attachment:fixed}
+
+/* Attractive warm FoodMitra restaurant theme: replace the black canvas while preserving dashboard layout and behavior. */
+html,body{background:radial-gradient(ellipse at 8% 0%,#ffe4c5 0,transparent 34%),radial-gradient(ellipse at 95% 12%,#d9f0df 0,transparent 32%),linear-gradient(145deg,#fffaf2 0%,#f4f8f1 55%,#fff1e8 100%);background-attachment:fixed;color:#26352e}
+header{background:rgba(255,250,242,.92);color:#26352e;border-bottom:1px solid #eadfce;box-shadow:0 3px 18px #4c38200d;backdrop-filter:blur(12px)}
+header strong{color:#176344}header .eyebrow{color:#7a827b}header .brand-sub{color:#748078}
+header .secondary{background:#eaf4eb;color:#176344;border:1px solid #d4e5d5}
+.partner-tabs button{background:#fff;border:1px solid #e8e4da;color:#526259;box-shadow:0 3px 12px #273a2c0a}
+.partner-tabs button.active{background:#176344;color:#fff;border-color:#176344}
+.promo{background:linear-gradient(115deg,#176344 0%,#27835a 58%,#e98b45 140%);box-shadow:0 12px 28px #17634420}
+.promo strong{color:#fff}.promo span{color:#e9f7ec}
+.today-card,.growth-metric,.stat,.panel,.order{background:rgba(255,255,255,.92);border:1px solid #e8e4da;color:#26352e;box-shadow:0 6px 22px #293b2f0a}
+.section-heading,.bar h2{color:#26352e}
+.metric-label,.growth-metric span,.growth-metric small{color:#748078}
+.metric-value,.growth-metric b{color:#176344}
+.live-badge{background:#e2f5e8;color:#176344}
+.chart-empty{color:#78857c}.axis{color:#78857c;border-color:#e5e8e1}
+.quick-link{background:#fff;border:1px solid #e8e4da;color:#176344;box-shadow:0 5px 16px #293b2f0a}
+.quick-link b{color:#35483d}
+.page-panel{color:#26352e}
+.filters button{background:#fff;color:#59675f;border:1px solid #e8e4da}
+.filters button.active{background:#176344;color:#fff;border-color:#176344}
+.order{background:#fff;border-color:#e8e4da}.order.new-order{border:1px solid #f0ad7e;border-left:5px solid #e98b45;box-shadow:0 5px 18px #e98b4518}
+.details{color:#647168}.items{border-color:#e9eee8;color:#35483d}.total{color:#26352e}
+.pill{background:#eaf3eb;color:#276447}.new-tag{background:#fff0df;color:#a45b1b}
+.accept-btn{background:#198653;color:#fff}.reject-btn{background:#fff0ed;color:#a33326;border-color:#f0c9c2}
+.next-btn{background:#176344;color:#fff}.order-note,.hint{color:#748078}
+.empty{background:#fff;border:1px dashed #d8dfd5;color:#748078}
+.login{background:rgba(255,255,255,.96);border:1px solid #e8e4da;box-shadow:0 16px 42px #344c3917;color:#26352e}
+.login h1{color:#176344}.login .hint{color:#748078}
+input,.search-orders,.status{background:#fff;color:#26352e;border:1px solid #dfe6de}
+.primary{background:#e9783f;color:#fff}
+.bottom-nav{background:rgba(255,255,255,.96);border:1px solid #e5e8e1;box-shadow:0 -5px 24px #26352e12;backdrop-filter:blur(14px)}
+.bottom-nav button{color:#66736b}.bottom-nav button.active{background:#176344;color:#fff}
+.growth-metric{background:#fff}.growth-metric b{color:#176344}
+.growth-card h2{color:#26352e}.growth-day strong{color:#405248}.growth-day span{color:#78857c}
+.growth-bar-track{background:#edf2ec}.growth-row{color:#35483d;border-color:#e8ece6}.growth-row small{color:#748078}
+.growth-empty{background:#f5f8f3;color:#748078}
+.menu-item-row{border-color:#e8ece6}.menu-item-price{color:#176344}
+@media(max-width:480px){header{background:rgba(255,250,242,.96)}}
+
 </style></head><body>
 <header><div><small class="eyebrow">SHOWING DATA FOR</small><strong>Ghar Ka Zaika</strong><small class="brand-sub">FOODMITRA RESTAURANT PARTNER</small></div><button id="signOut" class="secondary" style="display:none" onclick="signOut()">Sign out</button></header>
 <main class="wrap">
