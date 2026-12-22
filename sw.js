@@ -1,5 +1,5 @@
-const CACHE_NAME = "foodmitra-v1";
-const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "foodmitra-v2";
+const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./auth.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
