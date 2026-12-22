@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b2d"><title>Join FoodMitra · Restaurant Registration</title>
+<style>
+:root{--g:#123b2d;--g2:#216747;--o:#f28b35;--cream:#fff8ed;--ink:#1c2922;--muted:#68756e;--line:#e8e2d8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff5e5,#f4f8f1);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);min-height:100vh}
+header{background:linear-gradient(100deg,#103526,#216747);color:#fff;padding:17px 22px}.nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{font-size:24px;font-weight:850}.brand span{color:var(--o)}a{color:inherit}.back{font-size:13px;text-decoration:none;color:#e5f0e9}
+main{max-width:760px;margin:35px auto;padding:0 16px}.intro{text-align:center;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:800;color:#a65c24}.intro h1{font-size:clamp(30px,5vw,42px);line-height:1.1;margin:9px 0;color:var(--g)}.intro p{color:var(--muted);line-height:1.6;margin:0 auto;max-width:570px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 12px 35px #293e2510}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.field{display:block;margin:0 0 16px}.field span{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid #d9e1da;border-radius:10px;padding:12px;background:#fffefa;font:inherit;outline-color:var(--g2)}.field textarea{min-height:85px;resize:vertical}.wide{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:2px 0 15px}.submit{width:100%;border:0;border-radius:11px;padding:14px;background:linear-gradient(100deg,var(--g),var(--g2));color:white;font-weight:800;font-size:15px;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.status{margin-top:15px;font-size:13px;line-height:1.5}.success{background:#edf7ef;color:#205c35;border:1px solid #cce5d1;border-radius:12px;padding:14px}.error{color:#a12b24}.foot{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 35px}
+@media(max-width:600px){main{margin:25px auto}.card{padding:18px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style></head><body>
+<header><div class="nav"><div class="brand">Food<span>Mitra</span></div><a class="back" href="./">← Back to FoodMitra</a></div></header>
+<main><div class="intro"><div class="eyebrow">GROW WITH YOUR NEIGHBOURHOOD</div><h1>Bring your kitchen to FoodMitra</h1><p>Tell us about your restaurant or cloud kitchen. Submit an application and our team will review your details before your kitchen goes live.</p></div>
+<div class="card"><form id="joinForm">
+<div class="grid">
+<label class="field"><span>Restaurant / kitchen name *</span><input name="restaurant_name" required maxlength="100" placeholder="e.g. Ghar Ka Zaika"></label>
+<label class="field"><span>Owner name *</span><input name="owner_name" required maxlength="100" placeholder="Your full name"></label>
+<label class="field"><span>Mobile number *</span><input name="phone" required inputmode="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number"></label>
+<label class="field"><span>Email address</span><input name="email" type="email" maxlength="150" placeholder="name@example.com"></label>
+<label class="field wide"><span>Kitchen address *</span><textarea name="address" required maxlength="400" placeholder="House / shop, street, area, city, PIN code"></textarea></label>
+<label class="field"><span>Food category *</span><select name="cuisine_type" required><option value="">Select category</option><option>North Indian</option><option>South Indian</option><option>Biryani</option><option>Fast food & snacks</option><option>Bakery & sweets</option><option>Multi-cuisine</option><option>Other</option></select></label>
+<label class="field"><span>FSSAI number (optional)</span><input name="fssai_number" maxlength="30" placeholder="If available"></label>
+<label class="field wide"><span>Anything else? (optional)</span><textarea name="notes" maxlength="600" placeholder="Menu, operating hours, delivery/pickup details…"></textarea></label>
+</div>
+<p class="hint">Fields marked * are required. Submitting this form sends an application for review; it does not make your restaurant live or guarantee approval.</p>
+<button class="submit" id="submitBtn" type="submit">Submit restaurant application</button><div id="status" class="status" role="status" aria-live="polite"></div>
+</form></div><div class="foot">FoodMitra · Your Local Food Companion · Hyderabad</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sb=window.supabase.createClient("https://pfsxkrmuldhujkyglylx.supabase.co","sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF");
+document.getElementById("joinForm").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,btn=document.getElementById("submitBtn"),status=document.getElementById("status");
+ if(!form.reportValidity())return;btn.disabled=true;btn.textContent="Submitting…";status.className="status";status.textContent="";
+ const fd=new FormData(form);const payload={restaurant_name:String(fd.get("restaurant_name")).trim(),owner_name:String(fd.get("owner_name")).trim(),phone:String(fd.get("phone")).trim(),email:String(fd.get("email")||"").trim()||null,address:String(fd.get("address")).trim(),cuisine_type:String(fd.get("cuisine_type")),fssai_number:String(fd.get("fssai_number")||"").trim()||null,notes:String(fd.get("notes")||"").trim()||null,status:"pending"};
+ try{const {error}=await sb.from("restaurant_applications").insert(payload);if(error)throw error;form.reset();status.className="status success";status.textContent="Thank you! Your application has been received. FoodMitra will contact you after reviewing the details. Your restaurant is not live yet.";}
+ catch(err){status.className="status error";status.textContent="We couldn't submit your application: "+(err.message||"Please try again later.");}
+ finally{btn.disabled=false;btn.textContent="Submit restaurant application";}
+});
+</script></body></html>
