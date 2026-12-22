@@ -13,7 +13,7 @@ header{background:var(--green);color:white;position:sticky;top:0;z-index:5;box-s
 </style>
 </head>
 <body>
-<header><div class="nav"><div class="brand">Food<span>Mitra</span><small class="tag">YOUR LOCAL FOOD COMPANION</small></div><div class="location">📍 Kapra · Sainikpuri · AS Rao Nagar</div><button class="menu-btn" style="border-color:#d5e4dc;color:white;background:transparent" onclick="openKitchen()">Kitchen</button><button class="menu-btn" style="border-color:#d5e4dc;color:white;background:transparent" onclick="openAuth()" id="accountBtn">Sign in</button><button class="cartbtn" onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button></div></header>
+<header><div class="nav"><div class="brand">Food<span>Mitra</span><small class="tag">YOUR LOCAL FOOD COMPANION</small></div><div class="location">📍 Kapra · Sainikpuri · AS Rao Nagar</div><button class="menu-btn" id="installAppBtn" style="border-color:#d5e4dc;color:white;background:transparent;display:none" onclick="installFoodMitra()">＋ Install app</button><button class="menu-btn" style="border-color:#d5e4dc;color:white;background:transparent" onclick="openKitchen()">Kitchen</button><button class="menu-btn" style="border-color:#d5e4dc;color:white;background:transparent" onclick="openAuth()" id="accountBtn">Sign in</button><button class="cartbtn" onclick="openCart()">🛒 Cart <span id="cartCount">0</span></button></div></header>
 <section class="hero"><div class="hero-inner"><div><div class="eyebrow">Good food, closer to home</div><h1>Ghar Ka Zaika.<br>Now on FoodMitra.</h1><p>Start with Ghar Ka Zaika — your first FoodMitra kitchen, serving the neighbourhood around Kapra.</p><div class="search"><input id="searchInput" placeholder="Search restaurants or dishes..." oninput="renderRestaurants()"><button onclick="renderRestaurants()">Search</button></div></div><div class="hero-art"><div class="food-emoji">🍛 🥘</div><strong>Local flavours, delivered with care.</strong><small>FoodMitra · Hyderabad</small></div></div></section>
 <main class="wrap"><section><div class="section-head"><div><h2>What are you craving?</h2><p>Browse Ghar Ka Zaika menu categories</p></div></div><div class="chips" id="categoryChips"></div></section>
 <section style="margin-top:32px"><div class="section-head"><div><h2>Our first kitchen</h2><p>Our first kitchen on FoodMitra</p></div></div><div class="cards" id="restaurantCards"></div></section>
@@ -74,5 +74,10 @@ function openCart(){updateCart();document.getElementById('cartOverlay').classLis
 function closeOverlay(id){document.getElementById(id).classList.remove('show');if(id==='kitchenOverlay'&&kitchenPollHandle){clearInterval(kitchenPollHandle);kitchenPollHandle=null;}}
 function outsideClose(e,id){if(e.target.id===id)closeOverlay(id)}
 renderCategories();renderRestaurants();updateCart();
-if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
+let foodMitraInstallPrompt=null;
+const foodMitraInstallButton=document.getElementById("installAppBtn");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();foodMitraInstallPrompt=event;if(foodMitraInstallButton)foodMitraInstallButton.style.display="inline-block";});
+window.addEventListener("appinstalled",()=>{foodMitraInstallPrompt=null;if(foodMitraInstallButton)foodMitraInstallButton.style.display="none";alert("FoodMitra has been added to your phone!");});
+async function installFoodMitra(){if(foodMitraInstallPrompt){foodMitraInstallPrompt.prompt();const choice=await foodMitraInstallPrompt.userChoice;foodMitraInstallPrompt=null;if(choice&&choice.outcome==="accepted"&&foodMitraInstallButton)foodMitraInstallButton.style.display="none";return;}alert("To install FoodMitra on Android: open this page in Chrome, tap the ⋮ menu, then choose 'Install app' or 'Add to Home screen'.");}
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("FoodMitra offline support unavailable",error))); }
 </script><script src="auth.js"></script></body></html>
