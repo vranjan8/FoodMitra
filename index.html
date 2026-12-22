@@ -56,6 +56,47 @@ header{background:linear-gradient(100deg,#0e3024,#1d6045 72%,#26734f)}
 
 @media(max-width:760px){.hero-inner{grid-template-columns:1fr}.hero-art{display:none}.hero{padding:38px 20px}.cards{grid-template-columns:1fr 1fr}.location{display:none}.nav{padding:12px 16px}.wrap{padding:28px 16px}}
 @media(max-width:480px){.cards{grid-template-columns:1fr}.brand{font-size:22px}.hero h1{font-size:38px}.section-head h2{font-size:21px}}
+
+/* Full-width layout and prevent sideways blank canvas on phones */
+html,body{width:100%;max-width:100%;min-height:100%;overflow-x:hidden}
+body{min-height:100vh;background-size:100% 100%,100% 100%,100% 100%;background-repeat:no-repeat;background-attachment:fixed}
+header,.hero,.footer{width:100%;max-width:100%}
+.nav{width:100%;min-width:0;flex-wrap:wrap;gap:10px 12px}
+.brand{flex:1 1 145px;min-width:0}
+.location{margin-left:auto}
+.hero-inner,.wrap{width:100%;max-width:1160px;min-width:0}
+.hero-inner>*{min-width:0}
+.hero-art{transform:none;max-width:100%}
+.wrap>section{width:100%;min-width:0}
+.cards{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+.restaurant,.rbody,.section-head{min-width:0}
+.restaurant{overflow:hidden}
+.rtitle h3,.rbody p{overflow-wrap:anywhere}
+.chips{max-width:100%;overscroll-behavior-x:contain}
+.drawer{max-width:100vw}
+@media(max-width:760px){
+ .nav{padding:12px 14px;gap:9px}
+ .brand{flex:1 1 100%;font-size:23px}
+ .location{display:none}
+ .nav button{flex:1 1 auto;min-width:0;padding:10px 9px;font-size:12px}
+ .hero{padding:34px 16px 38px}
+ .hero-inner{display:block}
+ .hero h1{max-width:100%;overflow-wrap:anywhere}
+ .wrap{padding:22px 12px}
+ .wrap>section{padding:16px 13px;margin-bottom:16px}
+ .cards{grid-template-columns:minmax(0,1fr);gap:14px}
+ .restaurant{width:100%}
+ .cover{height:150px}
+ .section-head{align-items:flex-start}
+ .section-head h2{font-size:21px}
+ .section-head p{max-width:100%;overflow-wrap:anywhere}
+ .footer{padding:26px 16px}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nav{gap:12px}
+}
+
 </style>
 </head>
 <body>
