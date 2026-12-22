@@ -160,6 +160,20 @@ $$;
 revoke all on function public.place_pickup_order(uuid, text, text, text, jsonb) from public;
 grant execute on function public.place_pickup_order(uuid, text, text, text, jsonb) to authenticated;
 
+-- Let assigned kitchens maintain only their own menus.
+drop policy if exists "Kitchen can manage own menu categories" on public.menu_categories;
+create policy "Kitchen can manage own menu categories" on public.menu_categories
+for all to authenticated
+using (public.is_kitchen_for(restaurant_id))
+with check (public.is_kitchen_for(restaurant_id));
+
+drop policy if exists "Kitchen can manage own menu items" on public.menu_items;
+create policy "Kitchen can manage own menu items" on public.menu_items
+for all to authenticated
+using (public.is_kitchen_for(restaurant_id))
+with check (public.is_kitchen_for(restaurant_id));
+
+
 -- Enable realtime order events where the Supabase project publication supports it.
 do $$
 begin
