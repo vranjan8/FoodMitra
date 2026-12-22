@@ -1,0 +1,75 @@
+{
+  "name": "foodmitra-desktop",
+  "version": "1.0.0",
+  "description": "FoodMitra desktop application",
+  "main": "main.js",
+  "author": "FoodMitra",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "in.foodmitra.desktop",
+    "productName": "FoodMitra",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "../index.html",
+      "../customer/**/*",
+      "../restaurant/**/*",
+      "../auth.js",
+      "../manifest.json",
+      "../icon.svg",
+      "../sw.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../customer",
+        "to": "customer"
+      },
+      {
+        "from": "../restaurant",
+        "to": "restaurant"
+      },
+      {
+        "from": "../auth.js",
+        "to": "auth.js"
+      },
+      {
+        "from": "../manifest.json",
+        "to": "manifest.json"
+      },
+      {
+        "from": "../icon.svg",
+        "to": "icon.svg"
+      },
+      {
+        "from": "../sw.js",
+        "to": "sw.js"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
