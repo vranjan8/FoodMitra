@@ -89,7 +89,7 @@ showCheckout = function () {
   }
   const total = Object.values(cart).reduce((sum, item) => sum + item.price * item.qty, 0);
   document.getElementById("checkoutTotal").innerHTML =
-    "<span>Order total · Free delivery</span><span>₹" + total + "</span>";
+    "<span>Order total · customer pickup</span><span>₹" + total + "</span>";
   closeOverlay("cartOverlay");
   document.getElementById("checkoutOverlay").classList.add("show");
 };
