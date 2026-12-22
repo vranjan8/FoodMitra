@@ -20,16 +20,13 @@
       "output": "dist"
     },
     "files": [
-      "main.js",
-      "../index.html",
-      "../customer/**/*",
-      "../restaurant/**/*",
-      "../auth.js",
-      "../manifest.json",
-      "../icon.svg",
-      "../sw.js"
+      "main.js"
     ],
     "extraResources": [
+      {
+        "from": "../index.html",
+        "to": "app/index.html"
+      },
       {
         "from": "../customer",
         "to": "customer"
@@ -53,6 +50,19 @@
       {
         "from": "../sw.js",
         "to": "sw.js"
+      },
+      {
+        "from": "../",
+        "to": "app",
+        "filter": [
+          "index.html",
+          "auth.js",
+          "manifest.json",
+          "icon.svg",
+          "sw.js",
+          "customer/**/*",
+          "restaurant/**/*"
+        ]
       }
     ],
     "win": {
