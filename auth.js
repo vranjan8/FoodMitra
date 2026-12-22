@@ -115,32 +115,19 @@ submitDemoOrder = async function (event) {
   submitButton.textContent = "Saving order…";
 
   try {
-    const { data: order, error } = await supabaseClient.from("orders").insert({
-      customer_id: foodMitraUser.id,
-      restaurant_id: window.foodmitraRestaurantId,
-      customer_name: String(data.get("customerName")).trim(),
-      mobile: String(data.get("mobile")).trim(),
-      delivery_address: "Customer pickup",
-      fulfillment_method: "pickup",
-      area: String(data.get("area")),
-      payment_method: "cod",
-      subtotal_paise: Math.round(subtotal * 100),
-      delivery_fee_paise: 0,
-      total_paise: Math.round(subtotal * 100)
-    }).select("id").single();
-    if (error) throw error;
-
-    const orderItems = items.map(item => ({
-      order_id: order.id,
-      menu_item_id: item.menuItemId || null,
-      item_name: item.name,
-      unit_price_paise: Math.round(item.price * 100),
-      quantity: item.qty,
-      line_total_paise: Math.round(item.price * item.qty * 100)
-    }));
-    const { error: itemError } = await supabaseClient.from("order_items").insert(orderItems);
-    if (itemError) throw itemError;
-
+    const orderItems = items.map(item => {
+      if (!item.menuItemId) throw new Error("This menu item is not linked to the live restaurant menu. Please refresh and try again.");
+      return { menu_item_id: item.menuItemId, quantity: item.qty };
+    });
+    const { data: orderId, error: orderError } = await supabaseClient.rpc("place_pickup_order", {
+      p_restaurant_id: window.foodmitraRestaurantId,
+      p_customer_name: String(data.get("customerName")).trim(),
+      p_mobile: String(data.get("mobile")).trim(),
+      p_area: String(data.get("area")),
+      p_items: orderItems
+    });
+    if (orderError) throw orderError;
+    const order = { id: orderId };
     document.getElementById("checkoutContent").innerHTML =
       '<div class="success-note"><strong>Pickup order request sent: #' + order.id.slice(0, 8).toUpperCase() +
       '</strong><br>Thank you, ' + String(data.get("customerName")).replace(/[<>&"]/g, "") +
