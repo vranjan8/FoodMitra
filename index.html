@@ -104,6 +104,35 @@ body{width:100vw!important;min-width:100vw!important;max-width:none!important;ma
 header,.hero,main.wrap,.footer{width:100vw!important;max-width:none!important;min-width:100vw!important;margin-left:0;margin-right:0}
 .nav,.hero-inner,.wrap{box-sizing:border-box;width:100%!important;max-width:1160px;margin-left:auto;margin-right:auto}
 @media(max-width:760px){.nav,.hero-inner,.wrap{max-width:none!important;width:100%!important}.wrap{padding-left:12px;padding-right:12px}}
+
+/* FoodMitra desktop/laptop layout — same warm theme, more usable wide-screen spacing */
+@media (min-width: 761px) {
+  body { min-height:100vh; background-attachment:fixed; }
+  .nav { max-width:1440px; padding:18px 36px; gap:22px; }
+  .hero { padding:68px 36px 74px; }
+  .hero-inner { max-width:1440px; grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr); gap:56px; }
+  .hero-art { min-height:245px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+  .food-emoji { font-size:118px; }
+  .wrap { max-width:1440px; padding:42px 36px; }
+  .wrap>section { padding:28px 30px; margin-bottom:26px; }
+  .section-head { margin-bottom:22px; }
+  .section-head h2 { font-size:27px; }
+  .cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+  .cover { height:190px; font-size:76px; }
+  .rbody { padding:21px; }
+  .rtitle h3 { font-size:19px; }
+  .rbody p { font-size:14px; }
+  .chip { min-width:120px; padding:16px 22px; }
+  .notice { font-size:13px; padding:17px 20px; }
+  .footer { padding:36px 24px; }
+  .drawer { width:min(520px,42vw); }
+}
+@media (min-width:1200px) {
+  .hero h1 { font-size:60px; }
+  .hero p { font-size:17px; }
+  .cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
 </style>
 </head>
 <body>
@@ -214,7 +243,7 @@ renderCategories();renderRestaurants();updateCart();
 let foodMitraInstallPrompt=null;
 const foodMitraInstallButton=document.getElementById("installAppBtn");
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();foodMitraInstallPrompt=event;if(foodMitraInstallButton)foodMitraInstallButton.style.display="inline-block";});
-window.addEventListener("appinstalled",()=>{foodMitraInstallPrompt=null;if(foodMitraInstallButton)foodMitraInstallButton.style.display="none";alert("FoodMitra has been added to your phone!");});
-async function installFoodMitra(){if(foodMitraInstallPrompt){foodMitraInstallPrompt.prompt();const choice=await foodMitraInstallPrompt.userChoice;foodMitraInstallPrompt=null;if(choice&&choice.outcome==="accepted"&&foodMitraInstallButton)foodMitraInstallButton.style.display="none";return;}alert("To install FoodMitra on Android: open this page in Chrome, tap the ⋮ menu, then choose 'Install app' or 'Add to Home screen'.");}
+window.addEventListener("appinstalled",()=>{foodMitraInstallPrompt=null;if(foodMitraInstallButton)foodMitraInstallButton.style.display="none";alert("FoodMitra has been installed on this device!");});
+async function installFoodMitra(){if(foodMitraInstallPrompt){foodMitraInstallPrompt.prompt();const choice=await foodMitraInstallPrompt.userChoice;foodMitraInstallPrompt=null;if(choice&&choice.outcome==="accepted"&&foodMitraInstallButton)foodMitraInstallButton.style.display="none";return;}alert("To install FoodMitra on your laptop, open the browser menu and choose Install FoodMitra (Chrome or Edge). You can then open it from your desktop or Start menu.");}
 if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("FoodMitra offline support unavailable",error))); }
 </script><script src="auth.js"></script></body></html>
