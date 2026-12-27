@@ -47,7 +47,7 @@ async function submitAuth(event) {
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: window.location.origin
+          emailRedirectTo: window.location.href.split("#")[0]
         }
       });
       if (result.error) throw result.error;
