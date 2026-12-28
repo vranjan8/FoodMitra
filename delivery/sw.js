@@ -1,4 +1,4 @@
-const CACHE = "foodmitra-rider-v2";
+const CACHE = "foodmitra-rider-v3";
 const SHELL = ["./", "./manifest.json", "../icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
