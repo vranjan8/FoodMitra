@@ -32,4 +32,14 @@ shade.querySelector("#fm-nav-close").addEventListener("click",close);
 shade.addEventListener("click",e=>{if(e.target===shade)close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shade.classList.contains("fm-open"))close()});
 document.body.append(button,shade);
+// Customer-facing pre-launch notice: show on the storefront and customer ordering app only.
+const path=window.location.pathname.replace(/\\/+$/,"")||"/";
+if(path==="/"||path==="/FoodMitra"||path==="/FoodMitra/customer"||path==="/FoodMitra/customer/index.html"){
+ const notice=document.createElement("aside");notice.id="fm-launch-notice";notice.setAttribute("role","status");
+ notice.innerHTML='<strong>⚠️ Pre-launch notice</strong><p>Menu items and prices are sample estimates and will be confirmed before launch. Customer accounts and cash-on-delivery order saving are being finalized. Home delivery and online payments are not available yet.</p>';
+ const noticeStyle=document.createElement("style");noticeStyle.textContent='#fm-launch-notice{box-sizing:border-box;width:min(1160px,calc(100% - 32px));margin:14px auto;padding:14px 17px;border:1px solid #edc98e;border-left:5px solid #df842f;border-radius:14px;background:linear-gradient(120deg,#fff0d8,#fff9ed);color:#68421f;font:13px/1.55 system-ui;box-shadow:0 7px 20px #8a5a1710}#fm-launch-notice strong{display:block;color:#75421b;font-size:14px;margin-bottom:3px}#fm-launch-notice p{margin:0}@media(max-width:600px){#fm-launch-notice{width:calc(100% - 24px);margin:10px auto;padding:12px 13px;font-size:12px}}';
+ document.head.appendChild(noticeStyle);
+ const header=document.querySelector('body>header');
+ if(header)header.insertAdjacentElement('afterend',notice);else document.body.insertBefore(notice,document.body.firstChild);
+}
 })();
