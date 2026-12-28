@@ -1,0 +1,13 @@
+{
+  "name": "FoodMitra Delivery Partner",
+  "short_name": "FoodMitra Rider",
+  "description": "Delivery partner app for FoodMitra local food deliveries.",
+  "start_url": "/FoodMitra/delivery/",
+  "scope": "/FoodMitra/",
+  "display": "standalone",
+  "background_color": "#fffaf3",
+  "theme_color": "#123b2d",
+  "icons": [
+    { "src": "../icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
