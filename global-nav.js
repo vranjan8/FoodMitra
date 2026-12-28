@@ -434,14 +434,14 @@
   musicButtons.append(musicPlay,musicStop);musicBox.append(musicTitle,musicHelp,musicSelect,musicButtons,volumeLabel,volume,musicStatus);
   const musicDrawer=shade.querySelector("#fm-side-app-nav-panel");if(musicDrawer)musicDrawer.appendChild(musicBox);
   const zedgeLink=document.createElement("a");
-  zedgeLink.href="https://www.zedge.net/category/ringtones/bhojpuri-dj";
+  zedgeLink.href="https://www.zedge.net/ringtones/8f648163-c59d-4e64-9ba4-ccb0ade4fad8";
   zedgeLink.target="_blank";zedgeLink.rel="noopener noreferrer";
   zedgeLink.className="fm-side-app-link";
   zedgeLink.style.cssText="display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:10px;text-decoration:none";
-  zedgeLink.textContent="🎧 Browse Bhojpuri DJ ringtones on Zedge ↗";
+  zedgeLink.textContent="🎧 Play Bhojpuri ringtone on Zedge ↗";
   const zedgeNote=document.createElement("p");
   zedgeNote.className="fm-side-note";
-  zedgeNote.textContent="Opens Zedge to choose a ringtone for your device. Zedge audio is not copied or streamed inside FoodMitra; use tracks in-app only with the creator's permission or a suitable licence.";
+  zedgeNote.textContent="Opens the Bhojpuri ringtone by ItisWhiteDevil on Zedge. It is not streamed inside FoodMitra; in-app playback requires the creator's permission or a suitable licence.";
   if(musicDrawer)musicDrawer.append(zedgeLink,zedgeNote);
   let bgCtx=null,bgTimer=null,bgMaster=null,bgStep=0;
   const musicPatterns=[
@@ -536,7 +536,7 @@
       signIn.addEventListener("click",()=>{document.getElementById("authPanel")?.scrollIntoView({behavior:"smooth",block:"center"});});
       const signOut=document.createElement("button");signOut.type="button";signOut.id="fm-delivery-drawer-signout";signOut.textContent="↪ Sign out";signOut.style.cssText="display:none;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
       signOut.addEventListener("click",()=>{if(typeof window.signOut==="function")window.signOut();else if(fmAuthClient)fmAuthClient.auth.signOut();});
-      drawer.append(accountLabel,signIn,signOut);drawer.append(toneBox,musicBox);
+      drawer.append(accountLabel,signIn,signOut);drawer.append(toneBox,musicBox);drawer.appendChild(zedgeLink.cloneNode(true));drawer.appendChild(zedgeNote.cloneNode(true));
       install.addEventListener("click",()=>installFoodMitraApp());
     }
   }
