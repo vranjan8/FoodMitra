@@ -59,6 +59,11 @@ header{background:linear-gradient(100deg,#0e3024,#1d6045 72%,#26734f)}
 
 /* Cart shortcut: appears only after the first item is added */
 .cart-dock{position:fixed;z-index:11;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(12,37,26,.12));}
+/* Keep cart shortcut visible while the restaurant menu stays open. Reserve a bottom strip so the menu never covers it. */
+.cart-dock{z-index:30;pointer-events:none}
+.cart-dock>button{pointer-events:auto}
+body:has(#cartDock:not(.hidden)) #menuOverlay{bottom:88px}
+body:has(#cartDock:not(.hidden)) #menuOverlay .drawer{height:100%;padding-bottom:28px}
 /* Keep the live cart shortcut above the menu drawer so it is visible immediately after ADD. Hide it only while cart/checkout is open. */
 body:has(#cartOverlay.show) #cartDock,body:has(#checkoutOverlay.show) #cartDock{display:none!important}
 .cart-dock.hidden{display:none!important}
