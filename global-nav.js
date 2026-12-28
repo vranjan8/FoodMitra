@@ -209,7 +209,40 @@
     header.insertAdjacentElement("afterend",strip);
   }
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
-  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
+  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
+  const quickLinks=shade.querySelector("#fm-side-quick-links");
+  const quickItems=apps[0].match.includes(path)?[
+    ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})],
+    ["🍽️","Browse menu",()=>document.getElementById("restaurantCards")?.scrollIntoView({behavior:"smooth",block:"start"})],
+    ["🛒","My cart",()=>document.querySelector('button[onclick="openCart()"],.cartbtn')?.click()],
+    ["👤","My account",()=>document.getElementById("accountBtn")?.click()]
+  ]:apps[1].match.includes(path)?[
+    ["📥","Orders",()=>document.querySelector('[data-page="orders"]')?.click()],
+    ["🍽️","Menu management",()=>document.querySelector('[data-page="menu"]')?.click()],
+    ["📊","Sales",()=>document.querySelector('[data-page="sales"]')?.click()],
+    ["⚙️","Settings",()=>document.querySelector('[data-page="settings"]')?.click()]
+  ]:apps[2].match.includes(path)?[
+    ["📍","Available orders",()=>document.querySelector('[data-tab="available"]')?.click()],
+    ["🛵","My deliveries",()=>document.querySelector('[data-tab="active"]')?.click()],
+    ["💰","Earnings history",()=>document.querySelector('[data-tab="history"]')?.click()],
+    ["📋","Rate card",()=>document.querySelector('[data-tab="rate"]')?.click()],
+    ["👤","My profile",()=>document.querySelector('[data-tab="profile"]')?.click()]
+  ]:apps[3].match.includes(path)?[
+    ["🏠","Admin home",()=>window.scrollTo({top:0,behavior:"smooth"})],
+    ["🤝","Restaurant applications",()=>document.getElementById("list")?.scrollIntoView({behavior:"smooth"})],
+    ["🛵","Delivery partner requests",()=>document.getElementById("riderList")?.scrollIntoView({behavior:"smooth"})],
+    ["🔄","Refresh applications",()=>document.querySelector('button[onclick="loadApplications()"]')?.click()],
+    ["📋","Refresh rider requests",()=>document.querySelector('button[onclick="loadRiderApplications()"]')?.click()]
+  ]:[
+    ["🤝","Restaurant application",()=>document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth"})],
+    ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
+  ];
+  quickItems.forEach(([icon,label,action])=>{
+    const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
+    const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
+    const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
+    button.addEventListener("click",()=>{closeMenu();action()});quickLinks.appendChild(button);
+  });
   const links=shade.querySelector("#fm-side-app-links");
   for(const app of apps){
     const a=document.createElement("a");a.className="fm-side-app-link";a.href=app.url;
@@ -223,7 +256,7 @@
   if(!existingTrigger){
     const trigger=document.createElement("button");trigger.id="fm-side-app-nav-trigger";trigger.type="button";trigger.textContent="☰ Menu";trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls",shade.id);
     const header=document.querySelector("header");
-    if(header)header.appendChild(trigger);else document.body.insertBefore(trigger,document.body.firstChild);
+    if(header)(header.querySelector(".nav")||header).appendChild(trigger);else document.body.insertBefore(trigger,document.body.firstChild);
   }else if(existingTrigger.classList.contains("menuBtn")){
     // Keep the delivery app's own menu trigger; append the universal app switcher there.
     const drawer= document.querySelector("#drawerShade .drawer");
