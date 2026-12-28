@@ -37,6 +37,7 @@ async function openAuth() {
   document.getElementById("authForm")?.classList.toggle("hidden", signedIn);
   document.getElementById("resendOtpBtn")?.classList.add("hidden");
   document.getElementById("accountSignOutBtn")?.classList.toggle("hidden", !signedIn);
+  document.getElementById("authIntro")?.classList.toggle("hidden", signedIn);
   if (signedIn) {
     const name = user.user_metadata?.full_name || user.user_metadata?.name || "FoodMitra customer";
     const nameEl = document.getElementById("accountDisplayName");
@@ -159,6 +160,7 @@ async function signOutUser() {
   document.getElementById("accountSignedIn")?.classList.add("hidden");
   document.getElementById("authForm")?.classList.remove("hidden");
   document.getElementById("accountSignOutBtn")?.classList.add("hidden");
+  document.getElementById("authIntro")?.classList.remove("hidden");
   if (message) message.textContent = "Signed out.";
 }
 
