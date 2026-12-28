@@ -40,6 +40,54 @@
     .fm-promo-card .fm-promo-icon{position:absolute;right:10px;bottom:4px;font-size:40px;opacity:.85}
     @media(max-width:650px){#fm-promo-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px 5px}.fm-promo-card{flex:0 0 82%;scroll-snap-align:start;min-height:108px}}
   `;
+
+  const designThemes=[
+    {match:apps[0].match,css:`
+      body{background:linear-gradient(180deg,#fff9ed 0%,#f4fbf5 55%,#fff 100%)!important;color:#183c2b!important}
+      header{background:linear-gradient(115deg,#075b3b,#159568)!important;color:#fff!important;box-shadow:0 8px 28px #075b3b24!important}
+      main{color:#183c2b}
+      main section,main article,.card,.menu-card,.food-card,.restaurant-card,.profile-card{border-radius:20px!important;border:1px solid #e5eee5!important;box-shadow:0 10px 30px #164c2a0c!important}
+      button,.btn,[type=submit]{border-radius:14px!important;font-weight:800!important;box-shadow:0 5px 14px #075b3b18}
+      input,select,textarea{border-radius:12px!important;border-color:#d8e6dc!important}
+    `},
+    {match:apps[1].match,css:`
+      body{background:radial-gradient(ellipse at 90% 0%,#233b60 0%,transparent 35%),linear-gradient(145deg,#101a2c,#18263b 65%,#111b2d)!important;color:#edf3ff!important}
+      header{background:linear-gradient(110deg,#111d32,#263d5f)!important;color:#fff!important;border-bottom:1px solid #ffffff18!important;box-shadow:0 10px 30px #050b16!important}
+      main{color:#edf3ff}
+      main section,main article,.card,.menu-card,.order-card,.dashboard-card{background:#202f46!important;color:#f4f7ff!important;border:1px solid #ffffff16!important;border-radius:18px!important;box-shadow:0 12px 30px #050b183d!important}
+      button,.btn,[type=submit]{background:linear-gradient(120deg,#f2a33a,#ffd078)!important;color:#1d293b!important;border:0!important;border-radius:12px!important;font-weight:850!important}
+      input,select,textarea{background:#17253a!important;color:#fff!important;border:1px solid #536781!important;border-radius:11px!important}
+      input::placeholder,textarea::placeholder{color:#b2bfd1!important}
+    `},
+    {match:apps[2].match,css:`
+      body{background:linear-gradient(145deg,#eaf3ff,#f5f8ff 48%,#f4ffe9)!important;color:#172d50!important}
+      header{background:linear-gradient(110deg,#153f8c,#2775d5)!important;color:#fff!important;box-shadow:0 9px 28px #153f8c30!important}
+      main{color:#172d50}
+      main section,main article,.card,.delivery-card,.job-card,.profile-card{background:#fff!important;border:1px solid #dce8f8!important;border-radius:22px!important;box-shadow:0 12px 28px #1c4c8d12!important}
+      button,.btn,[type=submit]{background:linear-gradient(120deg,#174b9c,#347fe0)!important;color:#fff!important;border:0!important;border-radius:13px!important;font-weight:850!important}
+      input,select,textarea{border-radius:12px!important;border:1px solid #cbdcf2!important;background:#fff!important}
+    `},
+    {match:apps[3].match,css:`
+      body{background:linear-gradient(135deg,#111827,#211b3b 60%,#15172b)!important;color:#f4f1ff!important}
+      header{background:linear-gradient(110deg,#17172b,#453078)!important;color:#fff!important;box-shadow:0 10px 30px #080615!important}
+      main{color:#f4f1ff}
+      main section,main article,.card,.admin-card,.dashboard-card,.table-wrap{background:#24233d!important;color:#f5f2ff!important;border:1px solid #ffffff18!important;border-radius:18px!important;box-shadow:0 12px 30px #07061155!important}
+      table{color:#f5f2ff!important}th{background:#393258!important;color:#fff!important}td{border-color:#ffffff18!important}
+      button,.btn,[type=submit]{background:linear-gradient(120deg,#8056d9,#b28af7)!important;color:#fff!important;border:0!important;border-radius:12px!important;font-weight:850!important}
+      input,select,textarea{background:#19182d!important;color:#fff!important;border:1px solid #595176!important;border-radius:11px!important}
+    `},
+    {match:apps[4].match,css:`
+      body{background:radial-gradient(circle at 8% 0%,#ffe0c6 0%,transparent 32%),linear-gradient(145deg,#fff5ed,#fffaf4 55%,#f9eee6)!important;color:#542b20!important}
+      header{background:linear-gradient(115deg,#873d2c,#c86a43)!important;color:#fff!important;box-shadow:0 9px 26px #873d2c28!important}
+      main{color:#542b20}
+      main section,main article,.card,.form-card,.partner-card{background:#fff!important;border:1px solid #f1d9cb!important;border-radius:22px!important;box-shadow:0 12px 30px #783c2710!important}
+      button,.btn,[type=submit]{background:linear-gradient(120deg,#9d482f,#d77a4f)!important;color:#fff!important;border:0!important;border-radius:14px!important;font-weight:850!important}
+      input,select,textarea{border-radius:12px!important;border:1px solid #e8cabc!important;background:#fffdfb!important}
+    `}
+  ];
+  const theme=designThemes.find(x=>x.match.includes(path));
+  if(theme){style.textContent+=theme.css;document.body?.classList.add("fm-app-design");}
+
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
