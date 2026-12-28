@@ -9,7 +9,7 @@ function foodMitraRefreshAccount() {
   supabaseClient.auth.getUser().then(({data}) => {
     const button = document.getElementById("accountBtn");
     const user = data && data.user;
-    if (button) button.textContent = user ? "My account · " + (user.phone || "Signed in") : "Customer sign in";
+    if (button) button.textContent = user ? "My Profile" : "Customer sign in";
   }).catch(error => console.warn("Could not refresh customer account", error));
 }
 
@@ -17,10 +17,10 @@ async function foodMitraInitAuth() {
   try {
     const {data:{session}} = await supabaseClient.auth.getSession();
     const button = document.getElementById("accountBtn");
-    if (button) button.textContent = session?.user ? "My account · " + (session.user.phone || "Signed in") : "Customer sign in";
+    if (button) button.textContent = session?.user ? "My Profile" : "Customer sign in";
     supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
       const accountButton = document.getElementById("accountBtn");
-      if (accountButton) accountButton.textContent = nextSession?.user ? "My account · " + (nextSession.user.phone || "Signed in") : "Customer sign in";
+      if (accountButton) accountButton.textContent = nextSession?.user ? "My Profile" : "Customer sign in";
     });
   } catch (error) {
     console.error("Account session check failed:", error);
@@ -119,8 +119,8 @@ async function submitAuth(event) {
       if (!result.session || !result.user) throw new Error("OTP verified, but no signed-in session was returned. Please try again.");
       foodMitraOtpPending = false;
       await foodMitraRefreshAccount();
+      closeOverlay("authOverlay");
       showFoodMitraToast("Successfully signed in!");
-      await openAuth();
     }
   } catch (error) {
     message.textContent = error.message || "Could not complete mobile verification. Please try again.";
