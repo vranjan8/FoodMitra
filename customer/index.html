@@ -170,42 +170,10 @@ header,.hero,main.wrap,.footer{width:100vw!important;max-width:none!important;mi
 const SUPABASE_URL="https://pfsxkrmuldhujkyglylx.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let customerAuthBusy=false;
 async function refreshCustomerAuth(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  const button=document.getElementById('accountBtn');
  if(button)button.textContent=user?'My account · '+(user.phone||'Signed in'):'Customer sign in';
-}
-function openAuth(){document.getElementById('authOverlay').classList.add('show');document.getElementById('authMessage').textContent='';}
-async function submitAuth(event){
- event.preventDefault();
- if(customerAuthBusy)return;
- customerAuthBusy=true;
- const form=event.target,button=event.submitter;
- const message=document.getElementById('authMessage');
- const data=new FormData(form),mode=button?.value||'signin';
- const email=String(data.get('email')||'').trim(),password=String(data.get('password')||''),fullName=String(data.get('fullName')||'').trim();
- message.textContent=mode==='signup'?'Creating your account…':'Signing in…';
- if(button)button.disabled=true;
- try{
-  if(mode==='signup'){
-   const {data:result,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:fullName}}});
-   if(error)throw error;
-   if(result.session){message.textContent='Account created and signed in. You can now place a pickup order.';await refreshCustomerAuth();}
-   else message.textContent='Account created. Please check your email and confirm the address, then return here and sign in.';
-  }else{
-   const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   message.textContent='Signed in. You can now place your pickup order.';
-   await refreshCustomerAuth();
-  }
- }catch(error){message.textContent=error.message||'Could not complete sign-in.';}
- finally{customerAuthBusy=false;if(button)button.disabled=false;}
-}
-async function signOutUser(){
- const {error}=await supabaseClient.auth.signOut();
- document.getElementById('authMessage').textContent=error?error.message:'Signed out.';
- await refreshCustomerAuth();
 }
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshCustomerAuth,0);});
 
@@ -297,4 +265,4 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();foo
 window.addEventListener("appinstalled",()=>{foodMitraInstallPrompt=null;if(foodMitraInstallButton)foodMitraInstallButton.style.display="none";alert("FoodMitra has been installed on this device!");});
 async function installFoodMitra(){if(foodMitraInstallPrompt){foodMitraInstallPrompt.prompt();const choice=await foodMitraInstallPrompt.userChoice;foodMitraInstallPrompt=null;if(choice&&choice.outcome==="accepted"&&foodMitraInstallButton)foodMitraInstallButton.style.display="none";return;}alert("To install FoodMitra on your laptop, open the browser menu and choose Install FoodMitra (Chrome or Edge). You can then open it from your desktop or Start menu.");}
 if ("serviceWorker" in navigator) { window.addEventListener("load", async () => { try { const registration = await navigator.serviceWorker.register("../sw.js?v=8", { updateViaCache: "none" }); await registration.update(); } catch(error) { console.warn("FoodMitra offline support unavailable",error); } }); }
-</script><script src="../auth.js"></script></body></html>
+</script><script src="../auth.js?v=9"></script></body></html>
