@@ -27,14 +27,28 @@ async function foodMitraInitAuth() {
   }
 }
 
-function openAuth() {
+async function openAuth() {
   document.getElementById("authOverlay").classList.add("show");
   const message = document.getElementById("authMessage");
   if (message) message.textContent = "";
+  const {data:{user}} = await supabaseClient.auth.getUser();
+  const signedIn = !!user;
+  document.getElementById("accountSignedIn")?.classList.toggle("hidden", !signedIn);
+  document.getElementById("authForm")?.classList.toggle("hidden", signedIn);
+  document.getElementById("resendOtpBtn")?.classList.add("hidden");
+  document.getElementById("accountSignOutBtn")?.classList.toggle("hidden", !signedIn);
+  if (signedIn) {
+    const name = user.user_metadata?.full_name || user.user_metadata?.name || "FoodMitra customer";
+    const nameEl = document.getElementById("accountDisplayName");
+    const phoneEl = document.getElementById("accountDisplayPhone");
+    if (nameEl) nameEl.textContent = name;
+    if (phoneEl) phoneEl.textContent = user.phone || "Mobile number verified";
+    foodMitraOtpPending = false;
+    return;
+  }
   document.getElementById("otpField")?.classList.add("hidden");
   document.getElementById("sendOtpBtn")?.classList.remove("hidden");
   document.getElementById("verifyOtpBtn")?.classList.add("hidden");
-  document.getElementById("resendOtpBtn")?.classList.add("hidden");
   foodMitraOtpPending = false;
   const form = document.getElementById("authForm");
   if (form) {
@@ -43,6 +57,15 @@ function openAuth() {
     form.elements.otp.required = false;
     form.elements.otp.value = "";
   }
+}
+
+function showFoodMitraToast(message) {
+  const toast = document.getElementById("foodMitraToast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(window.foodMitraToastTimer);
+  window.foodMitraToastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
 function normalizeIndianPhone(value) {
@@ -93,10 +116,10 @@ async function submitAuth(event) {
       const {data:result,error} = await supabaseClient.auth.verifyOtp({phone:foodMitraOtpPhone, token, type:"sms"});
       if (error) throw error;
       if (!result.session || !result.user) throw new Error("OTP verified, but no signed-in session was returned. Please try again.");
-      message.textContent = "Mobile number verified. Your FoodMitra account is ready!";
       foodMitraOtpPending = false;
       await foodMitraRefreshAccount();
-      setTimeout(() => closeOverlay("authOverlay"), 500);
+      showFoodMitraToast("Successfully signed in!");
+      await openAuth();
     }
   } catch (error) {
     message.textContent = error.message || "Could not complete mobile verification. Please try again.";
@@ -133,6 +156,9 @@ async function signOutUser() {
   foodMitraOtpPending = false;
   foodMitraOtpPhone = "";
   foodMitraRefreshAccount();
+  document.getElementById("accountSignedIn")?.classList.add("hidden");
+  document.getElementById("authForm")?.classList.remove("hidden");
+  document.getElementById("accountSignOutBtn")?.classList.add("hidden");
   if (message) message.textContent = "Signed out.";
 }
 
