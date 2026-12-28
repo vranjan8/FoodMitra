@@ -252,16 +252,28 @@ submitDemoOrder = async function(event) {
       p_customer_name:String(data.get("customerName")).trim(),
       p_mobile:String(data.get("mobile")).replace(/\\D/g,"").slice(-10),
       p_area:String(data.get("area")),
-      p_items:refreshedItems
+      p_items:refreshedItems,
+      p_payment_method:String(data.get("paymentMethod") || "cod")
     });
     if (error) throw error;
+    const {data:savedOrder,error:orderReadError} = await supabaseClient
+      .from("orders").select("id,total_paise,payment_method,payment_status")
+      .eq("id",orderId).single();
+    if (orderReadError) throw orderReadError;
+    const orderTotal = Number(savedOrder.total_paise) / 100;
+    const isUpi = savedOrder.payment_method === "online";
+    const upiUri = "upi://pay?pa=" + encodeURIComponent("8825158267-2@axl") +
+      "&pn=" + encodeURIComponent("FoodMitra") +
+      "&am=" + encodeURIComponent(orderTotal.toFixed(2)) +
+      "&cu=INR&tn=" + encodeURIComponent("FoodMitra order " + String(orderId).slice(0,8));
     document.getElementById("checkoutContent").innerHTML =
       '<div class="success-note"><strong>Pickup order request sent: #' + String(orderId).slice(0,8).toUpperCase() +
       '</strong><br>Thank you, ' + String(data.get("customerName")).replace(/[<>&"]/g,"") +
-      '.<br>Total: ₹' + refreshedItems.reduce((sum,item) => {
-        const live = (liveItems || []).find(row => row.id === item.menu_item_id);
-        return sum + (Number(live?.price_paise || 0) / 100) * item.quantity;
-      },0) + ' · Pay cash at pickup.</div>' +
+      '.<br>Total: ₹' + orderTotal.toFixed(2) +
+      (isUpi ? ' · UPI payment selected. Status: pending verification.' : ' · Pay cash at pickup.') + '</div>' +
+      (isUpi
+        ? '<section style="background:#fff;border:1px solid #e8eee9;border-radius:12px;padding:15px;margin-top:14px"><strong>Pay with UPI</strong><p class="form-note">UPI ID: 8825158267-2@axl</p><p class="form-note">Amount: ₹' + orderTotal.toFixed(2) + '</p><a class="checkout" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="' + upiUri + '">Open UPI app and pay</a><p class="form-note" style="margin-top:10px">After paying, keep your UPI transaction reference. Payment remains pending until the FoodMitra team verifies the credit in the bank/UPI account. Do not pay twice.</p></section>'
+        : '') +
       '<p class="form-note">Wait for the restaurant to accept your request and confirm the pickup time before travelling.</p>' +
       '<button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to FoodMitra</button>';
   } catch(error) {
