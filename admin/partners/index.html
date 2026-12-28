@@ -20,4 +20,4 @@ async function setRiderStatus(userId,status){if(!confirm("Change this delivery p
 async function setStatus(id,status){$("pageMessage").textContent="Updating application…";const {error}=await db.from("restaurant_applications").update({status}).eq("id",id);if(error){$("pageMessage").textContent="Could not update: "+error.message;return}await loadApplications();$("pageMessage").textContent="Application status updated to "+status+"."}
 async function signOut(){await db.auth.signOut();location.reload()}
 db.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});
-</script><script src="/FoodMitra/global-nav.js?v=13" defer></script></body></html>
+</script><script src="/FoodMitra/global-nav.js?v=14" defer></script></body></html>
