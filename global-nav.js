@@ -46,7 +46,6 @@
     const trigger=document.createElement("button");trigger.id="fm-side-app-nav-trigger";trigger.type="button";trigger.textContent="☰ Menu";trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls",shade.id);
     const header=document.querySelector("header");
     if(header)header.appendChild(trigger);else document.body.insertBefore(trigger,document.body.firstChild);
-    trigger.addEventListener("click",()=>openMenu(trigger));
   }else if(existingTrigger.classList.contains("menuBtn")){
     // Keep the delivery app's own menu trigger; append the universal app switcher there.
     const drawer= document.querySelector("#drawerShade .drawer");
