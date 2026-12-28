@@ -205,30 +205,63 @@ submitDemoOrder = async function(event) {
   const {data:{user},error:userError} = await supabaseClient.auth.getUser();
   if (userError) { alert(userError.message); return; }
   if (!user) { openAuth(); return; }
-  if (!window.foodmitraRestaurantId) { alert("The kitchen database is not ready. Please try again."); return; }
   const data = new FormData(form);
-  const items = Object.values(cart);
-  const subtotal = items.reduce((sum,item) => sum + item.price * item.qty, 0);
+  const cartEntries = Object.values(cart || {});
   const button = form.querySelector('button[type="submit"]');
+  if (!cartEntries.length) { alert("Your cart is empty. Please add menu items again."); return; }
   button.disabled = true;
-  button.textContent = "Saving order…";
+  button.textContent = "Refreshing menu…";
   try {
-    const orderItems = items.map(item => {
-      if (!item.menuItemId) throw new Error("This menu item is not linked to the live restaurant menu. Please refresh and try again.");
-      return {menu_item_id:item.menuItemId,quantity:item.qty};
-    });
+    // A saved cart can contain menu IDs from an older menu version.
+    // Refresh the live menu and reconcile by ID first, then exact item name.
+    const restaurantIds = [...new Set(cartEntries.map(item => item.restaurantDbId).filter(Boolean))];
+    const restaurantId = restaurantIds[0] || window.foodmitraRestaurantId;
+    if (!restaurantId || restaurantIds.length > 1) {
+      throw new Error("Your cart contains items from different or outdated kitchens. Please clear the cart and add items from one kitchen.");
+    }
+    const {data:restaurant,error:restaurantError} = await supabaseClient
+      .from("restaurants").select("id,is_active,is_accepting_orders")
+      .eq("id",restaurantId).maybeSingle();
+    if (restaurantError) throw restaurantError;
+    if (!restaurant || !restaurant.is_active || restaurant.is_accepting_orders === false) {
+      throw new Error("This kitchen is currently not accepting orders.");
+    }
+    const {data:liveItems,error:menuError} = await supabaseClient
+      .from("menu_items").select("id,name,price_paise,is_available")
+      .eq("restaurant_id",restaurantId).eq("is_available",true);
+    if (menuError) throw new Error("Could not refresh the live menu: " + menuError.message);
+    const normalizeName = value => String(value || "").trim().toLowerCase().replace(/\\s+/g," ");
+    const refreshedItems = [];
+    for (const item of cartEntries) {
+      const live = (liveItems || []).find(row => row.id === item.menuItemId)
+        || (liveItems || []).find(row => normalizeName(row.name) === normalizeName(item.name));
+      if (!live) {
+        throw new Error((item.name || "A cart item") + " is no longer available. Remove it from your cart, refresh the menu, and add an available item.");
+      }
+      item.menuItemId = live.id;
+      item.restaurantDbId = restaurantId;
+      item.name = live.name;
+      item.price = Number(live.price_paise) / 100;
+      refreshedItems.push({menu_item_id:live.id,quantity:Number(item.qty)});
+    }
+    saveCart();
+    window.foodmitraRestaurantId = restaurantId;
+    button.textContent = "Saving order…";
     const {data:orderId,error} = await supabaseClient.rpc("place_pickup_order", {
-      p_restaurant_id:window.foodmitraRestaurantId,
+      p_restaurant_id:restaurantId,
       p_customer_name:String(data.get("customerName")).trim(),
-      p_mobile:String(data.get("mobile")).trim(),
+      p_mobile:String(data.get("mobile")).replace(/\\D/g,"").slice(-10),
       p_area:String(data.get("area")),
-      p_items:orderItems
+      p_items:refreshedItems
     });
     if (error) throw error;
     document.getElementById("checkoutContent").innerHTML =
       '<div class="success-note"><strong>Pickup order request sent: #' + String(orderId).slice(0,8).toUpperCase() +
       '</strong><br>Thank you, ' + String(data.get("customerName")).replace(/[<>&"]/g,"") +
-      '.<br>Total: ₹' + subtotal + ' · Pay cash at pickup.</div>' +
+      '.<br>Total: ₹' + refreshedItems.reduce((sum,item) => {
+        const live = (liveItems || []).find(row => row.id === item.menu_item_id);
+        return sum + (Number(live?.price_paise || 0) / 100) * item.quantity;
+      },0) + ' · Pay cash at pickup.</div>' +
       '<p class="form-note">Wait for the restaurant to accept your request and confirm the pickup time before travelling.</p>' +
       '<button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to FoodMitra</button>';
   } catch(error) {
