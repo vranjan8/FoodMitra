@@ -294,7 +294,7 @@
     quickItems.push(["🔐","Sign in",()=>{document.getElementById("loginPanel")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
     quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("signOut")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("message");if(m)m.textContent="You are not signed in."}}]);
   }else if(apps[3].match.includes(path)){
-    quickItems.push(["✏️","Admin account",()=>document.getElementById("email")?.focus()]);
+    quickItems.push(["✏️","Admin account",()=>{const panel=document.getElementById("login");if(panel){panel.scrollIntoView({behavior:"smooth",block:"center"});panel.style.transition="outline .2s";panel.style.outline="3px solid #b28af7";setTimeout(()=>panel.style.outline="",1800)}const email=document.getElementById("email");if(email){email.focus({preventScroll:true});email.select?.()}const message=document.getElementById("loginMessage");if(message)message.textContent="Admin sign-in is below. Enter your admin password and tap Sign in."; }]);
     quickItems.push(["🔐","Sign in",()=>{document.getElementById("login")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
     quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("logout")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("loginMessage");if(m)m.textContent="You are not signed in."}}]);
   }
