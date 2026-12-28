@@ -262,6 +262,7 @@
     ["📊","Sales",()=>document.querySelector('[data-page="sales"]')?.click()],
     ["⚙️","Settings",()=>document.querySelector('[data-page="settings"]')?.click()]
   ]:apps[2].match.includes(path)?[
+    ["✏️","Edit profile",()=>document.querySelector('[data-tab="profile"]')?.click()],
     ["📍","Available orders",()=>document.querySelector('[data-tab="available"]')?.click()],
     ["🛵","My deliveries",()=>document.querySelector('[data-tab="active"]')?.click()],
     ["💰","Earnings history",()=>document.querySelector('[data-tab="history"]')?.click()],
@@ -278,12 +279,15 @@
     ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
   ];
   if(apps[0].match.includes(path)){
+    quickItems.push(["✏️","Edit profile",()=>document.getElementById("accountBtn")?.click()]);
     quickItems.push(["👤","Sign in / My profile",()=>document.getElementById("accountBtn")?.click()]);
     quickItems.push(["↪","Sign out",()=>window.signOutUser?.()]);
   }else if(apps[1].match.includes(path)){
+    quickItems.push(["✏️","Edit profile / Settings",()=>document.querySelector('[data-page="settings"]')?.click()]);
     quickItems.push(["🔐","Sign in",()=>{document.getElementById("loginPanel")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
     quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("signOut")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("message");if(m)m.textContent="You are not signed in."}}]);
   }else if(apps[3].match.includes(path)){
+    quickItems.push(["✏️","Admin account",()=>document.getElementById("email")?.focus()]);
     quickItems.push(["🔐","Sign in",()=>{document.getElementById("login")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
     quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("logout")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("loginMessage");if(m)m.textContent="You are not signed in."}}]);
   }
@@ -372,7 +376,7 @@
       const accountLabel=document.createElement("div");accountLabel.className="fm-side-label";accountLabel.textContent="ACCOUNT";
       const signOut=document.createElement("button");signOut.type="button";signOut.textContent="↪ Sign out";signOut.style.cssText="display:block;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
       signOut.addEventListener("click",()=>{if(typeof window.signOut==="function")window.signOut();});
-      drawer.append(accountLabel,signOut);
+      drawer.append(accountLabel,signOut);drawer.appendChild(toneBox);
       install.addEventListener("click",()=>installFoodMitraApp());
     }
   }
