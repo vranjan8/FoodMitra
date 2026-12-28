@@ -85,3 +85,50 @@ grant execute on function public.delivery_complete_order(uuid) to authenticated;
 
 -- Admin approval is intentionally manual. After reviewing documents, run:
 -- update public.delivery_partners set status='approved', approved_at=now() where user_id='AUTH_USER_UUID';
+
+
+-- Rider duty availability controls (safe to re-run).
+alter table public.delivery_partners
+  add column if not exists is_online boolean not null default false,
+  add column if not exists last_seen_at timestamptz;
+
+create or replace function public.delivery_set_online(p_is_online boolean)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_partner public.delivery_partners%rowtype;
+begin
+  update public.delivery_partners
+  set is_online = p_is_online,
+      last_seen_at = now()
+  where user_id = auth.uid()
+    and status = 'approved'
+  returning * into v_partner;
+  if not found then
+    raise exception 'Only approved delivery partners can change duty status.';
+  end if;
+  return jsonb_build_object('is_online', v_partner.is_online);
+end;
+$$;
+
+revoke all on function public.delivery_set_online(boolean) from public;
+grant execute on function public.delivery_set_online(boolean) to authenticated;
+
+-- An offline rider cannot claim a new order.
+create or replace function public.delivery_claim_order(p_order_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_order public.orders%rowtype;
+begin
+ if not exists(select 1 from public.delivery_partners dp where dp.user_id = auth.uid() and dp.status='approved' and dp.is_online=true) then
+   raise exception 'Go online before accepting a delivery request.';
+ end if;
+ update public.orders
+ set delivery_partner_id = auth.uid(), status = 'out_for_delivery', updated_at = now()
+ where id = p_order_id and fulfillment_method='delivery' and status='ready' and delivery_partner_id is null
+ returning * into v_order;
+ if not found then raise exception 'This order was just taken by another delivery partner or is no longer available.'; end if;
+ return jsonb_build_object('order_id',v_order.id,'status',v_order.status);
+end; $$;
+
