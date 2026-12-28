@@ -371,20 +371,24 @@
   document.addEventListener("scroll",hideCursorTip,{passive:true});
 
 
-  // Shared FoodMitra alert tones: five original cinematic, Bollywood-inspired notification motifs.
-  const toneNames=["Grand Romance","Heroic Arrival","Dreamy Love Theme","Royal Celebration","Emotional Strings"];
-  const toneSelect=document.createElement("select");toneSelect.id="fm-tone-select";toneSelect.setAttribute("aria-label","Choose notification music tone");
+  // Ten original, louder FoodMitra order-alert melodies. No copyrighted film audio.
+  const toneNames=["Grand Romance","Heroic Arrival","Dreamy Love Theme","Royal Celebration","Emotional Strings","Bhojpuri Dhol Blast","Desi Brass Band","Victory Drums","Festival Shehnai","Power Notification"];
+  const toneSelect=document.createElement("select");toneSelect.id="fm-tone-select";toneSelect.setAttribute("aria-label","Choose order alert music");
   toneSelect.style.cssText="width:100%;padding:12px;border:1px solid #d8e2dc;border-radius:11px;background:#fff;color:#183c2b;font-weight:700;margin:6px 0";
   toneNames.forEach((name,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=(i+1)+". "+name;toneSelect.appendChild(o)});
   toneSelect.value=localStorage.getItem("fm_alert_tone")||"0";
   const toneBox=document.createElement("div");toneBox.style.cssText="padding:12px;margin:12px 0;border:1px solid #e5eee8;border-radius:14px;background:#f7fbf7";
-  const toneTitle=document.createElement("strong");toneTitle.textContent="🎵 Notification music tone";
-  const toneHelp=document.createElement("p");toneHelp.textContent="Choose an original movie-style notification melody. Preview before saving; your choice is shared across FoodMitra apps on this device.";
+  const toneTitle=document.createElement("strong");toneTitle.textContent="🔊 Order alert music · 10 loud tones";
+  const toneHelp=document.createElement("p");toneHelp.textContent="Choose and preview a loud original alert. Set alert volume below. Your selection is shared across FoodMitra apps on this device.";
   toneHelp.style.cssText="font:12px/1.45 system-ui;color:#63746a;margin:5px 0";
-  const preview=document.createElement("button");preview.type="button";preview.textContent="▶ Preview tone";preview.style.cssText="width:100%;padding:10px;border:0;border-radius:10px;background:#e4efe7;color:#183c2b;font-weight:800";
+  const preview=document.createElement("button");preview.type="button";preview.textContent="▶ Preview selected alert";preview.style.cssText="width:100%;padding:10px;border:0;border-radius:10px;background:#e4efe7;color:#183c2b;font-weight:800";
+  const alertVolumeLabel=document.createElement("label");alertVolumeLabel.textContent="Alert volume";alertVolumeLabel.style.cssText="display:block;font:700 12px system-ui;color:#52665a;margin:8px 0 3px";
+  const alertVolume=document.createElement("input");alertVolume.type="range";alertVolume.min="0.1";alertVolume.max="1";alertVolume.step="0.05";alertVolume.value=localStorage.getItem("fm_alert_volume")||"0.9";alertVolume.style.cssText="width:100%;min-height:24px";
+  const alertVolumeValue=document.createElement("span");alertVolumeValue.textContent=Math.round(Number(alertVolume.value)*100)+"%";alertVolumeValue.style.cssText="font:700 12px system-ui;color:#52665a";
   toneSelect.addEventListener("change",()=>localStorage.setItem("fm_alert_tone",toneSelect.value));
+  alertVolume.addEventListener("input",()=>{localStorage.setItem("fm_alert_volume",alertVolume.value);alertVolumeValue.textContent=Math.round(Number(alertVolume.value)*100)+"%"});
   preview.addEventListener("click",()=>window.fmPlayTonePreview?.(Number(toneSelect.value)));
-  toneBox.append(toneTitle,toneHelp,toneSelect,preview);
+  toneBox.append(toneTitle,toneHelp,toneSelect,preview,alertVolumeLabel,alertVolume,alertVolumeValue);
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel)drawerPanel.appendChild(toneBox);
   let fmAudio=null,fmToneTimer=null;
   const melodies=[
@@ -392,28 +396,34 @@
     [330,494,659,880,784,659,784,988,880],
     [523,659,784,988,880,784,659,587,523],
     [392,523,659,784,1047,988,784,659,523],
-    [440,554,659,740,880,740,659,554,440]
+    [440,554,659,740,880,740,659,554,440],
+    [294,392,494,587,784,587,494,392,294],
+    [349,440,523,698,784,698,523,440,349],
+    [220,330,440,659,880,659,440,330,220],
+    [392,494,587,784,988,784,587,494,392],
+    [523,784,1047,784,659,988,1175,988,784]
   ];
   function playPhrase(index){
     try{
       const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
       fmAudio=fmAudio||new C();if(fmAudio.state==="suspended")fmAudio.resume();
-      const notes=melodies[index%5],now=fmAudio.currentTime;
+      const notes=melodies[((index%melodies.length)+melodies.length)%melodies.length],now=fmAudio.currentTime;
+      const master=fmAudio.createGain();master.gain.value=Number(localStorage.getItem("fm_alert_volume")||0.9);master.connect(fmAudio.destination);
       notes.forEach((hz,i)=>{
-        const start=now+i*.24,osc=fmAudio.createOscillator(),gain=fmAudio.createGain(),filter=fmAudio.createBiquadFilter();
-        osc.type=index%2===0?"triangle":"sine";osc.frequency.setValueAtTime(hz,start);
-        filter.type="lowpass";filter.frequency.setValueAtTime(2600,start);
-        gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.055,start+.045);
-        gain.gain.exponentialRampToValueAtTime(.0001,start+.42);
-        osc.connect(filter);filter.connect(gain);gain.connect(fmAudio.destination);osc.start(start);osc.stop(start+.44);
-        if(i===0||i===4){const bass=fmAudio.createOscillator(),bg=fmAudio.createGain();bass.type="sine";bass.frequency.value=hz/2;bg.gain.setValueAtTime(.0001,start);bg.gain.exponentialRampToValueAtTime(.018,start+.05);bg.gain.exponentialRampToValueAtTime(.0001,start+.38);bass.connect(bg);bg.connect(fmAudio.destination);bass.start(start);bass.stop(start+.4);}
+        const start=now+i*.19,osc=fmAudio.createOscillator(),gain=fmAudio.createGain(),filter=fmAudio.createBiquadFilter();
+        osc.type=index%3===0?"sawtooth":index%2===0?"triangle":"square";osc.frequency.setValueAtTime(hz,start);
+        filter.type="lowpass";filter.frequency.setValueAtTime(3600,start);
+        gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.16,start+.025);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+.34);
+        osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+.36);
+        if(i%3===0){const bass=fmAudio.createOscillator(),bg=fmAudio.createGain();bass.type="triangle";bass.frequency.value=hz/2;bg.gain.setValueAtTime(.0001,start);bg.gain.exponentialRampToValueAtTime(.075,start+.025);bg.gain.exponentialRampToValueAtTime(.0001,start+.32);bass.connect(bg);bg.connect(master);bass.start(start);bass.stop(start+.34);}
       });
-    }catch(e){console.warn("FoodMitra tone unavailable",e)}
+      setTimeout(()=>{try{master.disconnect()}catch(e){}},2400);
+    }catch(e){console.warn("FoodMitra alert tone unavailable",e)}
   }
   window.fmPlayTonePreview=index=>playPhrase(Number.isFinite(index)?index:0);
-  window.fmStartAlertTone=()=>{window.fmStopAlertTone?.();const index=Number(localStorage.getItem("fm_alert_tone")||0);playPhrase(index);fmToneTimer=setInterval(()=>playPhrase(index),2400)};
+  window.fmStartAlertTone=()=>{window.fmStopAlertTone?.();const index=Number(localStorage.getItem("fm_alert_tone")||0);playPhrase(index);fmToneTimer=setInterval(()=>playPhrase(index),2100)};
   window.fmStopAlertTone=()=>{if(fmToneTimer)clearInterval(fmToneTimer);fmToneTimer=null};
-
 
   // Original app background music (not notification chimes or copyrighted film songs).
   const musicNames=["Bollywood Romance","Bhojpuri Celebration","Royal Cinematic","Peaceful Flute","Festive Energy"];
