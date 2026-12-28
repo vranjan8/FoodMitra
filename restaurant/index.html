@@ -11,6 +11,45 @@
 .reg-dialog-head strong{font-size:16px}.reg-dialog-head button{background:#ffffff20;color:#fff;font-size:20px;padding:6px 12px}
 .reg-dialog iframe{border:0;width:100%;height:100%;background:#fff}
 @media(max-width:520px){.reg-overlay{padding:0}.reg-dialog{height:100dvh;border-radius:0}.reg-dialog-head{padding:12px}}
+
+/* FoodMitra partner order-console layout */
+@media(min-width:800px){
+ body{background:#f4f6f8;color:#202b36}
+ header{padding:12px 28px;background:#fff;border-bottom:1px solid #e3e8ed}
+ header b{font-size:22px}
+ .wrap{max-width:none;width:100%;padding:22px 28px 40px}
+ #dashboard{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 22px;max-width:1500px;margin:0 auto}
+ #dashboard>.hero,#dashboard>.toolbar,#dashboard>.stats{grid-column:1/-1}
+ .hero{border-radius:12px;margin:0 0 18px;padding:18px 22px;background:linear-gradient(105deg,#176344,#24875b)}
+ .hero h1{font-size:23px}
+ .stats{margin:0 0 18px;gap:14px}
+ .metric{border-radius:12px;box-shadow:0 1px 3px #172b3a0a;border-color:#e4e9ee;padding:16px 18px}
+ .metric span{font-size:13px;color:#65717d}
+ .metric b{font-size:25px;color:#1d6c4a}
+ .tabs{grid-column:1;grid-row:4;display:flex;flex-direction:column;align-self:start;position:sticky;top:82px;overflow:visible;padding:10px;background:#fff;border:1px solid #e4e9ee;border-radius:12px;gap:6px}
+ .tabs button{text-align:left;border:0;border-radius:8px;padding:13px 14px;background:transparent;color:#4b5966}
+ .tabs button.active{background:#e8f3ed;color:#176344}
+ #dashboard>.page{grid-column:2;grid-row:4;min-width:0}
+ .toolbar{margin:0 0 16px}
+ .toolbar select{max-width:320px}
+ .order{border-radius:12px;border-color:#e2e8ed;box-shadow:0 1px 4px #172b3a0a;padding:18px;margin:0 0 12px}
+ .order.new{border-left:4px solid #e9783f}
+ .order-head h3{font-size:16px}
+ .order-details{font-size:13px}
+ .items{line-height:1.9}
+ .actions button{min-height:42px}
+ .card{border-radius:12px;box-shadow:0 1px 4px #172b3a0a;border-color:#e2e8ed}
+ .bottom{display:none!important}
+}
+@media(min-width:1150px){
+ #orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}
+}
+@media(max-width:799px){
+ #dashboard{display:block}
+ .tabs{display:none}
+ #dashboard>.page{display:none}
+ #dashboard>.page.active{display:block}
+}
 </style></head><body>
 <header><div><b>FoodMitra</b><small>RESTAURANT PARTNER</small></div><button id="installPartnerApp" class="primary" onclick="installPartnerApp()">Install app</button><button id="signOut" class="light hide" onclick="signOut()">Sign out</button></header>
 <div id="registrationDialog" class="reg-overlay" role="dialog" aria-modal="true" aria-label="Restaurant registration"><section class="reg-dialog"><div class="reg-dialog-head"><strong>Join FoodMitra · Restaurant registration</strong><button type="button" onclick="closeRegistration()" aria-label="Close registration">×</button></div><iframe id="registrationFrame" title="Restaurant registration form" src="../register.html"></iframe></section></div>
