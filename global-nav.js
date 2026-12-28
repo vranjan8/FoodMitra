@@ -322,6 +322,38 @@
   document.addEventListener("pointerout",event=>{if(hoveredText&&(!event.relatedTarget||!hoveredText.contains(event.relatedTarget)))hideCursorTip();});
   document.addEventListener("scroll",hideCursorTip,{passive:true});
 
+
+  // Shared FoodMitra alert tones: five gentle, romantic, original chime patterns.
+  const toneNames=["Moonlight","Soft Piano","Rose Garden","Dream Waltz","Gentle Heart"];
+  const toneSelect=document.createElement("select");toneSelect.id="fm-tone-select";toneSelect.setAttribute("aria-label","Choose notification music tone");
+  toneSelect.style.cssText="width:100%;padding:12px;border:1px solid #d8e2dc;border-radius:11px;background:#fff;color:#183c2b;font-weight:700;margin:6px 0";
+  toneNames.forEach((name,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=(i+1)+". "+name;toneSelect.appendChild(o)});
+  toneSelect.value=localStorage.getItem("fm_alert_tone")||"0";
+  const toneBox=document.createElement("div");toneBox.style.cssText="padding:12px;margin:12px 0;border:1px solid #e5eee8;border-radius:14px;background:#f7fbf7";
+  const toneTitle=document.createElement("strong");toneTitle.textContent="🎵 Notification music tone";
+  const toneHelp=document.createElement("p");toneHelp.textContent="Choose one of five soft romantic tones. Preview before saving.";
+  toneHelp.style.cssText="font:12px/1.45 system-ui;color:#63746a;margin:5px 0";
+  const preview=document.createElement("button");preview.type="button";preview.textContent="▶ Preview tone";preview.style.cssText="width:100%;padding:10px;border:0;border-radius:10px;background:#e4efe7;color:#183c2b;font-weight:800";
+  toneSelect.addEventListener("change",()=>localStorage.setItem("fm_alert_tone",toneSelect.value));
+  preview.addEventListener("click",()=>window.fmPlayTonePreview?.(Number(toneSelect.value)));
+  toneBox.append(toneTitle,toneHelp,toneSelect,preview);
+  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel)drawerPanel.appendChild(toneBox);
+  let fmAudio=null,fmToneTimer=null;
+  const melodies=[
+    [523,659,784,659,587,659,523],[392,494,587,659,587,494,392],
+    [440,554,659,740,659,554,440],[523,587,659,784,659,587,523],
+    [392,523,659,587,523,440,392]
+  ];
+  function playPhrase(index){
+    try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;fmAudio=fmAudio||new C();if(fmAudio.state==="suspended")fmAudio.resume();
+      const notes=melodies[index%5],now=fmAudio.currentTime;
+      notes.forEach((hz,i)=>{const osc=fmAudio.createOscillator(),gain=fmAudio.createGain();osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,now+i*.28);gain.gain.exponentialRampToValueAtTime(.045,now+i*.28+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.28+.24);osc.connect(gain);gain.connect(fmAudio.destination);osc.start(now+i*.28);osc.stop(now+i*.28+.26)});
+    }catch(e){console.warn("FoodMitra tone unavailable",e)}
+  }
+  window.fmPlayTonePreview=index=>playPhrase(Number.isFinite(index)?index:0);
+  window.fmStartAlertTone=()=>{window.fmStopAlertTone?.();const index=Number(localStorage.getItem("fm_alert_tone")||0);playPhrase(index);fmToneTimer=setInterval(()=>playPhrase(index),2400)};
+  window.fmStopAlertTone=()=>{if(fmToneTimer)clearInterval(fmToneTimer);fmToneTimer=null};
+
   document.body.appendChild(shade);
   const existingTrigger=document.querySelector("header .menuBtn, header #fm-side-app-nav-trigger");
   if(!existingTrigger){
