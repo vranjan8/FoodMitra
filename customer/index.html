@@ -239,8 +239,17 @@ async function submitDemoOrder(event){
   });
   if(orderError)throw orderError;
   if(!orderId)throw new Error('The kitchen did not confirm that the order was saved. Please check your orders before trying again.');
+  let smsNote = "";
+  try {
+   const {data:alertResult,error:alertError}=await supabaseClient.functions.invoke('order-alerts',{body:{orderId}});
+   if(alertError)throw alertError;
+   if(!alertResult?.ok)throw new Error(alertResult?.error||'SMS alert was not accepted.');
+  } catch(alertError) {
+   console.warn('FoodMitra order saved, but SMS alert failed:',alertError);
+   smsNote='<br><small>Order saved successfully. SMS alert could not be sent; please check notification setup.</small>';
+  }
   const total=Object.values(cart).reduce((sum,x)=>sum+x.price*x.qty,0);
-  document.getElementById('checkoutContent').innerHTML='<div class="success-note"><strong>Pickup request sent!</strong><br>Order reference: '+kitchenEscape(String(orderId).slice(0,8).toUpperCase())+'<br>Thank you, '+kitchenEscape(String(data.get('customerName')).trim())+'.<br>Order total: ₹'+total+'.</div><p class="form-note">Your order is pending until the restaurant accepts it. The kitchen will contact you to confirm the pickup time. Pay cash at pickup. Please wait for confirmation before travelling.</p><button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to FoodMitra</button>';
+  document.getElementById('checkoutContent').innerHTML='<div class="success-note"><strong>Pickup request sent!</strong><br>Order reference: '+kitchenEscape(String(orderId).slice(0,8).toUpperCase())+'<br>Thank you, '+kitchenEscape(String(data.get('customerName')).trim())+'.<br>Order total: ₹'+total+'.'+smsNote+'</div><p class="form-note">Your order is pending until the restaurant accepts it. The kitchen will contact you to confirm the pickup time. Pay cash at pickup. Please wait for confirmation before travelling.</p><button class="checkout" style="margin-top:16px" onclick="finishDemo()">Back to FoodMitra</button>';
  }catch(error){
   const msg=document.getElementById('checkoutError');
   if(msg)msg.textContent=error.message||'Please try again.';
