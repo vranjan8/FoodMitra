@@ -23,7 +23,7 @@ const style=document.createElement("style");style.textContent=`
 #fm-nav-note{font-size:11px;line-height:1.5;color:#68756e;margin:14px 2px 0}
 @media(min-width:900px){#fm-nav-launch{bottom:24px;right:24px}}
 `;document.head.appendChild(style);
-const button=document.createElement("button");button.id="fm-nav-launch";button.type="button";button.textContent="☰ FoodMitra Menu";button.setAttribute("aria-haspopup","dialog");button.setAttribute("aria-controls","fm-nav-dialog");
+const button=document.createElement("button");button.id="fm-nav-launch";button.type="button";button.textContent="↔ Switch FoodMitra App";button.setAttribute("aria-haspopup","dialog");button.setAttribute("aria-controls","fm-nav-dialog");
 const shade=document.createElement("div");shade.id="fm-nav-shade";shade.innerHTML='<section id="fm-nav-dialog" role="dialog" aria-modal="true" aria-labelledby="fm-nav-title"><header><h2 id="fm-nav-title">FoodMitra · Quick Navigation</h2><button id="fm-nav-close" type="button" aria-label="Close">✕</button></header><nav id="fm-nav-links"></nav><p id="fm-nav-note">Choose a section to move between FoodMitra apps. Admin access remains protected by its own sign-in.</p></section>';
 const navEl=shade.querySelector("#fm-nav-links");links.forEach(([icon,label,url])=>{const a=document.createElement("a");a.href=url;a.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';navEl.appendChild(a)});
 function close(){shade.classList.remove("fm-open");button.focus()}
