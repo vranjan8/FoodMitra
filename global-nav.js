@@ -194,7 +194,7 @@
 .fm-promo-video-copy strong{display:block;font:900 clamp(21px,3vw,32px)/1.12 system-ui;color:#fff4df;margin:8px 0}
 .fm-promo-video-copy p{font:500 13px/1.5 system-ui;color:#fff4df;margin:0}
 @media(max-width:650px){.fm-promo-video{flex:0 0 88%;min-height:165px}.fm-promo-card{min-height:145px!important}}`;
-  style.textContent += "\nheader #installAppBtn,header #installPartnerApp,header #accountBtn,header #signOut,header #logout,header #signOutBtn{display:none!important}\nbody:has(#ordersPage) .tabs,body:has(#ordersPage) #bottomNav,body:has(#availableTab) #bottomNav{display:none!important}\n";
+  style.textContent += "\nheader #installAppBtn,header #installPartnerApp,header #accountBtn,header #signOut,header #logout,header #signOutBtn{display:none!important}\nbody:has(#ordersPage) .tabs,body:has(#ordersPage) #bottomNav,body:has(#availableTab) #bottomNav,body:has(#drawerShade) #bottomNav{display:none!important}\n";
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
@@ -337,6 +337,10 @@
       for(const app of apps){const a=document.createElement("a");a.href=app.url;a.textContent=app.icon+" "+app.label;drawer.appendChild(a)}
       const install=document.createElement("button");install.type="button";install.id="fm-install-app-delivery";install.textContent="📲 Install FoodMitra app";install.style.cssText="display:block;width:100%;padding:13px;margin-top:12px;border-radius:12px;border:1px solid #d8e2ef;background:#f2f7ff;color:#173f7d;font-weight:800;text-align:left";
       drawer.appendChild(install);
+      const accountLabel=document.createElement("div");accountLabel.className="fm-side-label";accountLabel.textContent="ACCOUNT";
+      const signOut=document.createElement("button");signOut.type="button";signOut.textContent="↪ Sign out";signOut.style.cssText="display:block;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
+      signOut.addEventListener("click",()=>{if(typeof window.signOut==="function")window.signOut();});
+      drawer.append(accountLabel,signOut);
       install.addEventListener("click",()=>installFoodMitraApp());
     }
   }
