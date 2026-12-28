@@ -1,7 +1,6 @@
 (()=>{if(document.getElementById("fm-global-nav"))return;
 const base="/FoodMitra/";
 const links=[
-["🏠","FoodMitra Home",base],
 ["🛍️","Customer Ordering",base+"customer/"],
 ["🍳","Restaurant Dashboard",base+"restaurant/"],
 ["🛵","Delivery Boy App",base+"delivery/"],
@@ -25,7 +24,11 @@ const style=document.createElement("style");style.textContent=`
 `;document.head.appendChild(style);
 const button=document.createElement("button");button.id="fm-nav-launch";button.type="button";button.textContent="↔ Switch FoodMitra App";button.setAttribute("aria-haspopup","dialog");button.setAttribute("aria-controls","fm-nav-dialog");
 const shade=document.createElement("div");shade.id="fm-nav-shade";shade.innerHTML='<section id="fm-nav-dialog" role="dialog" aria-modal="true" aria-labelledby="fm-nav-title"><header><h2 id="fm-nav-title">FoodMitra · Quick Navigation</h2><button id="fm-nav-close" type="button" aria-label="Close">✕</button></header><nav id="fm-nav-links"></nav><p id="fm-nav-note">Choose a section to move between FoodMitra apps. Admin access remains protected by its own sign-in.</p></section>';
-const navEl=shade.querySelector("#fm-nav-links");links.forEach(([icon,label,url])=>{const a=document.createElement("a");a.href=url;a.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';navEl.appendChild(a)});
+const navEl=shade.querySelector("#fm-nav-links");
+const currentPath=window.location.pathname.replace(/\\/+$/,"")||"/";
+const appPaths=[base+"customer",base+"restaurant",base+"delivery",base+"admin/partners",base+"partner"];
+const currentApp=appPaths.find(p=>currentPath===p||currentPath===p+"/index.html");
+links.filter(([, ,url])=>!currentApp||url.replace(/\\/+$/,"")!==currentApp).forEach(([icon,label,url])=>{const a=document.createElement("a");a.href=url;a.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';navEl.appendChild(a)});
 function close(){shade.classList.remove("fm-open");button.focus()}
 button.addEventListener("click",()=>{shade.classList.add("fm-open");shade.querySelector("#fm-nav-close").focus()});
 shade.querySelector("#fm-nav-close").addEventListener("click",close);
