@@ -5,22 +5,36 @@ let foodMitraOtpName = "";
 let foodMitraOtpPending = false;
 let customerOtpBusy = false;
 
+function foodMitraRenderAccount(user) {
+  const button = document.getElementById("accountBtn");
+  if (button) button.innerHTML = user
+    ? '<span aria-hidden="true">👤</span><span>My Profile</span>'
+    : '<span aria-hidden="true">👤</span><span>Sign in</span>';
+  if (!user) return;
+  const metadata = user.user_metadata || {};
+  const name = String(metadata.full_name || metadata.name || metadata.fullName || "").trim() || "FoodMitra customer";
+  const phone = user.phone || metadata.phone || "Not available";
+  const nameEl = document.getElementById("accountDisplayName");
+  const phoneEl = document.getElementById("accountDisplayPhone");
+  const greeting = document.getElementById("profileGreeting");
+  const avatar = document.getElementById("accountAvatar");
+  if (nameEl) nameEl.textContent = name;
+  if (phoneEl) phoneEl.textContent = phone;
+  if (greeting) greeting.textContent = "Hello, " + name;
+  if (avatar) avatar.textContent = name.charAt(0).toUpperCase() || "👤";
+}
 function foodMitraRefreshAccount() {
   supabaseClient.auth.getUser().then(({data}) => {
-    const button = document.getElementById("accountBtn");
-    const user = data && data.user;
-    if (button) button.textContent = user ? "My Profile" : "Customer sign in";
+    foodMitraRenderAccount(data && data.user);
   }).catch(error => console.warn("Could not refresh customer account", error));
 }
 
 async function foodMitraInitAuth() {
   try {
     const {data:{session}} = await supabaseClient.auth.getSession();
-    const button = document.getElementById("accountBtn");
-    if (button) button.textContent = session?.user ? "My Profile" : "Customer sign in";
+    foodMitraRenderAccount(session?.user || null);
     supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
-      const accountButton = document.getElementById("accountBtn");
-      if (accountButton) accountButton.textContent = nextSession?.user ? "My Profile" : "Customer sign in";
+      foodMitraRenderAccount(nextSession?.user || null);
     });
   } catch (error) {
     console.error("Account session check failed:", error);
@@ -39,15 +53,7 @@ async function openAuth() {
   document.getElementById("accountSignOutBtn")?.classList.toggle("hidden", !signedIn);
   document.getElementById("authIntro")?.classList.toggle("hidden", signedIn);
   if (signedIn) {
-    const name = user.user_metadata?.full_name || user.user_metadata?.name || "FoodMitra customer";
-    const nameEl = document.getElementById("accountDisplayName");
-    const phoneEl = document.getElementById("accountDisplayPhone");
-    const greeting = document.getElementById("profileGreeting");
-    const avatar = document.getElementById("accountAvatar");
-    if (nameEl) nameEl.textContent = name;
-    if (phoneEl) phoneEl.textContent = user.phone || "Mobile number verified";
-    if (greeting) greeting.textContent = "Hello, " + name;
-    if (avatar) avatar.textContent = name.trim().charAt(0).toUpperCase() || "👤";
+    foodMitraRenderAccount(user);
     foodMitraOtpPending = false;
     return;
   }
@@ -121,6 +127,14 @@ async function submitAuth(event) {
       const {data:result,error} = await supabaseClient.auth.verifyOtp({phone:foodMitraOtpPhone, token, type:"sms"});
       if (error) throw error;
       if (!result.session || !result.user) throw new Error("OTP verified, but no signed-in session was returned. Please try again.");
+      // Existing phone accounts may not have received metadata on their first signup.
+      // Save the name entered in the OTP form so it is available on every device.
+      if (foodMitraOtpName) {
+        const {error:profileNameError} = await supabaseClient.auth.updateUser({
+          data:{full_name:foodMitraOtpName, name:foodMitraOtpName}
+        });
+        if (profileNameError) console.warn("Could not save customer display name:", profileNameError);
+      }
       foodMitraOtpPending = false;
       await foodMitraRefreshAccount();
       closeOverlay("authOverlay");
