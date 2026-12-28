@@ -142,7 +142,7 @@
     header.insertAdjacentElement("afterend",strip);
   }
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
-  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
+  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
   const links=shade.querySelector("#fm-side-app-links");
   for(const app of apps){
     const a=document.createElement("a");a.className="fm-side-app-link";a.href=app.url;
@@ -164,8 +164,31 @@
       const label=document.createElement("div");label.className="fm-side-label";label.textContent="SWITCH FOODMITRA APP";
       drawer.appendChild(label);
       for(const app of apps){const a=document.createElement("a");a.href=app.url;a.textContent=app.icon+" "+app.label;drawer.appendChild(a)}
+      const install=document.createElement("button");install.type="button";install.id="fm-install-app-delivery";install.textContent="📲 Install FoodMitra app";install.style.cssText="display:block;width:100%;padding:13px;margin-top:12px;border-radius:12px;border:1px solid #d8e2ef;background:#f2f7ff;color:#173f7d;font-weight:800;text-align:left";
+      drawer.appendChild(install);
+      install.addEventListener("click",()=>installFoodMitraApp());
     }
   }
+  let deferredInstallPrompt=null;
+  const installHelp=shade.querySelector("#fm-install-help");
+  const installButton=shade.querySelector("#fm-install-app");
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;});
+  window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;if(installHelp)installHelp.textContent="FoodMitra has been installed on this device.";});
+  function installFoodMitraApp(){
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(choice=>{
+        if(installHelp)installHelp.textContent=choice.outcome==="accepted"?"Installation started.":"You can install FoodMitra later from this menu.";
+        deferredInstallPrompt=null;
+      }).catch(()=>{if(installHelp)installHelp.textContent="To install, open your browser menu and choose Add to Home screen or Install app.";});
+      return;
+    }
+    const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+    if(standalone){if(installHelp)installHelp.textContent="FoodMitra is already installed on this device.";return;}
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    if(installHelp)installHelp.textContent=ios?"On Safari, tap Share, then choose Add to Home Screen.":"Open your browser menu (⋮) and choose Install app or Add to Home screen. If it is not shown, this app may not yet meet your browser's install requirements.";
+  }
+  if(installButton)installButton.addEventListener("click",installFoodMitraApp);
   function openMenu(trigger){shade.classList.add("fm-open");if(trigger)trigger.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";shade.querySelector("#fm-side-app-nav-close").focus()}
   function closeMenu(){shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t){t.setAttribute("aria-expanded","false");t.focus()}}
   shade.addEventListener("click",e=>{if(e.target===shade)closeMenu()});
