@@ -173,3 +173,40 @@ with check (
     where p.id = (select auth.uid()) and p.role = 'admin'
   )
 );
+
+
+-- Secure admin RPC avoids RLS policy recursion/visibility issues during approval.
+create or replace function public.admin_set_delivery_partner_status(
+  p_user_id uuid,
+  p_status text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_partner public.delivery_partners%rowtype;
+begin
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  ) then
+    raise exception 'Only FoodMitra admins can review delivery partner applications.';
+  end if;
+  if p_status not in ('pending','approved','rejected','suspended') then
+    raise exception 'Invalid delivery partner status.';
+  end if;
+  update public.delivery_partners
+  set status = p_status,
+      approved_at = case when p_status = 'approved' then now() else null end
+  where user_id = p_user_id
+  returning * into v_partner;
+  if not found then
+    raise exception 'Delivery partner application not found.';
+  end if;
+  return jsonb_build_object('user_id', v_partner.user_id, 'status', v_partner.status);
+end;
+$$;
+
+revoke all on function public.admin_set_delivery_partner_status(uuid,text) from public;
+grant execute on function public.admin_set_delivery_partner_status(uuid,text) to authenticated;
