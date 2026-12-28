@@ -384,6 +384,72 @@
   window.fmStartAlertTone=()=>{window.fmStopAlertTone?.();const index=Number(localStorage.getItem("fm_alert_tone")||0);playPhrase(index);fmToneTimer=setInterval(()=>playPhrase(index),2400)};
   window.fmStopAlertTone=()=>{if(fmToneTimer)clearInterval(fmToneTimer);fmToneTimer=null};
 
+
+  // Original app background music (not notification chimes or copyrighted film songs).
+  const musicNames=["Bollywood Romance","Bhojpuri Celebration","Royal Cinematic","Peaceful Flute","Festive Energy"];
+  const musicSelect=document.createElement("select");musicSelect.id="fm-bg-music-select";musicSelect.setAttribute("aria-label","Choose background music");
+  musicSelect.style.cssText="width:100%;padding:11px;border:1px solid #d8e2dc;border-radius:11px;background:#fff;color:#183c2b;font-weight:700;margin:6px 0";
+  musicNames.forEach((name,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=(i+1)+". "+name;musicSelect.appendChild(o)});
+  musicSelect.value=localStorage.getItem("fm_bg_music")||"0";
+  const musicBox=document.createElement("div");musicBox.style.cssText="padding:12px;margin:12px 0;border:1px solid #e5eee8;border-radius:14px;background:#f7fbf7";
+  const musicTitle=document.createElement("strong");musicTitle.textContent="🎼 App background music";
+  const musicHelp=document.createElement("p");musicHelp.textContent="Original Bollywood- and Bhojpuri-inspired instrumental ambience. Tap Play to start; it continues while this app stays open, subject to browser and device limits.";
+  musicHelp.style.cssText="font:12px/1.45 system-ui;color:#63746a;margin:5px 0";
+  const musicButtons=document.createElement("div");musicButtons.style.cssText="display:flex;gap:8px";
+  const musicPlay=document.createElement("button");musicPlay.type="button";musicPlay.textContent="▶ Play music";musicPlay.style.cssText="flex:1;padding:10px;border:0;border-radius:10px;background:#dcefe2;color:#183c2b;font-weight:800";
+  const musicStop=document.createElement("button");musicStop.type="button";musicStop.textContent="■ Stop";musicStop.style.cssText="flex:1;padding:10px;border:0;border-radius:10px;background:#f3e5df;color:#713b2b;font-weight:800";
+  const volumeLabel=document.createElement("label");volumeLabel.textContent="Volume";volumeLabel.style.cssText="display:block;font:700 12px system-ui;color:#52665a;margin:8px 0 3px";
+  const volume=document.createElement("input");volume.type="range";volume.min="0";volume.max="0.18";volume.step="0.01";volume.value=localStorage.getItem("fm_bg_volume")||"0.07";volume.style.cssText="width:100%;min-height:24px";
+  const musicStatus=document.createElement("p");musicStatus.textContent="Music is off";musicStatus.setAttribute("aria-live","polite");musicStatus.style.cssText="font:12px system-ui;color:#52665a;margin:5px 0 0";
+  musicButtons.append(musicPlay,musicStop);musicBox.append(musicTitle,musicHelp,musicSelect,musicButtons,volumeLabel,volume,musicStatus);
+  const musicDrawer=shade.querySelector("#fm-side-app-nav-panel");if(musicDrawer)musicDrawer.appendChild(musicBox);
+  let bgCtx=null,bgTimer=null,bgMaster=null,bgStep=0;
+  const musicPatterns=[
+    {scale:[261.63,329.63,392,493.88,523.25,493.88,392,329.63],bass:[130.81,146.83,164.81,146.83],wave:"sine",pace:650},
+    {scale:[293.66,349.23,440,523.25,587.33,523.25,440,349.23],bass:[146.83,164.81,174.61,164.81],wave:"triangle",pace:520},
+    {scale:[220,277.18,329.63,440,493.88,440,329.63,277.18],bass:[110,130.81,146.83,130.81],wave:"sine",pace:720},
+    {scale:[349.23,392,440,523.25,587.33,523.25,440,392],bass:[174.61,196,220,196],wave:"sine",pace:820},
+    {scale:[261.63,329.63,392,440,523.25,587.33,523.25,440],bass:[130.81,164.81,196,164.81],wave:"triangle",pace:480}
+  ];
+  function bgNote(freq,start,duration,level,wave){
+    const osc=bgCtx.createOscillator(),gain=bgCtx.createGain(),filter=bgCtx.createBiquadFilter();
+    osc.type=wave;osc.frequency.setValueAtTime(freq,start);
+    filter.type="lowpass";filter.frequency.setValueAtTime(1500,start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,level),start+.12);
+    gain.gain.setTargetAtTime(.0001,start+duration*.62,.22);
+    osc.connect(filter);filter.connect(gain);gain.connect(bgMaster);osc.start(start);osc.stop(start+duration);
+  }
+  function bgTick(){
+    if(!bgCtx||!bgMaster)return;
+    const idx=Number(musicSelect.value)||0,p=musicPatterns[idx],now=bgCtx.currentTime;
+    const note=p.scale[bgStep%p.scale.length],bass=p.bass[Math.floor(bgStep/2)%p.bass.length];
+    bgNote(note,now,1.15,.023,p.wave);
+    if(bgStep%2===0){bgNote(note*2,now+.04,.7,.008,"sine");bgNote(bass,now,.95,.018,"sine");}
+    if(bgStep%8===0)bgNote(p.scale[(bgStep+3)%p.scale.length]*.5,now,.9,.007,"sine");
+    bgStep++;
+  }
+  async function startBackgroundMusic(){
+    try{
+      const C=window.AudioContext||window.webkitAudioContext;if(!C){musicStatus.textContent="Background audio is not supported by this browser.";return}
+      stopBackgroundMusic();
+      bgCtx=bgCtx||new C();if(bgCtx.state==="suspended")await bgCtx.resume();
+      bgMaster=bgCtx.createGain();bgMaster.gain.value=Number(volume.value);bgMaster.connect(bgCtx.destination);
+      bgStep=0;bgTick();bgTimer=setInterval(bgTick,musicPatterns[Number(musicSelect.value)||0].pace);
+      musicPlay.textContent="♫ Playing";musicStatus.textContent="Playing "+musicNames[Number(musicSelect.value)||0];
+      localStorage.setItem("fm_bg_music",musicSelect.value);
+    }catch(e){musicStatus.textContent="Could not start music. Tap Play again.";console.warn("FoodMitra background music",e)}
+  }
+  function stopBackgroundMusic(){
+    if(bgTimer){clearInterval(bgTimer);bgTimer=null}
+    if(bgMaster){try{bgMaster.gain.setTargetAtTime(.0001,bgCtx.currentTime,.08)}catch(e){}try{bgMaster.disconnect()}catch(e){}}
+    bgMaster=null;musicPlay.textContent="▶ Play music";musicStatus.textContent="Music is off";
+  }
+  musicPlay.addEventListener("click",startBackgroundMusic);
+  musicStop.addEventListener("click",stopBackgroundMusic);
+  musicSelect.addEventListener("change",()=>{localStorage.setItem("fm_bg_music",musicSelect.value);if(bgTimer)startBackgroundMusic()});
+  volume.addEventListener("input",()=>{localStorage.setItem("fm_bg_volume",volume.value);if(bgMaster)bgMaster.gain.setTargetAtTime(Number(volume.value),bgCtx.currentTime,.08)});
+  window.addEventListener("pagehide",stopBackgroundMusic);
+
   document.body.appendChild(shade);
   const existingTrigger=document.querySelector("header .menuBtn, header #fm-side-app-nav-trigger");
   if(!existingTrigger){
@@ -402,7 +468,7 @@
       const accountLabel=document.createElement("div");accountLabel.className="fm-side-label";accountLabel.textContent="ACCOUNT";
       const signOut=document.createElement("button");signOut.type="button";signOut.textContent="↪ Sign out";signOut.style.cssText="display:block;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
       signOut.addEventListener("click",()=>{if(typeof window.signOut==="function")window.signOut();});
-      drawer.append(accountLabel,signOut);drawer.appendChild(toneBox);
+      drawer.append(accountLabel,signOut);drawer.append(toneBox,musicBox);
       install.addEventListener("click",()=>installFoodMitraApp());
     }
   }
