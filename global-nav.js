@@ -299,13 +299,40 @@
     quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("logout")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("loginMessage");if(m)m.textContent="You are not signed in."}}]);
   }
   window.fmEditAccountProfile=async()=>{try{if(!window.supabase?.createClient){alert("Account editing is unavailable on this screen.");return}const client=window.supabase.createClient("https://pfsxkrmuldhujkyglylx.supabase.co","sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF");const {data,error}=await client.auth.getUser();if(error||!data.user){alert("Please sign in before editing account details.");return}const current=data.user.user_metadata||{};const full_name=prompt("Edit your display name",current.full_name||current.name||"");if(full_name===null)return;const phone=prompt("Edit your contact number",current.phone||"");if(phone===null)return;const {error:updateError}=await client.auth.updateUser({data:{...current,full_name:full_name.trim(),phone:phone.trim()}});if(updateError){alert("Could not save account details: "+updateError.message);return}alert("Account details updated. App-specific profile fields can be edited from the profile or settings section.");}catch(e){alert("Could not edit account details: "+e.message)}};
+  if(apps[2].match.includes(path)){
+    quickItems.push(["🔐","Sign in",()=>{document.getElementById("authPanel")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
+    quickItems.push(["↪","Sign out",()=>window.signOut?.()]);
+  }
   quickItems.unshift(["✏️","Edit account details",()=>window.fmEditAccountProfile()]);
+  const authMenuButtons={};
   quickItems.forEach(([icon,label,action])=>{
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
+    if(/^Sign in|^Sign in \/ My profile/i.test(label)){button.dataset.fmAuthAction="signin";authMenuButtons.signin=button;}
+    if(/^Sign out/i.test(label)){button.dataset.fmAuthAction="signout";authMenuButtons.signout=button;}
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
     button.addEventListener("click",()=>{closeMenu();action()});quickLinks.appendChild(button);
   });
+  // Keep account actions in the drawer synchronized with the real Supabase session.
+  let fmAuthClient=null;
+  try{
+    if(window.supabase?.createClient){
+      fmAuthClient=window.supabase.createClient("https://pfsxkrmuldhujkyglylx.supabase.co","sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF");
+      const syncAuthMenu=async(session)=>{
+        const signedIn=!!session?.user;
+        if(authMenuButtons.signin)authMenuButtons.signin.style.display=signedIn?"none":"flex";
+        if(authMenuButtons.signout)authMenuButtons.signout.style.display=signedIn?"flex":"none";
+        const accountBtn=document.getElementById("accountBtn");
+        if(accountBtn&&apps[0].match.includes(path)){
+          const text=accountBtn.querySelector("span:last-child");if(text)text.textContent=signedIn?"My account":"Sign in";
+        }
+        const authPanel=document.getElementById("authPanel");
+        if(authPanel&&apps[2].match.includes(path))authPanel.classList.toggle("hide",signedIn);
+      };
+      fmAuthClient.auth.getSession().then(({data})=>syncAuthMenu(data?.session));
+      fmAuthClient.auth.onAuthStateChange((_event,session)=>syncAuthMenu(session));
+    }
+  }catch(e){console.warn("FoodMitra account menu sync unavailable",e)}
   const links=shade.querySelector("#fm-side-app-links");
   for(const app of apps){
     const a=document.createElement("a");a.className="fm-side-app-link";a.href=app.url;
