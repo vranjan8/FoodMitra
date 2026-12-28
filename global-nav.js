@@ -4,7 +4,7 @@ const links=[
 ["🏠","FoodMitra Home",base],
 ["🛍️","Customer Ordering",base+"customer/"],
 ["🍳","Restaurant Dashboard",base+"restaurant/"],
-["🛵","Delivery Partner",base+"partner/"],
+["🛵","Delivery Boy App",base+"delivery/"],
 ["🛡️","Admin · Partner Applications",base+"admin/partners/"],
 ["🤝","Join as a Restaurant",base+"partner/"]
 ];
