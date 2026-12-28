@@ -21,6 +21,9 @@
 </main>
 <nav id="bottomNav" class="bottom hide"><button class="active" onclick="showTab('available')">📦<br>Orders</button><button onclick="showTab('active')">🛵<br>Deliveries</button><button onclick="showTab('history')">₹<br>Earnings</button><button onclick="showTab('profile')">👤<br>Profile</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+window.addEventListener("error",e=>{const m=document.getElementById("authMessage");if(m)m.textContent="App loading error: "+(e.message||"Please refresh the page.");});
+
+if(!window.supabase?.createClient){$("authMessage").textContent="Login service did not load. Check internet and refresh the app.";throw new Error("Supabase client library unavailable");}
 const db=window.supabase.createClient("https://pfsxkrmuldhujkyglylx.supabase.co","sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF");
 const $=id=>document.getElementById(id);let currentUser=null,partner=null,orders=[],poller=null,activeTab="available";
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -48,5 +51,5 @@ async function toggleDuty(){const next=!partner.is_online;$("dutyToggle").disabl
 function renderProfile(){$("profileDetails").innerHTML='<b>'+esc(partner.full_name)+'</b><p class="hint">'+esc(currentUser.email)+'<br>'+esc(partner.mobile)+'<br>'+esc(partner.vehicle_type)+' · '+esc(partner.vehicle_number||"Number not provided")+'<br>Area: '+esc(partner.service_area)+'<br>Status: APPROVED</p>'}
 async function signOut(){if(poller)clearInterval(poller);await db.auth.signOut();partner=null;orders={available:[],assigned:[],history:[]};$("dashboard").classList.add("hide");$("bottomNav").classList.add("hide");$("authPanel").classList.remove("hide");$("signOutBtn").classList.add("hide")}
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await loadAccount()})();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=3", { updateViaCache: "none" }).then(registration=>registration.update()).catch(e=>console.warn("Rider app offline support unavailable",e)));}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=4", { updateViaCache: "none" }).then(registration=>registration.update()).catch(e=>console.warn("Rider app offline support unavailable",e)));}
 </script><script src="../global-nav.js?v=6" defer></script></body></html>
