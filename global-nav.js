@@ -476,24 +476,29 @@
   }
   musicPlay.addEventListener("click",startBackgroundMusic);
   musicStop.addEventListener("click",stopBackgroundMusic);
-  // Attempt autoplay on app open; if blocked, start on the first user gesture.
-  let fmAutoMusicStarted=false;
+  // Start on app open where autoplay is permitted. If blocked, retry once
+  // from the first real user interaction (required by Chrome/Safari policies).
+  let fmAutoMusicStarted=false, fmAutoMusicAttempting=false;
   async function tryAutoStartMusic(){
-    if(fmAutoMusicStarted)return;
-    await startBackgroundMusic();
-    if(bgCtx&&bgCtx.state==="running"&&bgMaster){
-      fmAutoMusicStarted=true;
-      musicStatus.textContent="Background music is playing while this app is open.";
-      document.removeEventListener("pointerdown",tryAutoStartMusic,true);
-      document.removeEventListener("keydown",tryAutoStartMusic,true);
-      document.removeEventListener("touchstart",tryAutoStartMusic,true);
-    }
+    if(fmAutoMusicStarted||fmAutoMusicAttempting)return;
+    fmAutoMusicAttempting=true;
+    try{
+      await startBackgroundMusic();
+      if(bgCtx&&bgCtx.state==="running"&&bgMaster){
+        fmAutoMusicStarted=true;
+        musicStatus.textContent="Background music is playing while this app is open.";
+        document.removeEventListener("pointerdown",tryAutoStartMusic,true);
+        document.removeEventListener("keydown",tryAutoStartMusic,true);
+        document.removeEventListener("touchstart",tryAutoStartMusic,true);
+      }
+    }catch(e){console.warn("FoodMitra auto music start",e)}
+    finally{fmAutoMusicAttempting=false}
   }
   document.addEventListener("pointerdown",tryAutoStartMusic,true);
   document.addEventListener("keydown",tryAutoStartMusic,true);
   document.addEventListener("touchstart",tryAutoStartMusic,true);
-  if(document.readyState==="complete"||document.readyState==="interactive")setTimeout(tryAutoStartMusic,0);
-  else document.addEventListener("DOMContentLoaded",tryAutoStartMusic,{once:true});
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tryAutoStartMusic,{once:true});
+  else setTimeout(tryAutoStartMusic,0);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&fmAutoMusicStarted&&bgCtx?.state==="suspended")bgCtx.resume().catch(()=>{});
   });
