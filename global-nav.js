@@ -96,6 +96,73 @@
   const typography=typographyThemes.find(x=>x.match.includes(path));
   if(typography)style.textContent+=typography.css+"body{min-height:100vh!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}main{max-width:1200px;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(12px,3vw,24px)!important;padding-right:clamp(12px,3vw,24px)!important}main h1{margin:18px 0 12px!important}main h2{margin:22px 0 12px!important}button,.btn,[type=submit],input,select,textarea{min-height:42px}input,select,textarea{font:inherit!important}:focus-visible{outline:3px solid #f4a340!important;outline-offset:2px}@media(max-width:600px){body{font-size:14px!important}main{padding-top:10px!important}}";
 
+
+  // Contrast-safe text and surface rules: keep every important label readable.
+  const contrastThemes=[
+    {match:apps[0].match,css:`
+      body,main,main p,main li,main label,main span,main strong,main b,main td,main th{color:#183c2b}
+      main section,main article,.card,.menu-card,.food-card,.restaurant-card,.profile-card{background-color:#fff!important;color:#183c2b!important}
+      main h1,main h2,main h3,main h4{color:#14583d!important}
+      main .hint,main small,.muted,.subtext{color:#52665a!important}
+      input,select,textarea{background:#fff!important;color:#183c2b!important}
+      input::placeholder,textarea::placeholder{color:#66776c!important;opacity:1}
+      button,.btn,[type=submit]{color:#fff!important}
+      button.light,.light,button.secondary,.secondary{background:#e8f1eb!important;color:#183c2b!important;border:1px solid #c8d8ce!important}
+    `},
+    {match:apps[1].match,css:`
+      body,main{color:#f2f5fb!important}
+      main p,main li,main label,main span,main strong,main b,main td{color:#edf2fa}
+      main section,main article,.card,.menu-card,.order-card,.dashboard-card,.panel,.order{background:#202f46!important;color:#f2f5fb!important}
+      main h1,main h2,main h3,main h4{color:#ffd27f!important}
+      main .hint,main small,.muted,.subtext{color:#c3cede!important}
+      table,th,td{color:#edf2fa!important}
+      input,select,textarea{background:#101d30!important;color:#fff!important}
+      input::placeholder,textarea::placeholder{color:#c0cada!important;opacity:1}
+      button,.btn,[type=submit]{color:#18243a!important}
+      button.light,.light,button.secondary,.secondary{background:#40536d!important;color:#fff!important;border:1px solid #71839a!important}
+    `},
+    {match:apps[2].match,css:`
+      body,main{color:#172d50!important}
+      main p,main li,main label,main span,main strong,main b,main td,main th{color:#203653}
+      main section,main article,.card,.delivery-card,.job-card,.profile-card,.panel,.job,.metric,.perk,.rateitem{background:#fff!important;color:#172d50!important}
+      main h1,main h2,main h3,main h4{color:#174b91!important}
+      main .hint,main small,.muted,.subtext{color:#536983!important}
+      input,select,textarea{background:#fff!important;color:#172d50!important}
+      input::placeholder,textarea::placeholder{color:#63758c!important;opacity:1}
+      button,.btn,[type=submit]{color:#fff!important}
+      button.light,.light,button.secondary,.secondary{background:#e8f0fb!important;color:#173f7d!important;border:1px solid #c5d8f1!important}
+    `},
+    {match:apps[3].match,css:`
+      body,main{color:#f4f1ff!important}
+      main p,main li,main label,main span,main strong,main b,main td{color:#eeeafd}
+      main section,main article,.card,.admin-card,.dashboard-card,.table-wrap,.panel{background:#24233d!important;color:#f4f1ff!important}
+      main h1,main h2,main h3,main h4{color:#ddcaff!important}
+      main .hint,main small,.muted,.subtext{color:#c7c1dc!important}
+      table,th,td{color:#f2efff!important}
+      input,select,textarea{background:#17172c!important;color:#fff!important}
+      input::placeholder,textarea::placeholder{color:#c3bdd7!important;opacity:1}
+      button,.btn,[type=submit]{color:#fff!important}
+      button.light,.light,button.secondary,.secondary{background:#403a5c!important;color:#fff!important;border:1px solid #71678f!important}
+    `},
+    {match:apps[4].match,css:`
+      body,main{color:#542b20!important}
+      main p,main li,main label,main span,main strong,main b,main td,main th{color:#603b2e}
+      main section,main article,.card,.form-card,.partner-card,.panel{background:#fff!important;color:#542b20!important}
+      main h1,main h2,main h3,main h4{color:#873d2c!important}
+      main .hint,main small,.muted,.subtext{color:#795b50!important}
+      input,select,textarea{background:#fff!important;color:#542b20!important}
+      input::placeholder,textarea::placeholder{color:#806b61!important;opacity:1}
+      button,.btn,[type=submit]{color:#fff!important}
+      button.light,.light,button.secondary,.secondary{background:#f8e9df!important;color:#713b2b!important;border:1px solid #e6c9b8!important}
+    `}
+  ];
+  const contrast=contrastThemes.find(x=>x.match.includes(path));
+  if(contrast)style.textContent+=contrast.css+`
+    :disabled{opacity:.68!important;cursor:not-allowed!important}
+    a{ text-underline-offset:3px }
+    :focus-visible{outline:3px solid #f0a13a!important;outline-offset:2px}
+    .pill,.badge,.status,.tag{font-weight:800!important}
+  `;
   const theme=designThemes.find(x=>x.match.includes(path));
   if(theme){style.textContent+=theme.css;document.body?.classList.add("fm-app-design");}
 
