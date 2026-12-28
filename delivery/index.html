@@ -88,4 +88,4 @@ function renderProfile(){$("profileDetails").innerHTML='<b>'+esc(partner.full_na
 async function signOut(){if(poller)clearInterval(poller);await db.auth.signOut();partner=null;orders={available:[],assigned:[],history:[]};$("dashboard").classList.add("hide");$("bottomNav").classList.add("hide");$("authPanel").classList.remove("hide");$("riderPreferences").classList.remove("hide");$("permissionPanel").classList.add("hide");$("signOutBtn").classList.add("hide")}
 loadRiderLanguage();updatePermissionStatus();(async()=>{const {data:{session}}=await db.auth.getSession();if(session)await loadAccount()})();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=5", { updateViaCache: "none" }).then(registration=>registration.update()).catch(e=>console.warn("Rider app offline support unavailable",e)));}
-</script><script src="../global-nav.js?v=26" defer></script></body></html>
+</script><script src="../global-nav.js?v=27" defer></script></body></html>
