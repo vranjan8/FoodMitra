@@ -179,7 +179,7 @@
     "input::placeholder,textarea::placeholder{opacity:1}";
 
 
-#fm-cursor-tip{position:fixed;z-index:30000;display:none;max-width:min(310px,calc(100vw - 24px));padding:10px 13px;border-radius:11px;background:#14251e;color:#fff4df;border:1px solid #ffffff30;box-shadow:0 10px 30px #0004;font:600 12px/1.45 system-ui;pointer-events:none}
+  style.textContent += `#fm-cursor-tip{position:fixed;z-index:30000;display:none;max-width:min(310px,calc(100vw - 24px));padding:10px 13px;border-radius:11px;background:#14251e;color:#fff4df;border:1px solid #ffffff30;box-shadow:0 10px 30px #0004;font:600 12px/1.45 system-ui;pointer-events:none}
 #fm-cursor-tip.fm-visible{display:block}
 @media(hover:none),(pointer:coarse){#fm-cursor-tip{display:none!important}}
 .fm-promo-card{min-height:160px!important;position:relative;overflow:hidden;background-size:cover!important;background-position:center!important;display:flex;flex-direction:column;justify-content:flex-end}
@@ -193,8 +193,7 @@
 .fm-promo-video-copy span{font:850 10px system-ui;letter-spacing:1.5px;color:#ffd18d}
 .fm-promo-video-copy strong{display:block;font:900 clamp(21px,3vw,32px)/1.12 system-ui;color:#fff4df;margin:8px 0}
 .fm-promo-video-copy p{font:500 13px/1.5 system-ui;color:#fff4df;margin:0}
-@media(max-width:650px){.fm-promo-video{flex:0 0 88%;min-height:165px}.fm-promo-card{min-height:145px!important}}
-
+@media(max-width:650px){.fm-promo-video{flex:0 0 88%;min-height:165px}.fm-promo-card{min-height:145px!important}}`;
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
