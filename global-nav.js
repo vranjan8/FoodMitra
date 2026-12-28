@@ -29,7 +29,59 @@
     .fm-side-note{font:12px/1.5 system-ui;color:#78847c;margin:16px 4px}
     @media(min-width:850px){#fm-side-app-nav-panel{width:370px}}
   `;
+  style.textContent += `
+    #fm-promo-strip{max-width:1200px;margin:14px auto;padding:0 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+    .fm-promo-card{min-height:118px;position:relative;overflow:hidden;border-radius:16px;padding:15px;color:#fff;background:linear-gradient(125deg,#123b2d,#26744f);box-shadow:0 8px 22px #173b2818}
+    .fm-promo-card:nth-child(2){background:linear-gradient(125deg,#9a4d20,#e98b45)}
+    .fm-promo-card:nth-child(3){background:linear-gradient(125deg,#244d72,#3b8c9a)}
+    .fm-promo-card .fm-promo-tag{display:block;font:850 9px system-ui;letter-spacing:1.4px;text-transform:uppercase;color:#ffe0b9;margin-bottom:7px}
+    .fm-promo-card strong{display:block;font:850 16px/1.2 system-ui;max-width:85%}
+    .fm-promo-card p{font:12px/1.45 system-ui;color:#f4f7f4;margin:6px 0 0;max-width:90%}
+    .fm-promo-card .fm-promo-icon{position:absolute;right:10px;bottom:4px;font-size:40px;opacity:.85}
+    @media(max-width:650px){#fm-promo-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px 5px}.fm-promo-card{flex:0 0 82%;scroll-snap-align:start;min-height:108px}}
+  `;
   document.head.appendChild(style);
+  const campaignSets=[
+    {match:apps[0].match,cards:[
+      ["LOCAL FOOD PICKS","Home-style food around your neighbourhood","Discover meals and snacks from nearby kitchens.","🍲"],
+      ["DISH SPOTLIGHT","Chole Bhature & everyday favourites","Explore the menu and check item availability.","🥘"],
+      ["ORDER WITH EASE","Choose your food and delivery details","Review your cart before placing an order.","🛍️"]
+    ]},
+    {match:apps[1].match,cards:[
+      ["RESTAURANT PARTNERS","Your orders, in one workspace","Review incoming orders and update their status.","🍳"],
+      ["MENU SHOWCASE","Put your popular dishes first","Keep item names, prices and availability accurate.","🍽️"],
+      ["GROW LOCALLY","Serve nearby FoodMitra customers","Keep your restaurant profile and operating status updated.","📍"]
+    ]},
+    {match:apps[2].match,cards:[
+      ["DELIVERY PARTNERS","Local delivery opportunities","Serve the Kapra, Sainikpuri and AS Rao Nagar pilot areas.","🛵"],
+      ["PILOT RATE CARD","₹30 base per completed delivery","Current base rate; additional distance or peak incentives are not configured.","💰"],
+      ["TRACK YOUR WORK","Manage active and completed deliveries","Check assigned orders and your delivery history.","📊"]
+    ]},
+    {match:apps[3].match,cards:[
+      ["ADMIN WORKSPACE","Review partner applications","Check restaurant requests before onboarding.","🛡️"],
+      ["RIDER APPROVALS","Manage delivery partner access","Review applications and approve eligible riders.","🛵"],
+      ["PILOT OPERATIONS","Keep rates and setup transparent","Check current rate settings and operational readiness.","📋"]
+    ]},
+    {match:apps[4].match,cards:[
+      ["RESTAURANT ONBOARDING","Bring your kitchen to FoodMitra","Apply to join the local food network.","🤝"],
+      ["SHOW YOUR SPECIALITIES","Tell customers what you serve","Share your cuisine, address and popular dishes.","🍛"],
+      ["REVIEW BEFORE LAUNCH","A clear onboarding process","FoodMitra reviews your application before your listing goes live.","✅"]
+    ]}
+  ];
+  const campaigns=campaignSets.find(x=>x.match.includes(path));
+  const header=document.querySelector("header");
+  if(campaigns&&header&&!document.getElementById("fm-promo-strip")){
+    const strip=document.createElement("section");strip.id="fm-promo-strip";strip.setAttribute("aria-label","FoodMitra promotions");
+    campaigns.cards.forEach(card=>{
+      const tile=document.createElement("article");tile.className="fm-promo-card";
+      const tag=document.createElement("span");tag.className="fm-promo-tag";tag.textContent=card[0];
+      const title=document.createElement("strong");title.textContent=card[1];
+      const desc=document.createElement("p");desc.textContent=card[2];
+      const icon=document.createElement("span");icon.className="fm-promo-icon";icon.setAttribute("aria-hidden","true");icon.textContent=card[3];
+      tile.append(tag,title,desc,icon);strip.appendChild(tile);
+    });
+    header.insertAdjacentElement("afterend",strip);
+  }
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
   shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
   const links=shade.querySelector("#fm-side-app-links");
