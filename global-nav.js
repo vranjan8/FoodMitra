@@ -178,6 +178,23 @@
     "#fm-side-app-nav-panel button,#fm-side-app-nav-panel a{color:#183c2b!important}"+
     "input::placeholder,textarea::placeholder{opacity:1}";
 
+
+#fm-cursor-tip{position:fixed;z-index:30000;display:none;max-width:min(310px,calc(100vw - 24px));padding:10px 13px;border-radius:11px;background:#14251e;color:#fff4df;border:1px solid #ffffff30;box-shadow:0 10px 30px #0004;font:600 12px/1.45 system-ui;pointer-events:none}
+#fm-cursor-tip.fm-visible{display:block}
+@media(hover:none),(pointer:coarse){#fm-cursor-tip{display:none!important}}
+.fm-promo-card{min-height:160px!important;position:relative;overflow:hidden;background-size:cover!important;background-position:center!important;display:flex;flex-direction:column;justify-content:flex-end}
+.fm-promo-card:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,#101b18e8,#101b1830)}
+.fm-promo-card>*{position:relative;z-index:1}
+.fm-promo-card .fm-promo-icon{display:none}
+.fm-promo-video{grid-column:1/-1;position:relative;overflow:hidden;min-height:190px;border-radius:18px;background:#172d24}
+.fm-promo-video video,.fm-promo-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fm-promo-video:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081b15d9,#081b1566 58%,#081b1510)}
+.fm-promo-video-copy{position:absolute;z-index:2;left:clamp(16px,4vw,34px);top:50%;transform:translateY(-50%);max-width:500px;color:#fff4df}
+.fm-promo-video-copy span{font:850 10px system-ui;letter-spacing:1.5px;color:#ffd18d}
+.fm-promo-video-copy strong{display:block;font:900 clamp(21px,3vw,32px)/1.12 system-ui;color:#fff4df;margin:8px 0}
+.fm-promo-video-copy p{font:500 13px/1.5 system-ui;color:#fff4df;margin:0}
+@media(max-width:650px){.fm-promo-video{flex:0 0 88%;min-height:165px}.fm-promo-card{min-height:145px!important}}
+
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
@@ -210,13 +227,24 @@
   const header=document.querySelector("header");
   if(campaigns&&header&&!document.getElementById("fm-promo-strip")){
     const strip=document.createElement("section");strip.id="fm-promo-strip";strip.setAttribute("aria-label","FoodMitra promotions");
+
+    const video=document.createElement("div");video.className="fm-promo-video";
+    const poster=document.createElement("img");poster.alt="Freshly prepared food promotion";poster.src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1600&q=88";
+    const movie=document.createElement("video");movie.muted=true;movie.autoplay=true;movie.loop=true;movie.playsInline=true;movie.preload="metadata";movie.poster=poster.src;
+    const source=document.createElement("source");source.src="https://videos.pexels.com/video-files/4253335/4253335-hd_1920_1080_25fps.mp4";source.type="video/mp4";movie.appendChild(source);movie.addEventListener("error",()=>movie.remove());
+    const copy=document.createElement("div");copy.className="fm-promo-video-copy";copy.innerHTML="<span>FOODMITRA LOCAL FOOD STORIES</span><strong>Good food. Local kitchens. Happy moments.</strong><p>Discover nearby favourites and support neighbourhood food partners.</p>";video.append(poster,movie,copy);strip.appendChild(video);
     campaigns.cards.forEach(card=>{
+
       const tile=document.createElement("article");tile.className="fm-promo-card";
       const tag=document.createElement("span");tag.className="fm-promo-tag";tag.textContent=card[0];
       const title=document.createElement("strong");title.textContent=card[1];
       const desc=document.createElement("p");desc.textContent=card[2];
       const icon=document.createElement("span");icon.className="fm-promo-icon";icon.setAttribute("aria-hidden","true");icon.textContent=card[3];
-      tile.append(tag,title,desc,icon);strip.appendChild(tile);
+
+      const photo=document.createElement("img");photo.className="fm-promo-photo";photo.alt=card[1];photo.loading="lazy";
+      const photoChoices=["https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85","https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85","https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=85"];
+      photo.src=photoChoices[campaigns.cards.indexOf(card)%photoChoices.length];tile.append(photo,tag,title,desc,icon);strip.appendChild(tile);
+
     });
     header.insertAdjacentElement("afterend",strip);
   }
@@ -263,6 +291,27 @@
     const label=document.createElement("span");label.textContent=app.label;
     a.append(icon,label);links.appendChild(a);
   }
+
+  const cursorTip=document.createElement("div");cursorTip.id="fm-cursor-tip";cursorTip.setAttribute("role","tooltip");document.body.appendChild(cursorTip);
+  let hoveredText=null;
+  function hideCursorTip(){cursorTip.classList.remove("fm-visible");hoveredText=null;}
+  document.addEventListener("pointerover",event=>{
+    if(event.pointerType!=="mouse"||window.matchMedia("(hover:none),(pointer:coarse)").matches)return;
+    const el=event.target.closest("h1,h2,h3,h4,p,li,label,span,strong,b,small,a,td,th,legend");
+    if(!el||el.closest("#fm-cursor-tip,#fm-side-app-nav-panel,button,input,select,textarea,script,style")||el===hoveredText)return;
+    const value=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();if(!value||value.length<2)return;
+    hoveredText=el;cursorTip.textContent=value.length>150?value.slice(0,147)+"…":value;cursorTip.classList.add("fm-visible");
+  });
+  document.addEventListener("pointermove",event=>{
+    if(!cursorTip.classList.contains("fm-visible"))return;
+    const gap=16,rect=cursorTip.getBoundingClientRect();let x=event.clientX+gap,y=event.clientY+gap;
+    if(x+rect.width>window.innerWidth-8)x=event.clientX-rect.width-gap;
+    if(y+rect.height>window.innerHeight-8)y=event.clientY-rect.height-gap;
+    cursorTip.style.left=Math.max(8,x)+"px";cursorTip.style.top=Math.max(8,y)+"px";
+  });
+  document.addEventListener("pointerout",event=>{if(hoveredText&&(!event.relatedTarget||!hoveredText.contains(event.relatedTarget)))hideCursorTip();});
+  document.addEventListener("scroll",hideCursorTip,{passive:true});
+
   document.body.appendChild(shade);
   const existingTrigger=document.querySelector("header .menuBtn, header #fm-side-app-nav-trigger");
   if(!existingTrigger){
