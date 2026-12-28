@@ -278,7 +278,7 @@ function renderKitchenOrders(orders){const el=document.getElementById('kitchenOr
 async function setKitchenOrderStatus(id,status){try{const {error}=await supabaseClient.from('orders').update({status}).eq('id',id);if(error)throw error;await refreshKitchenOrders(true);}catch(error){alert('Could not update order status: '+(error.message||'Please try again.'));}}
 
 function changeQty(k,n){cart[k].qty+=n;if(cart[k].qty<=0)delete cart[k];updateCart()}
-function openCart(){updateCart();document.getElementById('cartOverlay').classList.add('show')}
+function openCart(){closeOverlay('menuOverlay');updateCart();document.getElementById('cartOverlay').classList.add('show')}
 function closeOverlay(id){document.getElementById(id).classList.remove('show');if(id==='kitchenOverlay'){if(kitchenPollHandle){clearInterval(kitchenPollHandle);kitchenPollHandle=null;}if(kitchenRealtimeChannel){supabaseClient.removeChannel(kitchenRealtimeChannel);kitchenRealtimeChannel=null;}}}
 function outsideClose(e,id){if(e.target.id===id)closeOverlay(id)}
 renderCategories();renderRestaurants();updateCart();
