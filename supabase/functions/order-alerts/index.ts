@@ -80,11 +80,11 @@ Deno.serve(async (req) => {
     const cutoff = new Date(now - 2 * 60 * 1000).toISOString();
     const { data: dueCalls, error: callQueryError } = await supabase
       .from("orders")
-      .select("id,customer_name,area,total_paise,created_at,restaurant_call_sent_at,restaurants!inner(name,alert_phone)")
+      .select("id,customer_name,area,total_paise,created_at,restaurant_sms_sent_at,restaurant_call_sent_at,restaurants!inner(name,alert_phone)")
       .eq("status", "new")
       .not("restaurant_sms_sent_at", "is", null)
       .is("restaurant_call_sent_at", null)
-      .lte("created_at", cutoff)
+      .lte("restaurant_sms_sent_at", cutoff)
       .order("created_at", { ascending: true })
       .limit(100);
     if (callQueryError) throw callQueryError;
