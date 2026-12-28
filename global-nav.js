@@ -307,8 +307,8 @@
   const authMenuButtons={};
   quickItems.forEach(([icon,label,action])=>{
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
-    if(/^Sign in|^Sign in \/ My profile/i.test(label)){button.dataset.fmAuthAction="signin";authMenuButtons.signin=button;}
-    if(/^Sign out/i.test(label)){button.dataset.fmAuthAction="signout";authMenuButtons.signout=button;}
+    if(/^Sign in|^Sign in \/ My profile/i.test(label)){button.dataset.fmAuthAction="signin";button.style.setProperty("display","none","important");authMenuButtons.signin=button;}
+    if(/^Sign out/i.test(label)){button.dataset.fmAuthAction="signout";button.style.setProperty("display","none","important");authMenuButtons.signout=button;}
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
     button.addEventListener("click",()=>{closeMenu();action()});quickLinks.appendChild(button);
@@ -320,11 +320,11 @@
       fmAuthClient=window.supabase.createClient("https://pfsxkrmuldhujkyglylx.supabase.co","sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF");
       const syncAuthMenu=async(session)=>{
         const signedIn=!!session?.user;
-        if(authMenuButtons.signin)authMenuButtons.signin.style.display=signedIn?"none":"flex";
-        if(authMenuButtons.signout)authMenuButtons.signout.style.display=signedIn?"flex":"none";
+        if(authMenuButtons.signin)authMenuButtons.signin.style.setProperty("display",signedIn?"none":"flex","important");
+        if(authMenuButtons.signout)authMenuButtons.signout.style.setProperty("display",signedIn?"flex":"none","important");
         const deliverySignIn=document.getElementById("fm-delivery-drawer-signin"),deliverySignOut=document.getElementById("fm-delivery-drawer-signout");
-        if(deliverySignIn)deliverySignIn.style.display=signedIn?"none":"block";
-        if(deliverySignOut)deliverySignOut.style.display=signedIn?"block":"none";
+        if(deliverySignIn)deliverySignIn.style.setProperty("display",signedIn?"none":"block","important");
+        if(deliverySignOut)deliverySignOut.style.setProperty("display",signedIn?"block":"none","important");
         const accountBtn=document.getElementById("accountBtn");
         if(accountBtn&&apps[0].match.includes(path)){
           const text=accountBtn.querySelector("span:last-child");if(text)text.textContent=signedIn?"My account":"Sign in";
