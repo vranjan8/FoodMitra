@@ -165,6 +165,18 @@
   `;
   const theme=designThemes.find(x=>x.match.includes(path));
   if(theme){style.textContent+=theme.css;document.body?.classList.add("fm-app-design");}
+  const textHeader=apps[0].match.includes(path)?"#e5f7e9":apps[1].match.includes(path)?"#f6d79e":apps[2].match.includes(path)?"#dceaff":apps[3].match.includes(path)?"#e8dcff":"#ffe1d2";
+  const textButton=apps[0].match.includes(path)?"#eaffef":apps[1].match.includes(path)?"#26344a":apps[2].match.includes(path)?"#e4efff":apps[3].match.includes(path)?"#f0e7ff":"#fff0e7";
+  style.textContent+=
+    "header,header b,header strong,header small,header a{color:"+textHeader+"!important}"+
+    "button,.btn,[type=submit]{color:"+textButton+"!important}"+
+    "#fm-promo-strip .fm-promo-card{color:#f7eddb!important}"+
+    "#fm-promo-strip .fm-promo-card strong{color:#fff0d8!important}"+
+    "#fm-promo-strip .fm-promo-card p{color:#f4e9d9!important}"+
+    "#fm-promo-strip .fm-promo-card .fm-promo-tag{color:#ffe0b9!important}"+
+    "#fm-side-app-nav-panel,#fm-side-app-nav-panel *{color:#183c2b}"+
+    "#fm-side-app-nav-panel button,#fm-side-app-nav-panel a{color:#183c2b!important}"+
+    "input::placeholder,textarea::placeholder{opacity:1}";
 
   document.head.appendChild(style);
   const campaignSets=[
