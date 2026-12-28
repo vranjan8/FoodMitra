@@ -155,7 +155,7 @@ header,.hero,main.wrap,.footer{width:100vw!important;max-width:none!important;mi
 </style>
 </head>
 <body>
-<header><div class="nav"><div class="brand">Food<span>Mitra</span><small class="tag">YOUR LOCAL FOOD COMPANION</small></div><div class="location">📍 Kapra · Sainikpuri · AS Rao Nagar</div><button class="menu-btn" id="installAppBtn" style="border-color:#d5e4dc;color:white;background:transparent;display:none" onclick="installFoodMitra()">＋ Install app</button><button class="menu-btn" style="border-color:#d5e4dc;color:white;background:transparent" onclick="openAuth()" id="accountBtn">Customer sign in</button></div></header>
+<header><div class="nav"><div class="brand">Food<span>Mitra</span><small class="tag">YOUR LOCAL FOOD COMPANION</small></div><div class="location">📍 Kapra · Sainikpuri · AS Rao Nagar</div><button class="menu-btn" id="installAppBtn" style="border-color:#d5e4dc;color:white;background:transparent;display:none" onclick="installFoodMitra()">＋ Install app</button><button class="menu-btn" style="border-color:#d5e4dc;color:white;background:transparent;display:flex;align-items:center;gap:8px" onclick="openAuth()" id="accountBtn"><span aria-hidden="true">👤</span><span>Sign in</span></button></div></header>
 <section class="hero"><div class="hero-inner"><div><div class="eyebrow">Good food, closer to home</div><h1>Ghar Ka Zaika.<br>Now on FoodMitra.</h1><p>Start with Ghar Ka Zaika — your first FoodMitra kitchen, serving the neighbourhood around Kapra.</p><div class="search"><input id="searchInput" placeholder="Search restaurants or dishes..." oninput="renderRestaurants()"><button onclick="renderRestaurants()">Search</button></div></div><div class="hero-art"><div class="food-emoji">🍛 🥘</div><strong>Local flavours, delivered with care.</strong><small>FoodMitra · Hyderabad</small></div></div></section>
 <main class="wrap"><section><div class="section-head"><div><h2>What are you craving?</h2><p>Browse Ghar Ka Zaika menu categories</p></div></div><div class="chips" id="categoryChips"></div></section>
 <section style="margin-top:32px"><div class="section-head"><div><h2>Our first kitchen</h2><p>Our first kitchen on FoodMitra</p></div></div><div class="cards" id="restaurantCards"></div></section>
@@ -175,7 +175,7 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHA
 async function refreshCustomerAuth(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  const button=document.getElementById('accountBtn');
- if(button)button.textContent=user?'My account · '+(user.phone||'Signed in'):'Customer sign in';
+ if(button)button.innerHTML=user?'<span aria-hidden="true">👤</span><span>My Profile</span>':'<span aria-hidden="true">👤</span><span>Sign in</span>';
 }
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshCustomerAuth,0);});
 
