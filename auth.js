@@ -42,8 +42,12 @@ async function openAuth() {
     const name = user.user_metadata?.full_name || user.user_metadata?.name || "FoodMitra customer";
     const nameEl = document.getElementById("accountDisplayName");
     const phoneEl = document.getElementById("accountDisplayPhone");
+    const greeting = document.getElementById("profileGreeting");
+    const avatar = document.getElementById("accountAvatar");
     if (nameEl) nameEl.textContent = name;
     if (phoneEl) phoneEl.textContent = user.phone || "Mobile number verified";
+    if (greeting) greeting.textContent = "Hello, " + name;
+    if (avatar) avatar.textContent = name.trim().charAt(0).toUpperCase() || "👤";
     foodMitraOtpPending = false;
     return;
   }
