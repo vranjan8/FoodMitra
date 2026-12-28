@@ -148,3 +148,28 @@ using (
       )
   )
 );
+
+
+-- Admin-only review access for delivery partner applications.
+drop policy if exists "FoodMitra admins can view delivery partner applications" on public.delivery_partners;
+create policy "FoodMitra admins can view delivery partner applications"
+on public.delivery_partners for select to authenticated
+using (exists (
+  select 1 from public.profiles p
+  where p.id = (select auth.uid()) and p.role = 'admin'
+));
+
+drop policy if exists "FoodMitra admins can review delivery partner applications" on public.delivery_partners;
+create policy "FoodMitra admins can review delivery partner applications"
+on public.delivery_partners for update to authenticated
+using (exists (
+  select 1 from public.profiles p
+  where p.id = (select auth.uid()) and p.role = 'admin'
+))
+with check (
+  status in ('pending','approved','rejected','suspended')
+  and exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid()) and p.role = 'admin'
+  )
+);
