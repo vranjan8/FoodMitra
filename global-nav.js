@@ -194,6 +194,7 @@
 .fm-promo-video-copy strong{display:block;font:900 clamp(21px,3vw,32px)/1.12 system-ui;color:#fff4df;margin:8px 0}
 .fm-promo-video-copy p{font:500 13px/1.5 system-ui;color:#fff4df;margin:0}
 @media(max-width:650px){.fm-promo-video{flex:0 0 88%;min-height:165px}.fm-promo-card{min-height:145px!important}}`;
+  style.textContent += "\nheader #installAppBtn,header #installPartnerApp,header #accountBtn,header #signOut,header #logout,header #signOutBtn{display:none!important}\nbody:has(#ordersPage) .tabs,body:has(#ordersPage) #bottomNav,body:has(#availableTab) #bottomNav{display:none!important}\n";
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
@@ -276,6 +277,16 @@
     ["🤝","Restaurant application",()=>document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth"})],
     ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
   ];
+  if(apps[0].match.includes(path)){
+    quickItems.push(["👤","Sign in / My profile",()=>document.getElementById("accountBtn")?.click()]);
+    quickItems.push(["↪","Sign out",()=>window.signOutUser?.()]);
+  }else if(apps[1].match.includes(path)){
+    quickItems.push(["🔐","Sign in",()=>{document.getElementById("loginPanel")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
+    quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("signOut")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("message");if(m)m.textContent="You are not signed in."}}]);
+  }else if(apps[3].match.includes(path)){
+    quickItems.push(["🔐","Sign in",()=>{document.getElementById("login")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
+    quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("logout")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("loginMessage");if(m)m.textContent="You are not signed in."}}]);
+  }
   quickItems.forEach(([icon,label,action])=>{
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
