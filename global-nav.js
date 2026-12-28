@@ -213,7 +213,7 @@
   const quickLinks=shade.querySelector("#fm-side-quick-links");
   const quickItems=apps[0].match.includes(path)?[
     ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})],
-    ["🍽️","Browse menu",()=>document.getElementById("restaurantCards")?.scrollIntoView({behavior:"smooth",block:"start"})],
+    ["🍽️","Browse menu",()=>{const firstMenu=document.querySelector("#restaurantCards .menu-btn");if(firstMenu)firstMenu.click();else document.getElementById("restaurantCards")?.scrollIntoView({behavior:"smooth",block:"start"})}],
     ["🛒","My cart",()=>document.querySelector('button[onclick="openCart()"],.cartbtn')?.click()],
     ["👤","My account",()=>document.getElementById("accountBtn")?.click()]
   ]:apps[1].match.includes(path)?[
