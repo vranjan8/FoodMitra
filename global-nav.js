@@ -423,7 +423,7 @@
   musicSelect.value=localStorage.getItem("fm_bg_music")||"0";
   const musicBox=document.createElement("div");musicBox.style.cssText="padding:12px;margin:12px 0;border:1px solid #e5eee8;border-radius:14px;background:#f7fbf7";
   const musicTitle=document.createElement("strong");musicTitle.textContent="🎼 App background music";
-  const musicHelp=document.createElement("p");musicHelp.textContent="Original Bollywood- and Bhojpuri-inspired instrumental ambience. Tap Play to start; it continues while this app stays open, subject to browser and device limits.";
+  const musicHelp=document.createElement("p");musicHelp.textContent="Original Bollywood- and Bhojpuri-inspired instrumental ambience. Starts automatically when allowed; if autoplay is blocked, your first tap or keypress starts it. Stops when you leave or close the app.";
   musicHelp.style.cssText="font:12px/1.45 system-ui;color:#63746a;margin:5px 0";
   const musicButtons=document.createElement("div");musicButtons.style.cssText="display:flex;gap:8px";
   const musicPlay=document.createElement("button");musicPlay.type="button";musicPlay.textContent="▶ Play music";musicPlay.style.cssText="flex:1;padding:10px;border:0;border-radius:10px;background:#dcefe2;color:#183c2b;font-weight:800";
@@ -476,6 +476,27 @@
   }
   musicPlay.addEventListener("click",startBackgroundMusic);
   musicStop.addEventListener("click",stopBackgroundMusic);
+  // Attempt autoplay on app open; if blocked, start on the first user gesture.
+  let fmAutoMusicStarted=false;
+  async function tryAutoStartMusic(){
+    if(fmAutoMusicStarted)return;
+    await startBackgroundMusic();
+    if(bgCtx&&bgCtx.state==="running"&&bgMaster){
+      fmAutoMusicStarted=true;
+      musicStatus.textContent="Background music is playing while this app is open.";
+      document.removeEventListener("pointerdown",tryAutoStartMusic,true);
+      document.removeEventListener("keydown",tryAutoStartMusic,true);
+      document.removeEventListener("touchstart",tryAutoStartMusic,true);
+    }
+  }
+  document.addEventListener("pointerdown",tryAutoStartMusic,true);
+  document.addEventListener("keydown",tryAutoStartMusic,true);
+  document.addEventListener("touchstart",tryAutoStartMusic,true);
+  if(document.readyState==="complete"||document.readyState==="interactive")setTimeout(tryAutoStartMusic,0);
+  else document.addEventListener("DOMContentLoaded",tryAutoStartMusic,{once:true});
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&fmAutoMusicStarted&&bgCtx?.state==="suspended")bgCtx.resume().catch(()=>{});
+  });
   musicSelect.addEventListener("change",()=>{localStorage.setItem("fm_bg_music",musicSelect.value);if(bgTimer)startBackgroundMusic()});
   volume.addEventListener("input",()=>{localStorage.setItem("fm_bg_volume",volume.value);if(bgMaster)bgMaster.gain.setTargetAtTime(Number(volume.value),bgCtx.currentTime,.08)});
   window.addEventListener("pagehide",stopBackgroundMusic);
