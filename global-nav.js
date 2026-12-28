@@ -288,7 +288,7 @@
   if(apps[0].match.includes(path)){
     quickItems.push(["✏️","Edit profile",()=>document.getElementById("accountBtn")?.click()]);
     quickItems.push(["👤","Sign in / My profile",()=>document.getElementById("accountBtn")?.click()]);
-    quickItems.push(["↪","Sign out",()=>window.signOutUser?.()]);
+    quickItems.push(["↪","Sign out",()=>{if(fmAuthClient)fmAuthClient.auth.signOut();else window.signOutUser?.();}]);
   }else if(apps[1].match.includes(path)){
     quickItems.push(["✏️","Edit profile / Settings",()=>document.querySelector('[data-page="settings"]')?.click()]);
     quickItems.push(["🔐","Sign in",()=>{document.getElementById("loginPanel")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
@@ -322,6 +322,9 @@
         const signedIn=!!session?.user;
         if(authMenuButtons.signin)authMenuButtons.signin.style.display=signedIn?"none":"flex";
         if(authMenuButtons.signout)authMenuButtons.signout.style.display=signedIn?"flex":"none";
+        const deliverySignIn=document.getElementById("fm-delivery-drawer-signin"),deliverySignOut=document.getElementById("fm-delivery-drawer-signout");
+        if(deliverySignIn)deliverySignIn.style.display=signedIn?"none":"block";
+        if(deliverySignOut)deliverySignOut.style.display=signedIn?"block":"none";
         const accountBtn=document.getElementById("accountBtn");
         if(accountBtn&&apps[0].match.includes(path)){
           const text=accountBtn.querySelector("span:last-child");if(text)text.textContent=signedIn?"My account":"Sign in";
@@ -493,9 +496,11 @@
       const install=document.createElement("button");install.type="button";install.id="fm-install-app-delivery";install.textContent="📲 Install FoodMitra app";install.style.cssText="display:block;width:100%;padding:13px;margin-top:12px;border-radius:12px;border:1px solid #d8e2ef;background:#f2f7ff;color:#173f7d;font-weight:800;text-align:left";
       drawer.appendChild(install);
       const accountLabel=document.createElement("div");accountLabel.className="fm-side-label";accountLabel.textContent="ACCOUNT";
-      const signOut=document.createElement("button");signOut.type="button";signOut.textContent="↪ Sign out";signOut.style.cssText="display:block;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
-      signOut.addEventListener("click",()=>{if(typeof window.signOut==="function")window.signOut();});
-      drawer.append(accountLabel,signOut);drawer.append(toneBox,musicBox);
+      const signIn=document.createElement("button");signIn.type="button";signIn.id="fm-delivery-drawer-signin";signIn.textContent="🔐 Sign in";signIn.style.cssText="display:none;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#eef5ff;color:#173f7d;font-weight:800;text-align:left";
+      signIn.addEventListener("click",()=>{document.getElementById("authPanel")?.scrollIntoView({behavior:"smooth",block:"center"});});
+      const signOut=document.createElement("button");signOut.type="button";signOut.id="fm-delivery-drawer-signout";signOut.textContent="↪ Sign out";signOut.style.cssText="display:none;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
+      signOut.addEventListener("click",()=>{if(typeof window.signOut==="function")window.signOut();else if(fmAuthClient)fmAuthClient.auth.signOut();});
+      drawer.append(accountLabel,signIn,signOut);drawer.append(toneBox,musicBox);
       install.addEventListener("click",()=>installFoodMitraApp());
     }
   }
