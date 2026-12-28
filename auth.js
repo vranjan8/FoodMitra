@@ -36,6 +36,13 @@ function openAuth() {
   document.getElementById("verifyOtpBtn")?.classList.add("hidden");
   document.getElementById("resendOtpBtn")?.classList.add("hidden");
   foodMitraOtpPending = false;
+  const form = document.getElementById("authForm");
+  if (form) {
+    form.elements.phone.readOnly = false;
+    form.elements.fullName.readOnly = false;
+    form.elements.otp.required = false;
+    form.elements.otp.value = "";
+  }
 }
 
 function normalizeIndianPhone(value) {
