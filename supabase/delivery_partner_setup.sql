@@ -132,3 +132,19 @@ begin
  return jsonb_build_object('order_id',v_order.id,'status',v_order.status);
 end; $$;
 
+
+-- Restrict unassigned order visibility to riders who are on duty.
+drop policy if exists "Approved delivery partners can view available orders" on public.orders;
+create policy "Approved delivery partners can view available orders"
+on public.orders for select to authenticated
+using (
+  exists (
+    select 1 from public.delivery_partners dp
+    where dp.user_id = (select auth.uid())
+      and dp.status = 'approved'
+      and (
+        (dp.is_online = true and fulfillment_method = 'delivery' and status = 'ready' and delivery_partner_id is null)
+        or delivery_partner_id = (select auth.uid())
+      )
+  )
+);
