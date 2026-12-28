@@ -3,7 +3,7 @@
 let foodMitraOtpPhone = "";
 let foodMitraOtpName = "";
 let foodMitraOtpPending = false;
-let customerAuthBusy = false;
+let customerOtpBusy = false;
 
 function foodMitraRefreshAccount() {
   supabaseClient.auth.getUser().then(({data}) => {
@@ -47,7 +47,7 @@ function normalizeIndianPhone(value) {
 
 async function submitAuth(event) {
   event.preventDefault();
-  if (customerAuthBusy) return;
+  if (customerOtpBusy) return;
   const form = event.currentTarget;
   const data = new FormData(form);
   const mode = event.submitter?.value || (foodMitraOtpPending ? "verify" : "send");
@@ -55,7 +55,7 @@ async function submitAuth(event) {
   const phoneInput = form.elements.phone;
   const nameInput = form.elements.fullName;
   const otpInput = form.elements.otp;
-  customerAuthBusy = true;
+  customerOtpBusy = true;
   if (event.submitter) event.submitter.disabled = true;
   try {
     if (mode === "send") {
@@ -94,16 +94,16 @@ async function submitAuth(event) {
   } catch (error) {
     message.textContent = error.message || "Could not complete mobile verification. Please try again.";
   } finally {
-    customerAuthBusy = false;
+    customerOtpBusy = false;
     document.getElementById("sendOtpBtn").disabled = false;
     document.getElementById("verifyOtpBtn").disabled = false;
   }
 }
 
 async function resendCustomerOtp() {
-  if (!foodMitraOtpPhone || customerAuthBusy) return;
+  if (!foodMitraOtpPhone || customerOtpBusy) return;
   const message = document.getElementById("authMessage");
-  customerAuthBusy = true;
+  customerOtpBusy = true;
   try {
     message.textContent = "Resending OTP…";
     const {error} = await supabaseClient.auth.signInWithOtp({
@@ -115,7 +115,7 @@ async function resendCustomerOtp() {
   } catch (error) {
     message.textContent = error.message || "Could not resend OTP.";
   } finally {
-    customerAuthBusy = false;
+    customerOtpBusy = false;
   }
 }
 
