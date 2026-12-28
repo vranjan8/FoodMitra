@@ -179,6 +179,13 @@
     "input::placeholder,textarea::placeholder{opacity:1}";
 
 
+  // Keep text itself transparent; surfaces belong to cards/controls, not individual text spans.
+  style.textContent += `
+    p,span,strong,b,em,i,small,label,li,dt,dd,figcaption,legend,caption{background-color:transparent!important;background-image:none!important;text-decoration-color:currentColor}
+    p::before,p::after,span::before,span::after,strong::before,strong::after{background-color:transparent!important}
+    #fm-side-app-nav-panel p,#fm-side-app-nav-panel span,#fm-side-app-nav-panel strong{background:transparent!important}
+    mark{background:transparent!important;color:inherit!important;padding:0!important}
+  `;
   style.textContent += `#fm-cursor-tip{position:fixed;z-index:30000;display:none;max-width:min(310px,calc(100vw - 24px));padding:10px 13px;border-radius:11px;background:#14251e;color:#fff4df;border:1px solid #ffffff30;box-shadow:0 10px 30px #0004;font:600 12px/1.45 system-ui;pointer-events:none}
 #fm-cursor-tip.fm-visible{display:block}
 @media(hover:none),(pointer:coarse){#fm-cursor-tip{display:none!important}}
@@ -308,6 +315,11 @@
     a.append(icon,label);links.appendChild(a);
   }
 
+  // Move rider quick earnings/location facts into the side drawer.
+  if(apps[2].match.includes(path)){
+    const perks=document.querySelector(".hero .perks");
+    if(perks){const copy=perks.cloneNode(true);copy.id="fm-rider-quick-facts";copy.style.cssText="display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0";copy.querySelectorAll(".perk").forEach(el=>{el.style.cssText="padding:12px;border-radius:12px;background:#edf4ee;border:1px solid #dbe7dc;color:#183c2b"});const label=document.createElement("div");label.className="fm-side-label";label.textContent="RIDER QUICK VIEW";toneBox.after(label,copy);perks.style.display="none";}
+  }
   const cursorTip=document.createElement("div");cursorTip.id="fm-cursor-tip";cursorTip.setAttribute("role","tooltip");document.body.appendChild(cursorTip);
   let hoveredText=null;
   function hideCursorTip(){cursorTip.classList.remove("fm-visible");hoveredText=null;}
