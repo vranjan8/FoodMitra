@@ -433,6 +433,16 @@
   const musicStatus=document.createElement("p");musicStatus.textContent="Music is off";musicStatus.setAttribute("aria-live","polite");musicStatus.style.cssText="font:12px system-ui;color:#52665a;margin:5px 0 0";
   musicButtons.append(musicPlay,musicStop);musicBox.append(musicTitle,musicHelp,musicSelect,musicButtons,volumeLabel,volume,musicStatus);
   const musicDrawer=shade.querySelector("#fm-side-app-nav-panel");if(musicDrawer)musicDrawer.appendChild(musicBox);
+  const zedgeLink=document.createElement("a");
+  zedgeLink.href="https://www.zedge.net/category/ringtones/bhojpuri-dj";
+  zedgeLink.target="_blank";zedgeLink.rel="noopener noreferrer";
+  zedgeLink.className="fm-side-app-link";
+  zedgeLink.style.cssText="display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:10px;text-decoration:none";
+  zedgeLink.textContent="🎧 Browse Bhojpuri DJ ringtones on Zedge ↗";
+  const zedgeNote=document.createElement("p");
+  zedgeNote.className="fm-side-note";
+  zedgeNote.textContent="Opens Zedge to choose a ringtone for your device. Zedge audio is not copied or streamed inside FoodMitra; use tracks in-app only with the creator's permission or a suitable licence.";
+  if(musicDrawer)musicDrawer.append(zedgeLink,zedgeNote);
   let bgCtx=null,bgTimer=null,bgMaster=null,bgStep=0;
   const musicPatterns=[
     {scale:[261.63,329.63,392,493.88,523.25,493.88,392,329.63],bass:[130.81,146.83,164.81,146.83],wave:"sine",pace:650},
