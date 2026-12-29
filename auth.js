@@ -195,6 +195,31 @@ async function submitCustomerEmailAuth(event) {
     verifyButton.disabled = false;
   }
 }
+async function signInCustomerWithEmailPassword() {
+  const form = document.getElementById("customerEmailForm");
+  const message = document.getElementById("authMessage");
+  const email = String(form?.elements.email?.value || "").trim().toLowerCase();
+  const password = String(form?.elements.password?.value || "");
+  const button = document.getElementById("customerEmailPasswordBtn");
+  if (!email) { message.textContent = "Enter your email address."; form?.elements.email?.focus(); return; }
+  if (!password) { message.textContent = "Enter your password. If you do not have one yet, use Forgot password to set it."; form?.elements.password?.focus(); return; }
+  button.disabled = true;
+  message.textContent = "Signing in with email…";
+  try {
+    const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+    if (error) throw error;
+    if (!data.session || !data.user) throw new Error("Sign-in did not return a session. Please try again.");
+    customerEmailOtpPending = false;
+    foodMitraRenderAccount(data.user);
+    closeOverlay("authOverlay");
+    showFoodMitraToast("Successfully signed in with email and password!");
+  } catch (error) {
+    message.textContent = error.message || "Email sign-in failed. Check your email and password.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function resendCustomerEmailOtp() {
   if (!customerEmailOtpAddress || !customerEmailOtpPending) return;
   const message = document.getElementById("authMessage");
