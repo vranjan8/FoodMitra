@@ -41,6 +41,56 @@ async function foodMitraInitAuth() {
   }
 }
 
+
+function customerOrderEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function customerOrderMoney(paise) {
+  return "₹" + (Number(paise || 0) / 100).toFixed(2).replace(/\.00$/, "");
+}
+async function loadCustomerOrderHistory() {
+  const host = document.getElementById("customerOrderHistory");
+  if (!host) return;
+  host.innerHTML = '<p class="profile-footnote">Loading your orders…</p>';
+  try {
+    const {data:{user},error:userError} = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    if (!user) { host.innerHTML = '<p class="profile-footnote">Sign in to view your order history.</p>'; return; }
+    const {data:orders,error} = await supabaseClient
+      .from("orders")
+      .select("id,status,total_paise,payment_method,payment_status,fulfillment_method,created_at,area,restaurants(name),order_items(item_name,quantity,line_total_paise)")
+      .eq("customer_id",user.id)
+      .order("created_at",{ascending:false})
+      .limit(50);
+    if (error) throw error;
+    if (!orders || !orders.length) {
+      host.innerHTML = '<p class="profile-footnote">No orders yet. Your orders will appear here after you place your first order.</p>';
+      return;
+    }
+    const statusLabels = {new:"Order placed",accepted:"Accepted",rejected:"Rejected",preparing:"Preparing",ready:"Ready",out_for_delivery:"Out for delivery",delivered:"Delivered",completed:"Completed",cancelled:"Cancelled"};
+    host.innerHTML = orders.map(order => {
+      const restaurant = Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants;
+      const items = (order.order_items || []).map(item =>
+        customerOrderEscape(item.item_name) + " × " + Number(item.quantity) + " — " + customerOrderMoney(item.line_total_paise)
+      ).join("<br>");
+      const when = order.created_at ? new Date(order.created_at).toLocaleString() : "Date unavailable";
+      const fulfilment = order.fulfillment_method === "delivery" ? "Home delivery" : "Pickup";
+      const payment = order.payment_method === "online" ? "Online · " + (order.payment_status || "pending") : "Cash on delivery / pickup";
+      return '<article class="customer-order-card"><div class="customer-order-top"><span class="customer-order-id">Order #' +
+        customerOrderEscape(String(order.id).slice(0,8).toUpperCase()) + '</span><span class="customer-order-status">' +
+        customerOrderEscape(statusLabels[order.status] || order.status || "Processing") + '</span></div><div class="customer-order-meta">' +
+        customerOrderEscape(restaurant?.name || "FoodMitra kitchen") + " · " + fulfilment + " · " + customerOrderEscape(when) +
+        '<br>' + customerOrderEscape(order.area || "") + " · " + customerOrderEscape(payment) +
+        '</div><div class="customer-order-items">' + (items || "Order item details unavailable") +
+        '</div><div class="customer-order-total"><span>Total</span><span>' + customerOrderMoney(order.total_paise) +
+        '</span></div></article>';
+    }).join("");
+  } catch (error) {
+    console.error("Could not load customer order history:",error);
+    host.innerHTML = '<p class="profile-footnote">Could not load order history: ' + customerOrderEscape(error.message || "Please try again.") + '</p>';
+  }
+}
+
 async function openAuth() {
   document.getElementById("authOverlay").classList.add("show");
   const message = document.getElementById("authMessage");
@@ -55,6 +105,7 @@ async function openAuth() {
   if (signedIn) {
     foodMitraRenderAccount(user);
     foodMitraOtpPending = false;
+    await loadCustomerOrderHistory();
     return;
   }
   document.getElementById("otpField")?.classList.add("hidden");
