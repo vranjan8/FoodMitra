@@ -160,7 +160,11 @@ async function submitCustomerEmailAuth(event) {
       message.textContent = "Sending OTP to " + customerEmailOtpAddress + "…";
       const {error} = await supabaseClient.auth.signInWithOtp({
         email: customerEmailOtpAddress,
-        options: { shouldCreateUser: true, data: customerEmailOtpName ? {full_name:customerEmailOtpName,name:customerEmailOtpName} : {} }
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: new URL("/FoodMitra/customer/", window.location.origin).href,
+          data: customerEmailOtpName ? {full_name:customerEmailOtpName,name:customerEmailOtpName} : {}
+        }
       });
       if (error) throw error;
       customerEmailOtpPending = true;
@@ -229,7 +233,11 @@ async function resendCustomerEmailOtp() {
     message.textContent = "Resending email OTP…";
     const {error} = await supabaseClient.auth.signInWithOtp({
       email: customerEmailOtpAddress,
-      options: {shouldCreateUser:true, data:customerEmailOtpName ? {full_name:customerEmailOtpName,name:customerEmailOtpName} : {}}
+      options: {
+        shouldCreateUser:true,
+        emailRedirectTo: new URL("/FoodMitra/customer/", window.location.origin).href,
+        data:customerEmailOtpName ? {full_name:customerEmailOtpName,name:customerEmailOtpName} : {}
+      }
     });
     if (error) throw error;
     message.textContent = "A new OTP has been sent to " + customerEmailOtpAddress + ".";
