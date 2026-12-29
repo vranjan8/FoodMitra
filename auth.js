@@ -116,7 +116,7 @@ async function openAuth() {
     }, 10000);
     return;
   }
-  showCustomerAuthMethod("mobile");
+  showCustomerAuthMethod("email");
   document.getElementById("otpField")?.classList.add("hidden");
   document.getElementById("sendOtpBtn")?.classList.remove("hidden");
   document.getElementById("verifyOtpBtn")?.classList.add("hidden");
@@ -130,7 +130,7 @@ async function openAuth() {
   }
 }
 
-let customerAuthMethod = "mobile";
+let customerAuthMethod = "email";
 function showCustomerAuthMethod(method) {
   customerAuthMethod = method === "email" ? "email" : "mobile";
   document.getElementById("authForm")?.classList.toggle("hidden", customerAuthMethod !== "mobile");
