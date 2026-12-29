@@ -178,5 +178,26 @@ begin
   end if;
 end $$;
 
+-- Remove the last GPS point when a delivery ends; location history is not retained.
+create or replace function public.clear_finished_rider_location()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.status in ('delivered','completed','cancelled','rejected') then
+    delete from public.rider_locations where order_id = new.id;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists clear_finished_rider_location_trigger on public.orders;
+create trigger clear_finished_rider_location_trigger
+after update of status on public.orders
+for each row
+execute function public.clear_finished_rider_location();
+
 -- Refresh PostgREST schema cache for the new tracking table and RPC.
 notify pgrst, 'reload schema';
