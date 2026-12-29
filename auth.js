@@ -4,6 +4,7 @@ let foodMitraOtpPhone = "";
 let foodMitraOtpName = "";
 let foodMitraOtpPending = false;
 let customerOtpBusy = false;
+let customerOrderHistoryPoll = null;
 
 function foodMitraRenderAccount(user) {
   const button = document.getElementById("accountBtn");
@@ -106,6 +107,11 @@ async function openAuth() {
     foodMitraRenderAccount(user);
     foodMitraOtpPending = false;
     await loadCustomerOrderHistory();
+    if (customerOrderHistoryPoll) clearInterval(customerOrderHistoryPoll);
+    customerOrderHistoryPoll = setInterval(() => {
+      const overlay = document.getElementById("authOverlay");
+      if (overlay?.classList.contains("show")) loadCustomerOrderHistory();
+    }, 10000);
     return;
   }
   document.getElementById("otpField")?.classList.add("hidden");
@@ -225,6 +231,7 @@ async function signOutUser() {
   if (error) { if (message) message.textContent = error.message; return; }
   foodMitraOtpPending = false;
   foodMitraOtpPhone = "";
+  if (customerOrderHistoryPoll) { clearInterval(customerOrderHistoryPoll); customerOrderHistoryPoll = null; }
   foodMitraRefreshAccount();
   document.getElementById("accountSignedIn")?.classList.add("hidden");
   document.getElementById("authForm")?.classList.remove("hidden");
