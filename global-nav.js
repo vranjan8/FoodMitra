@@ -434,7 +434,7 @@
     if(target){target.click?.();target.scrollIntoView?.({behavior:"smooth",block:"center"});}
   });
   settingsBox.append(settingsTitle,settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings);
-  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel)drawerPanel.appendChild(settingsBox);
+  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
 
   let fmAudio=null,fmToneTimer=null;
   const melodies=[
