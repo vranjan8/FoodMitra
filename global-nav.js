@@ -253,7 +253,7 @@
       photo.src=photoChoices[campaigns.cards.indexOf(card)%photoChoices.length];tile.append(photo,tag,title,desc,icon);strip.appendChild(tile);
 
     });
-    header.insertAdjacentElement("afterend",strip);
+    document.body.appendChild(strip);
   }
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
   shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
