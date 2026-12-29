@@ -81,10 +81,10 @@ function closeRiderDialog(){$("riderDialog").classList.add("hide");fmSelectedDis
 async function openRiderDialog(orderId){
  fmSelectedDispatchOrder=orderId;$("riderDialog").classList.remove("hide");$("riderDialogInfo").textContent="Choose an approved rider who is currently online for order "+orderId.slice(0,8).toUpperCase()+".";
  const list=$("riderDialogList"),msg=$("riderDialogMessage");list.innerHTML='<div class="empty">Loading active riders…</div>';msg.textContent="";
- const {data,error}=await db.rpc("restaurant_available_riders",{p_order_id:orderId});
+ const {data,error}=await db.from("delivery_partners").select("user_id,full_name,mobile,vehicle_type,service_area,service_areas").eq("status","approved").eq("is_online",true).order("full_name",{ascending:true});
  if(error){list.innerHTML='<div class="empty">Could not load active riders: '+esc(error.message)+'</div>';return}
- if(!data?.length){list.innerHTML='<div class="empty">No approved riders are online and eligible for this delivery area.</div>';return}
- list.innerHTML=data.map(r=>'<button class="rider-choice" onclick="confirmDispatchAssignment(\''+orderId+'\',\''+r.user_id+'\',this)"><strong>'+esc(r.full_name||"Rider")+'</strong><br><span class="hint">'+esc(r.vehicle_type||"Vehicle not set")+' · '+esc(r.mobile||"Mobile not set")+'</span></button>').join("");
+ if(!data?.length){list.innerHTML='<div class="empty">No approved riders are online right now. Ask a rider to switch Online in the Rider app.</div>';return}
+ list.innerHTML=data.map(r=>'<button class="rider-choice" onclick="confirmDispatchAssignment(\\''+orderId+'\\',\\''+r.user_id+'\\',this)"><strong>'+esc(r.full_name||"Rider")+'</strong><br><span class="hint">'+esc(r.vehicle_type||"Vehicle not set")+' · '+esc(r.mobile||"Mobile not set")+' · '+esc((r.service_areas||[r.service_area]).filter(Boolean).join(", ")||"Area not set")+'</span></button>').join("");
 }
 async function confirmDispatchAssignment(orderId,userId,button){
  const list=$("riderDialogList");list.querySelectorAll("button").forEach(b=>b.disabled=true);button.textContent="Assigning rider…";
