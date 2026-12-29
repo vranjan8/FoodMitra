@@ -116,6 +116,64 @@ async function openAuth() {
   }
 }
 
+let customerAuthMode = "signin";
+function toggleCustomerAuthMode(mode) {
+  customerAuthMode = mode || (customerAuthMode === "signin" ? "signup" : "signin");
+  const creating = customerAuthMode === "signup";
+  const nameField = document.getElementById("customerNameField");
+  const nameInput = document.querySelector("#customerEmailForm [name=fullName]");
+  const submit = document.getElementById("customerEmailPasswordBtn");
+  const toggle = document.getElementById("customerAuthModeBtn");
+  const forgot = document.getElementById("customerForgotBtn");
+  const intro = document.getElementById("authIntro");
+  if (nameField) nameField.classList.toggle("hidden", !creating);
+  if (nameInput) nameInput.required = creating;
+  if (submit) submit.textContent = creating ? "Create account" : "Sign in";
+  if (toggle) toggle.textContent = creating ? "Already have an account? Sign in" : "New to FoodMitra? Create account";
+  if (forgot) forgot.classList.toggle("hidden", creating);
+  if (intro) intro.textContent = creating ? "Create your free FoodMitra customer account to order from local kitchens and track your orders." : "Sign in to your FoodMitra account using your registered email address and password.";
+  const message = document.getElementById("authMessage");
+  if (message) message.textContent = "";
+}
+async function customerSubmitAuth() {
+  if (customerAuthMode === "signup") return signUpCustomerWithEmailPassword();
+  return signInCustomerWithEmailPassword();
+}
+async function signUpCustomerWithEmailPassword() {
+  const form = document.getElementById("customerEmailForm");
+  const message = document.getElementById("authMessage");
+  const button = document.getElementById("customerEmailPasswordBtn");
+  const fullName = String(form?.elements.fullName?.value || "").trim();
+  const email = String(form?.elements.email?.value || "").trim().toLowerCase();
+  const password = String(form?.elements.password?.value || "");
+  if (fullName.length < 2) { message.textContent = "Enter your full name."; form?.elements.fullName?.focus(); return; }
+  if (!email) { message.textContent = "Enter your email address."; form?.elements.email?.focus(); return; }
+  if (password.length < 8) { message.textContent = "Password must be at least 8 characters."; form?.elements.password?.focus(); return; }
+  button.disabled = true;
+  button.textContent = "Creating account…";
+  message.textContent = "Creating your FoodMitra account…";
+  try {
+    const {data,error} = await supabaseClient.auth.signUp({
+      email, password,
+      options: { data: { full_name: fullName, name: fullName } }
+    });
+    if (error) throw error;
+    if (data.session && data.user) {
+      foodMitraRenderAccount(data.user);
+      closeOverlay("authOverlay");
+      showFoodMitraToast("Your FoodMitra account is ready!");
+    } else {
+      message.textContent = "Account created. Please check your email and confirm your address, then sign in.";
+      toggleCustomerAuthMode("signin");
+    }
+  } catch (error) {
+    message.textContent = error.message || "Could not create your account. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = customerAuthMode === "signup" ? "Create account" : "Sign in";
+  }
+}
+
 async function signInCustomerWithEmailPassword() {
   const form = document.getElementById("customerEmailForm");
   const message = document.getElementById("authMessage");
