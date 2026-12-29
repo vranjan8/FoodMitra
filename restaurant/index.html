@@ -75,10 +75,42 @@ function openRegistration(){const d=$("registrationDialog");d.classList.add("ope
 function money(p){return "₹"+(Number(p||0)/100).toFixed(2).replace(/\.00$/,"")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function msg(t){$("message").textContent=t}
-async function signIn(e){e.preventDefault();msg("Signing in…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg("Login failed: "+error.message);return}await boot(data.user)}
-async function boot(user){msg("Checking account permissions…");const {data:p,error}=await db.from("profiles").select("id,role,restaurant_id").eq("id",user.id).maybeSingle();if(error){msg("Could not read your FoodMitra profile: "+error.message+" (Supabase profiles access/schema needs checking).");return}if(!p){msg("Login succeeded, but this user has no row in public.profiles. Ask the owner to create the profile row for "+user.email+".");return}profile=p;if(!["admin","kitchen"].includes(p.role)){msg("This account role is '"+p.role+"', not admin or kitchen. The owner must update this account's role in Supabase.");return}
-let rows=[];if(p.role==="admin"){const r=await db.from("restaurants").select("id,name,slug,is_accepting_orders,alert_phone").eq("is_active",true).order("name");if(r.error){msg("Restaurant list error: "+r.error.message);return}rows=r.data||[]}else if(p.restaurant_id){const r=await db.from("restaurants").select("id,name,slug,is_accepting_orders,alert_phone").eq("id",p.restaurant_id).eq("is_active",true).limit(1);if(r.error){msg("Assigned restaurant error: "+r.error.message);return}rows=r.data||[]}if(!rows.length){msg(p.role==="admin"?"No active restaurants found in the restaurants table.":"Kitchen role exists, but no active restaurant is assigned to this profile.");return}
-restaurants=rows;$("restaurantSelect").innerHTML=(p.role==="admin"?'<option value="all">All kitchens · view every order</option>':"")+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");$("loginPanel").classList.add("hide");$("dashboard").classList.remove("hide");$("signOut").classList.remove("hide");$("bottomNav").classList.remove("hide");$("restaurantSelect").value=rows[0].id;await switchRestaurant(rows[0].id);if(poll)clearInterval(poll);poll=setInterval(loadOrders,12000)}
+async function signIn(e){
+ e.preventDefault();const form=$("loginPanel").querySelector("form"),button=form.querySelector('button[type="submit"],button:not([type])');if(button){button.disabled=true;button.textContent="Signing in…"}msg("Signing in…");
+ try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg("Login failed: "+error.message);return}await boot(data.user)}
+ catch(err){msg("Login could not complete: "+(err?.message||String(err)))}finally{if(button){button.disabled=false;button.textContent="Sign in"}}
+}
+async function boot(user){
+ msg("Checking account permissions…");
+ try{
+  const {data:p,error}=await db.from("profiles").select("id,role,restaurant_id").eq("id",user.id).maybeSingle();
+  if(error){msg("Signed in, but profile access failed: "+error.message);return}
+  if(!p){msg("Signed in as "+(user.email||"this account")+", but no public.profiles row exists for this user. Create/assign the restaurant profile in Supabase.");return}
+  profile=p;
+  if(!["admin","kitchen"].includes(p.role)){msg("Signed in, but this account role is '"+p.role+"'. Restaurant access requires role 'kitchen' or 'admin'.");return}
+  let rows=[];
+  if(p.role==="admin"){
+   const r=await db.from("restaurants").select("id,name,slug,is_accepting_orders,alert_phone").eq("is_active",true).order("name");
+   if(r.error){msg("Restaurant list error: "+r.error.message);return}rows=r.data||[];
+  }else{
+   const membership=await db.from("kitchen_restaurants").select("restaurant_id").eq("user_id",user.id);
+   const ids=(membership.data||[]).map(x=>x.restaurant_id).filter(Boolean);
+   if(ids.length){
+    const r=await db.from("restaurants").select("id,name,slug,is_accepting_orders,alert_phone").in("id",ids).eq("is_active",true).order("name");
+    if(r.error){msg("Assigned restaurant list error: "+r.error.message);return}rows=r.data||[];
+   }else if(p.restaurant_id){
+    const r=await db.from("restaurants").select("id,name,slug,is_accepting_orders,alert_phone").eq("id",p.restaurant_id).eq("is_active",true).limit(1);
+    if(r.error){msg("Assigned restaurant error: "+r.error.message);return}rows=r.data||[];
+   }
+  }
+  if(!rows.length){msg(p.role==="admin"?"Login succeeded, but no active restaurants were found.":"Login succeeded, but no active restaurant is assigned to this kitchen account. Check profiles.restaurant_id and kitchen_restaurants.");return}
+  restaurants=rows;
+  $("restaurantSelect").innerHTML=(p.role==="admin"?'<option value="all">All kitchens · view every order</option>':"")+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+  $("loginPanel").classList.add("hide");$("dashboard").classList.remove("hide");$("signOut").classList.remove("hide");$("bottomNav").classList.remove("hide");
+  await switchRestaurant(rows[0].id);
+  if(poll)clearInterval(poll);poll=setInterval(loadOrders,12000);
+ }catch(err){msg("Restaurant sign-in setup failed: "+(err?.message||String(err)));}
+}
 async function switchRestaurant(id){if(id==="all"&&profile?.role==="admin"){restaurantId="all";$("restaurantSelect").value="all";$("restaurantName").textContent="All Kitchens";$("availabilityButton").classList.add("hide");$("availabilityText").textContent="Viewing orders across every active kitchen";orders=[];if(channel)await db.removeChannel(channel);channel=null;await Promise.all([loadOrders(),loadMenu()]);$("liveStatus").textContent="● All kitchen orders · auto-refresh every 12 seconds";return;}if(!restaurants.some(x=>x.id===id))return;restaurantId=id;$("restaurantSelect").value=id;const selected=restaurants.find(x=>x.id===id);$("restaurantName").textContent=selected.name;$("availabilityButton").classList.remove("hide");renderAvailability();orders=[];await Promise.all([loadOrders(),loadMenu()]);if(channel)await db.removeChannel(channel);channel=db.channel("fm-orders-"+id).on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"restaurant_id=eq."+id},loadOrders).subscribe(s=>{$("liveStatus").textContent=s==="SUBSCRIBED"?"● Live updates connected":"Connecting to live updates…"});}
 async function saveAlertPhone(){const phone=$("alertPhone").value.trim();if(!/^[6-9][0-9]{9}$/.test(phone)){$("alertPhoneMessage").textContent="Enter a valid 10-digit Indian mobile number.";return}const {error}=await db.from("restaurants").update({alert_phone:phone}).eq("id",restaurantId);if(error){$("alertPhoneMessage").textContent="Could not save: "+error.message+" — run the order alerts SQL setup first.";return}const selected=restaurants.find(x=>x.id===restaurantId);if(selected)selected.alert_phone=phone;$("alertPhoneMessage").textContent="Saved. SMS and missed-acceptance call alerts are enabled once the notification service is configured."}
 function renderAvailability(){const selected=restaurants.find(x=>x.id===restaurantId);if(!selected)return;$("alertPhone").value=selected.alert_phone||"";$("alertPhoneMessage").textContent=selected.alert_phone?"Alert number saved. SMS and call alerts will be sent after backend setup.":"Add a phone number to enable SMS and call alerts.";const online=selected.is_accepting_orders!==false;$("availabilityButton").textContent=online?"● Go offline":"● Go online";$("availabilityButton").className=online?"red":"green";$("availabilityText").textContent=online?"Your restaurant is online and can receive orders":"Your restaurant is offline and will not receive new orders";}
