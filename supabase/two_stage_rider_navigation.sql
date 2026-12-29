@@ -1,7 +1,14 @@
 -- FoodMitra: two-stage rider navigation
 -- Run this once in Supabase SQL Editor.
 alter table public.restaurants
-  add column if not exists address text;
+  add column if not exists address text,
+  add column if not exists google_maps_url text;
+
+-- Both restaurant kitchens use the exact Google Maps pin shared by the owner.
+update public.restaurants
+   set address = 'Plot No. 72, Venkatadri Nagar, Yellareddyguda, Secunderabad - 500062',
+       google_maps_url = 'https://maps.app.goo.gl/K93WpJEZZeYGJYaH9'
+ where lower(name) in ('ghar ka zaika', 'fries & steamy bites');
 
 alter table public.orders
   add column if not exists rider_pickup_confirmed boolean not null default false;
