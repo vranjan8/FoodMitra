@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123b2d">
-<title>Join FoodMitra | Restaurant Partners</title>
+<title>Join DINEZAA | Restaurant Partners</title>
 <style>
 :root{--green:#123b2d;--green2:#1e6349;--orange:#f28b35;--cream:#fff7e9;--ink:#18231e;--muted:#68756e;--line:#eadfce}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 5%,#f7d6ac66,transparent 30%),linear-gradient(140deg,#fff9ef,#fff0d9);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
@@ -13,13 +13,13 @@ main{max-width:960px;margin:34px auto;padding:0 18px;display:grid;grid-template-
 </style>
 </head>
 <body>
-<header><div class="nav"><div class="brand">Food<span>Mitra</span></div><a class="back" href="../customer/">← Back to FoodMitra</a></div></header>
+<header><div class="nav"><div class="brand">Food<span>Mitra</span></div><a class="back" href="../customer/">← Back to DINEZAA</a></div></header>
 <main>
 <section class="intro">
 <div class="eyebrow">GROW WITH YOUR NEIGHBOURHOOD</div>
-<h1>Bring your restaurant to FoodMitra.</h1>
+<h1>Bring your restaurant to DINEZAA.</h1>
 <p>We welcome local restaurants, home kitchens and food businesses. Share your details and our team will contact you to discuss onboarding.</p>
-<ul class="steps"><li>Submit your restaurant details</li><li>FoodMitra reviews your application</li><li>We contact you for menu, pricing and documents</li><li>Your listing goes live after approval and setup</li></ul>
+<ul class="steps"><li>Submit your restaurant details</li><li>DINEZAA reviews your application</li><li>We contact you for menu, pricing and documents</li><li>Your listing goes live after approval and setup</li></ul>
 <p><strong>Important:</strong> Submitting this form does not automatically publish your restaurant or activate orders.</p>
 </section>
 <section class="form-card">
@@ -42,12 +42,12 @@ main{max-width:960px;margin:34px auto;padding:0 18px;display:grid;grid-template-
 </div>
 <label class="field"><span>Tell us about your restaurant (optional)</span><textarea name="message" maxlength="1000" placeholder="Popular dishes, pickup availability, delivery arrangements, etc."></textarea></label>
 <button class="submit" id="submitBtn" type="submit">Submit partnership request</button>
-<p class="note">Your details will be used by FoodMitra to review this application and contact you. Do not enter passwords, bank details or payment card information.</p>
+<p class="note">Your details will be used by DINEZAA to review this application and contact you. Do not enter passwords, bank details or payment card information.</p>
 <div id="result" class="result" role="status" aria-live="polite"></div>
 </form>
 </section>
 </main>
-<footer>© 2026 FoodMitra · Local food, local partners.</footer>
+<footer>© 2026 DINEZAA · Local food, local partners.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://pfsxkrmuldhujkyglylx.supabase.co";
@@ -58,8 +58,8 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();if(btn.disabled)return;
  const d=new FormData(form),payload={restaurant_name:String(d.get("restaurant_name")||"").trim(),owner_name:String(d.get("owner_name")||"").trim(),mobile:String(d.get("mobile")||"").trim(),email:String(d.get("email")||"").trim()||null,cuisine:String(d.get("cuisine")||""),address:String(d.get("address")||"").trim(),fssai_number:String(d.get("fssai_number")||"").trim()||null,opening_hours:String(d.get("opening_hours")||"").trim()||null,message:String(d.get("message")||"").trim()||null};
  btn.disabled=true;btn.textContent="Submitting…";result.className="result";result.textContent="";
- try{const {error}=await db.from("restaurant_applications").insert(payload);if(error)throw error;result.className="result ok";result.textContent="Thank you! Your application has been received. FoodMitra will contact you after reviewing the details. Your restaurant is not live yet.";form.reset();}
- catch(err){result.className="result err";result.textContent="Could not submit right now: "+(err.message||"Please try again later.")+" If the application table has not been set up yet, ask the FoodMitra admin to complete the database setup.";}
+ try{const {error}=await db.from("restaurant_applications").insert(payload);if(error)throw error;result.className="result ok";result.textContent="Thank you! Your application has been received. DINEZAA will contact you after reviewing the details. Your restaurant is not live yet.";form.reset();}
+ catch(err){result.className="result err";result.textContent="Could not submit right now: "+(err.message||"Please try again later.")+" If the application table has not been set up yet, ask the DINEZAA admin to complete the database setup.";}
  finally{btn.disabled=false;btn.textContent="Submit partnership request";}
 });
 </script>
