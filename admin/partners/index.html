@@ -68,12 +68,12 @@ let adminCustomerRows=[];
 function adminPhoneKey(value){return String(value||"").replace(/\D/g,"")}
 async function loadAdminCustomers(){
  const el=$("adminCustomerList");if(!el)return;el.innerHTML='<div class="empty">Loading customer details…</div>';
- const {data,error}=await db.from("orders").select("id,customer_name,mobile,delivery_address,area,restaurant_id,status,total_paise,created_at").order("created_at",{ascending:false}).limit(1000);
- if(error){el.innerHTML='<div class="empty">Could not load customer details: '+esc(error.message)+'</div>';return}
+ let data=[],offset=0,batch=[];
+ do{const page=await db.from("orders").select("id,customer_name,mobile,delivery_address,area,restaurant_id,status,total_paise,created_at").order("created_at",{ascending:false}).range(offset,offset+999);if(page.error){el.innerHTML='<div class="empty">Could not load customer details: '+esc(page.error.message)+'</div>';return}batch=page.data||[];data.push(...batch);offset+=batch.length;}while(batch.length===1000);
  const grouped=new Map();
- (data||[]).forEach(o=>{const key=adminPhoneKey(o.mobile)||("name:"+String(o.customer_name||"").trim().toLowerCase());if(!key||key==="name:")return;let row=grouped.get(key);if(!row){row={key,name:o.customer_name||"Customer",mobile:o.mobile||"",address:o.delivery_address||"",area:o.area||"",orders:[],lastOrder:o.created_at};grouped.set(key,row)}row.orders.push(o);if(!row.address&&o.delivery_address)row.address=o.delivery_address;if(!row.area&&o.area)row.area=o.area;if(new Date(o.created_at)>new Date(row.lastOrder)){row.name=o.customer_name||row.name;row.address=o.delivery_address||row.address;row.area=o.area||row.area;row.lastOrder=o.created_at;}});
+ data.forEach(o=>{const key=adminPhoneKey(o.mobile)||("name:"+String(o.customer_name||"").trim().toLowerCase());if(!key||key==="name:")return;let row=grouped.get(key);if(!row){row={key,name:o.customer_name||"Customer",mobile:o.mobile||"",address:o.delivery_address||"",area:o.area||"",orders:[],lastOrder:o.created_at};grouped.set(key,row)}row.orders.push(o);if(!row.address&&o.delivery_address)row.address=o.delivery_address;if(!row.area&&o.area)row.area=o.area;if(new Date(o.created_at)>new Date(row.lastOrder)){row.name=o.customer_name||row.name;row.address=o.delivery_address||row.address;row.area=o.area||row.area;row.lastOrder=o.created_at;}});
  adminCustomerRows=Array.from(grouped.values());
- await Promise.all(adminCustomerRows.map(async customer=>{if(customer.mobile){const {count,error:countError}=await db.from("orders").select("id",{count:"exact",head:true}).eq("mobile",customer.mobile);customer.totalOrders=countError?customer.orders.length:(count||0)}else customer.totalOrders=customer.orders.length;}));
+ adminCustomerRows.forEach(customer=>{customer.totalOrders=customer.orders.length;});
  $("customerTotal").textContent="Customers: "+adminCustomerRows.length;filterAdminCustomers();
 }
 function filterAdminCustomers(){
