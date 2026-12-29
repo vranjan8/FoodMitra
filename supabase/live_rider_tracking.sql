@@ -186,14 +186,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if new.status in ('delivered','completed','cancelled','rejected') then
     delete from public.rider_locations where order_id = new.id;
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists clear_finished_rider_location_trigger on public.orders;
 create trigger clear_finished_rider_location_trigger
