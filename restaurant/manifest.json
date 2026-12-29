@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "FoodMitra Restaurant Partner",
-  "short_name": "FoodMitra Partner",
-  "description": "Manage FoodMitra restaurant orders and menu.",
+  "name": "DINEZAA Restaurant Partner",
+  "short_name": "DINEZAA Partner",
+  "description": "Manage restaurant menus and orders with DINEZAA.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fffaf2",
-  "theme_color": "#176344",
+  "theme_color": "#123b2d",
   "icons": [
     {
       "src": "../icon.svg",
