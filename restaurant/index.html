@@ -78,7 +78,7 @@ function msg(t){$("message").textContent=t}
 let restaurantOtpPhone="";
 function showPhoneSignup(){$("phoneSignup").classList.toggle("hide");}
 async function sendRestaurantOtp(){
- const phone=$("signupPhone").value.replace(/\\D/g,"");
+ const phone=$("signupPhone").value.replace(/\D/g,"");
  if(!/^[6-9][0-9]{9}$/.test(phone)){$("signupMessage").textContent="Enter a valid 10-digit Indian mobile number.";return}
  const fullPhone="+91"+phone,btn=$("sendOtpButton");btn.disabled=true;btn.textContent="Sending SMS…";$("signupMessage").textContent="";
  try{
@@ -90,7 +90,7 @@ async function sendRestaurantOtp(){
 }
 async function verifyRestaurantOtp(){
  const token=$("signupOtp").value.trim();
- if(!/^\\d{6}$/.test(token)){$("signupMessage").textContent="Enter the 6-digit verification code.";return}
+ if(!(/^\d{6}$/.test(token))){$("signupMessage").textContent="Enter the 6-digit verification code.";return}
  const btn=$("verifyOtpButton");btn.disabled=true;btn.textContent="Verifying…";
  try{
   const {data,error}=await db.auth.verifyOtp({phone:restaurantOtpPhone,token,type:"sms"});
