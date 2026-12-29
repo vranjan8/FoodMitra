@@ -42,11 +42,11 @@ async function setStatus(id,status){$("pageMessage").textContent="Updating appli
 let fmAdminInitialQueue=true;const fmAdminKnownOrders=new Set();
 async function loadAdminOrders(){
  const el=$("adminOrderList");if(!el)return;
- const {data:orders,error}=await db.from("orders").select("id,status,fulfillment_method,delivery_address,area,restaurant_id,created_at,total_paise,delivery_partner_id").in("status",["new","accepted","preparing","ready"]).is("delivery_partner_id",null).order("created_at",{ascending:false}).limit(200);
+ const {data:orders,error}=await db.from("orders").select("id,status,fulfillment_method,delivery_address,area,restaurant_id,created_at,total_paise,delivery_partner_id").eq("fulfillment_method","delivery").in("status",["new","accepted","preparing","ready"]).is("delivery_partner_id",null).order("created_at",{ascending:false}).limit(200);
  if(error){el.innerHTML='<div class="empty">Could not load delivery orders: '+esc(error.message)+'<br>Check that your signed-in account has the admin role and order SELECT permission in Supabase.</div>';return}
  const active=orders||[];let newlyQueued=false;if(!fmAdminInitialQueue)newlyQueued=active.some(o=>!fmAdminKnownOrders.has(o.id));active.forEach(o=>fmAdminKnownOrders.add(o.id));fmAdminInitialQueue=false;if(newlyQueued){window.fmStartAlertTone?.();setTimeout(()=>window.fmStopAlertTone?.(),9000);if("Notification" in window&&Notification.permission==="granted")new Notification("FoodMitra Admin · Order ready for assignment",{body:"A delivery order has entered the rider assignment queue."})}
  const updated=$("adminOrderUpdated");if(updated)updated.textContent="Last refreshed: "+new Date().toLocaleTimeString()+" · auto-refresh every 5 seconds";
- if(!active.length){el.innerHTML='<div class="empty">No unassigned orders are visible. If the Restaurant app shows orders, run supabase/admin_order_visibility.sql in Supabase SQL Editor, then refresh. Also confirm the orders use Home Delivery and are unassigned.</div>';return}
+ if(!active.length){el.innerHTML='<div class="empty">No unassigned home-delivery orders are waiting. Orders appear here automatically after the restaurant marks them Ready for dispatch. Check Supabase order-flow SQL and refresh if a restaurant order is missing.</div>';return}
  const labels={new:"New · awaiting restaurant",accepted:"Accepted · restaurant",preparing:"Preparing · restaurant",ready:"READY · assign rider",out_for_delivery:"Out for delivery"};
  el.innerHTML=active.map(o=>{
   const ready=String(o.status||"").toLowerCase()==="ready";
