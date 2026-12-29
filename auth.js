@@ -118,6 +118,8 @@ async function openAuth() {
 
 let customerAuthMode = "signin";
 function toggleCustomerAuthMode(mode) {
+  const form = document.getElementById("customerEmailForm");
+  if (!form) return;
   customerAuthMode = mode || (customerAuthMode === "signin" ? "signup" : "signin");
   const creating = customerAuthMode === "signup";
   const nameField = document.getElementById("customerNameField");
@@ -143,7 +145,8 @@ async function signUpCustomerWithEmailPassword() {
   const form = document.getElementById("customerEmailForm");
   const message = document.getElementById("authMessage");
   const button = document.getElementById("customerEmailPasswordBtn");
-  const fullName = String(form?.elements.fullName?.value || "").trim();
+  if (!form || !message || !button) return;
+  const fullName = String(form.elements.namedItem("fullName")?.value || "").trim();
   const email = String(form?.elements.email?.value || "").trim().toLowerCase();
   const password = String(form?.elements.password?.value || "");
   if (fullName.length < 2) { message.textContent = "Enter your full name."; form?.elements.fullName?.focus(); return; }
@@ -158,13 +161,15 @@ async function signUpCustomerWithEmailPassword() {
       options: { data: { full_name: fullName, name: fullName } }
     });
     if (error) throw error;
-    if (data.session && data.user) {
+    if (data.user && data.session) {
       foodMitraRenderAccount(data.user);
       closeOverlay("authOverlay");
       showFoodMitraToast("Your FoodMitra account is ready!");
-    } else {
-      message.textContent = "Account created. Please check your email and confirm your address, then sign in.";
+    } else if (data.user) {
+      message.textContent = "Account created successfully. Check your inbox (and spam folder) for the confirmation email, then sign in.";
       toggleCustomerAuthMode("signin");
+    } else {
+      throw new Error("FoodMitra could not confirm account creation. Please try again.");
     }
   } catch (error) {
     message.textContent = error.message || "Could not create your account. Please try again.";
