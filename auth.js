@@ -141,6 +141,7 @@ function showCustomerAuthMethod(method) {
 async function submitCustomerEmailAuth(event, requestedMode) {
   event.preventDefault();
   const form = document.getElementById("customerEmailForm");
+  if (!form.reportValidity()) return;
   const mode = requestedMode || event.submitter?.value || "signin";
   const email = String(form.elements.email.value || "").trim().toLowerCase();
   const password = String(form.elements.password.value || "");
