@@ -116,6 +116,7 @@ async function openAuth() {
     }, 10000);
     return;
   }
+  showCustomerAuthMethod("mobile");
   document.getElementById("otpField")?.classList.add("hidden");
   document.getElementById("sendOtpBtn")?.classList.remove("hidden");
   document.getElementById("verifyOtpBtn")?.classList.add("hidden");
