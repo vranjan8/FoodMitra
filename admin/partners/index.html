@@ -99,7 +99,12 @@ async function openRiderDialog(orderId){
 async function confirmDispatchAssignment(orderId,userId,button){
  const list=$("riderDialogList");list.querySelectorAll("button").forEach(b=>b.disabled=true);button.textContent="Assigning rider…";
  const {error}=await db.rpc("restaurant_assign_delivery_partner",{p_order_id:orderId,p_partner_user_id:userId});
- if(error){$("riderDialogMessage").textContent="Assignment failed: "+error.message;list.querySelectorAll("button").forEach(b=>b.disabled=false);button.textContent="Try this rider again";return}
+ if(error){
+  const {data:orderCheck, error:checkError}=await db.from("orders").select("id,status,fulfillment_method,delivery_partner_id").eq("id",orderId).maybeSingle();
+  let detail=checkError?" Could not inspect order: "+checkError.message:orderCheck?" Order details — status: "+(orderCheck.status||"blank")+"; type: "+(orderCheck.fulfillment_method||"blank")+"; assigned rider: "+(orderCheck.delivery_partner_id||"none")+".":" Order record was not found for this ID.";
+  $("riderDialogMessage").textContent="Assignment failed: "+error.message+detail;
+  list.querySelectorAll("button").forEach(b=>b.disabled=false);button.textContent="Try this rider again";return
+ }
  $("riderDialogMessage").textContent="Rider assigned successfully.";
  $("adminOrderMessage").textContent="Order "+orderId.slice(0,8)+" assigned to rider. The rider can now see it in My Deliveries.";
  await loadAdminOrders();setTimeout(closeRiderDialog,700);
