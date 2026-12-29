@@ -95,6 +95,7 @@
       }, 250);
     });
   }
+  window.fmStartPasswordRecovery = function () { const client = clientRef(); if (!client) { alert("Password recovery is unavailable. Please refresh the page."); return; } startRecovery(client); };
   function init() { addRecoveryLink(); attachRecoveryListener(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
