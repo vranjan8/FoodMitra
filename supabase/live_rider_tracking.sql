@@ -177,3 +177,6 @@ begin
     alter publication supabase_realtime add table public.rider_locations;
   end if;
 end $$;
+
+-- Refresh PostgREST schema cache for the new tracking table and RPC.
+notify pgrst, 'reload schema';
