@@ -219,6 +219,32 @@ header,.hero,main.wrap,.footer{width:100vw!important;max-width:none!important;mi
 #menuItems .food-info b{color:#9b551e;font-size:14px}
 #menuItems .add{flex:0 0 auto;align-self:center}
 @media(max-width:420px){#menuItems .food-thumb{width:78px;height:78px;flex-basis:78px}#menuItems .menuitem{gap:9px;padding:9px}#menuItems .add{padding:7px 9px;font-size:11px}}
+
+/* Front-page colour harmony and accessible contrast refinement */
+:root{--green:#123b2d;--green2:#1e6349;--orange:#ef8732;--cream:#fff8ed;--ink:#203128;--muted:#68766e;--line:#eadfce}
+body{background:#fff8ed;color:#203128}
+header{background:linear-gradient(100deg,#103326 0%,#174d38 100%);color:#f5fbf6}
+.hero{background:radial-gradient(circle at 88% 12%,rgba(239,135,50,.18),transparent 25%),linear-gradient(115deg,#103326 0%,#18583e 68%,#24734d 100%);color:#f5fbf6}
+.hero h1{color:#fffdf7}
+.hero p{color:#e3eee6}
+.eyebrow{color:#ffd19d}
+.search{background:#fffdf8;border:1px solid #f0dfc9}
+.search input{color:#203128}
+.search button,.cartbtn{background:#ef8732;color:#24180f}
+.wrap>section{background:rgba(255,253,248,.92);border:1px solid #efdfca;box-shadow:0 7px 22px rgba(65,48,27,.055)}
+.section-head h2{color:#173d2d}
+.section-head p{color:#68766e}
+.chip{background:#fffdf8;color:#26382d;border:1px solid #eadfce}
+.chip.active,.chip:hover{background:#e8f3e9;border-color:#43845c;color:#164c32}
+.restaurant{background:#fffdf8;border:1px solid #eadfce;box-shadow:0 8px 22px rgba(65,48,27,.075)}
+.rtitle h3{color:#1d382a}
+.rbody p,.meta{color:#68766e}
+.rating{background:#e6f3e8;color:#185b37}
+.badge{background:#fff0dc;color:#8b4b16}
+.menu-btn{background:#fffdf8;border-color:#c98b4d;color:#75431e}
+.menu-btn:hover{background:#174d38;color:#fff}
+.footer{background:#102f24;color:#e0ebe3;border-top:4px solid #ef8732}
+@media(max-width:760px){.hero{padding:34px 16px 38px}.wrap>section{background:#fffdf9}}
 </style>
 </head>
 <body>
