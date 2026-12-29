@@ -164,12 +164,9 @@ function renderOrders(){
 }
 async function setStatus(id,status){const {data,error}=await db.from("orders").update({status}).eq("id",id).select("id,status").single();if(error){alert("Could not update order: "+error.message);return}await loadOrders();if(status==="ready"&&data?.status==="ready")$("liveStatus").textContent="✓ Order "+String(id).slice(0,8)+" is Ready for Dispatch · available in Admin assignment queue";}
 async function sendOrderToAdmin(id,button){
- if(button){button.disabled=true;button.textContent="Moving to Admin…"}
- const {error}=await db.from("orders").update({admin_assignment_requested_at:new Date().toISOString()}).eq("id",id).in("status",["accepted","preparing","ready"]).eq("fulfillment_method","delivery").is("delivery_partner_id",null);
- if(error){if(button){button.disabled=false;button.textContent="Move to Admin for rider assignment"}alert("Could not move order to Admin: "+error.message+"\\nRun supabase/admin_assignment_queue.sql in Supabase SQL Editor, then retry.");return}
- await loadOrders();
- $("liveStatus").textContent="✓ Order "+String(id).slice(0,8)+" moved to Admin assignment queue";
- alert("Order "+String(id).slice(0,8)+" is now in the Admin assignment queue. Admin can assign a rider once the restaurant marks it Ready for Dispatch.");
+ if(button){button.disabled=true;button.textContent="Available in Admin"}
+ $("liveStatus").textContent="✓ Delivery order "+String(id).slice(0,8)+" is visible in the Admin assignment queue automatically.";
+ alert("This delivery order is available in the Admin app automatically. Admin can assign an online rider after it is marked Ready for Dispatch.");
 }
 async function showRiderPicker(orderId){
  const card=document.querySelector('[data-order-id="'+orderId+'"]');
