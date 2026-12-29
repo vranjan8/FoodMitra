@@ -46,7 +46,7 @@ async function loadAdminOrders(){
  if(error){el.innerHTML='<div class="empty">Could not load delivery orders: '+esc(error.message)+'<br>Check that your signed-in account has the admin role and order SELECT permission in Supabase.</div>';return}
  const active=orders||[];let newlyQueued=false;if(!fmAdminInitialQueue)newlyQueued=active.some(o=>!fmAdminKnownOrders.has(o.id));active.forEach(o=>fmAdminKnownOrders.add(o.id));fmAdminInitialQueue=false;if(newlyQueued){window.fmStartAlertTone?.();setTimeout(()=>window.fmStopAlertTone?.(),9000);if("Notification" in window&&Notification.permission==="granted")new Notification("FoodMitra Admin · Order ready for assignment",{body:"A delivery order has entered the rider assignment queue."})}
  const updated=$("adminOrderUpdated");if(updated)updated.textContent="Last refreshed: "+new Date().toLocaleTimeString()+" · auto-refresh every 5 seconds";
- if(!active.length){el.innerHTML='<div class="empty">No unassigned delivery orders are waiting. Orders in Accepted, Preparing, or Ready for Dispatch will appear here automatically.</div>';return}
+ if(!active.length){el.innerHTML='<div class="empty">No unassigned orders are visible. If the Restaurant app shows orders, run supabase/admin_order_visibility.sql in Supabase SQL Editor, then refresh. Also confirm the orders use Home Delivery and are unassigned.</div>';return}
  const labels={new:"New · awaiting restaurant",accepted:"Accepted · restaurant",preparing:"Preparing · restaurant",ready:"READY · assign rider",out_for_delivery:"Out for delivery"};
  el.innerHTML=active.map(o=>{
   const ready=String(o.status||"").toLowerCase()==="ready";
