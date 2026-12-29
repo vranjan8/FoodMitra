@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b2d">
+<title>DINEZAA — Neighbourhood food, delivered</title>
+<meta name="description" content="DINEZAA is a neighbourhood food delivery platform prototype.">
+<style>
+:root{--green:#123b2d;--leaf:#1e6349;--orange:#f59a38;--cream:#fff7e9;--ink:#1c2b22;--muted:#69776d;--line:#eadfce}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:13px 18px;box-shadow:0 4px 18px #123b2d25}.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px}.logo{font-size:24px;font-weight:950;letter-spacing:-1px}.logo span{color:var(--orange)}.location{margin-left:auto;font-size:12px;color:#e3eee6}.btn{border:0;border-radius:11px;padding:10px 15px;font-weight:800}.primary{background:var(--orange);color:#2a1b0c}.light{background:#fff;color:var(--green)}
+.hero{background:linear-gradient(115deg,#103526,#216b4b);color:#fff;padding:55px 20px}.hero-inner{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.eyebrow{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#ffd2a1;text-transform:uppercase}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-2px;margin:12px 0}.hero p{max-width:540px;color:#e2eee6}.hero-art{border:1px solid #ffffff30;background:#ffffff12;border-radius:25px;padding:26px;text-align:center}.hero-art div{font-size:90px}.hero-art strong{font-size:19px}.container{max-width:1100px;margin:auto;padding:30px 18px}.section-title{margin:0 0 14px;font-size:23px}.chips{display:flex;gap:9px;overflow:auto;padding-bottom:10px}.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 15px;white-space:nowrap;font-weight:700}.chip.active{background:#e5f2e8;border-color:var(--leaf);color:var(--leaf)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden}.cover{height:145px;display:grid;place-items:center;font-size:62px;background:linear-gradient(135deg,#f8d2a7,#ed9a57)}.card:nth-child(2) .cover{background:linear-gradient(135deg,#d8ebd8,#83bb8d)}.card:nth-child(3) .cover{background:linear-gradient(135deg,#f4dce0,#d79ba8)}.body{padding:15px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.body h3{margin:0;font-size:17px}.body p{margin:7px 0;color:var(--muted);font-size:13px}.pill{font-size:11px;font-weight:800;background:#e8f4eb;color:#21623e;padding:4px 7px;border-radius:7px}.outline{background:white;border:1px solid var(--green);color:var(--green);border-radius:9px;padding:8px 12px;font-weight:800}.notice{margin-top:20px;background:#fff0d9;border:1px solid #f1d0a2;border-radius:13px;padding:13px;color:#70451e;font-size:12px}.overlay{display:none;position:fixed;inset:0;background:#07160dbb;z-index:20;justify-content:flex-end}.overlay.show{display:flex}.drawer{width:min(440px,100%);height:100%;overflow:auto;background:#fffaf3;padding:20px}.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}.drawer-head h2{margin:0}.close{border:0;border-radius:9px;padding:8px 12px;background:#e9eee9}.food{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.food p{font-size:12px;color:var(--muted);margin:3px 0}.add{border:1px solid #b8d8c0;background:#eff8f0;color:#1b623a;border-radius:8px;padding:7px 11px;font-weight:800}.cartline{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.qty button{border:0;background:#e5f0e7;border-radius:6px;padding:4px 9px}.total{display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:18px 0}.cartbar{display:none;position:fixed;z-index:10;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#123b2d22)}.cartbar.show{display:block}.cartbar button{display:flex;width:min(560px,100%);margin:auto;justify-content:space-between;background:var(--green);color:white;border:0;border-radius:14px;padding:13px 16px;font-weight:850;box-shadow:0 6px 20px #123b2d44}.empty{padding:35px 8px;text-align:center;color:var(--muted)}footer{text-align:center;background:#0e2d21;color:#dce9e1;padding:24px;font-size:12px}
+@media(max-width:700px){.hero-inner{grid-template-columns:1fr}.hero-art{display:none}.cards{grid-template-columns:1fr}.location{display:none}.hero{padding:38px 18px}.container{padding:24px 13px}.cartbar.show~footer{padding-bottom:90px}}
+</style>
+</head>
+<body>
+<header><nav class="nav"><div class="logo">DINE<span>ZAA</span></div><div class="location">📍 Kapra · Sainikpuri · AS Rao Nagar</div><button class="btn light" onclick="openCart()">🛒 Cart <span id="headCount">0</span></button></nav></header>
+<section class="hero"><div class="hero-inner"><div><div class="eyebrow">Your neighbourhood food, delivered</div><h1>Good food.<br>Close to home.</h1><p>Discover local kitchens, explore their menus and build your order with DINEZAA.</p><button class="btn primary" onclick="document.getElementById('restaurants').scrollIntoView({behavior:'smooth'})">Explore food ↓</button></div><div class="hero-art"><div>🍲</div><strong>Local kitchens, familiar flavours</strong><p>Starting with neighbourhood favourites.</p></div></div></section>
+<main class="container">
+<section><h2 class="section-title">Explore categories</h2><div class="chips" id="categories"><button class="chip active" onclick="filter('All',this)">All</button><button class="chip" onclick="filter('Meals',this)">🍛 Meals</button><button class="chip" onclick="filter('Snacks',this)">🍟 Snacks</button><button class="chip" onclick="filter('Breakfast',this)">🥘 Breakfast</button><button class="chip" onclick="filter('Drinks',this)">☕ Drinks</button></div></section>
+<section id="restaurants"><h2 class="section-title">Neighbourhood kitchens</h2><div class="cards" id="cards"></div><div class="notice"><b>Preview version:</b> this separate DINEZAA page is a development prototype. Menu items and prices are sample content. Checkout and live order placement are not connected yet.</div></section>
+</main>
+<div class="overlay" id="menuOverlay" onclick="if(event.target===this)closeMenu()"><aside class="drawer"><div class="drawer-head"><h2 id="menuTitle">Menu</h2><button class="close" onclick="closeMenu()">Close ✕</button></div><div id="menuItems"></div></aside></div>
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-head"><h2>Your cart</h2><button class="close" onclick="closeCart()">Close ✕</button></div><div id="cartItems"></div><div class="total"><span>Total</span><span id="cartTotal">₹0</span></div><button class="btn primary" style="width:100%" onclick="alert('Online checkout is not connected in this preview. Your cart is only a local demo.')">Continue to checkout</button></aside></div>
+<div class="cartbar" id="cartBar"><button onclick="openCart()"><span>🛒 <b id="barCount">0 items</b> · View cart</span><span id="barTotal">₹0 →</span></button></div>
+<footer><b>DINEZAA</b><br>Your Neighbourhood Food, Delivered.<br><small>Provisional brand · Independent development preview</small></footer>
+<script>
+const kitchens=[
+ {id:'ghar',name:'Ghar Ka Zaika',area:'Kapra',type:'Home-style meals · Veg & non-veg',rating:'4.5',emoji:'🍛',items:[
+  {id:'puri',name:'Puri Sabzi',desc:'Fluffy puris served with homestyle potato curry.',price:60,cat:'Breakfast'},
+  {id:'friedrice',name:'Veg Fried Rice',desc:'Wok-tossed rice with vegetables.',price:100,cat:'Meals'},
+  {id:'matar',name:'Matar Aloo',desc:'Peas and potatoes in a homestyle masala.',price:90,cat:'Meals'},
+  {id:'pakoda',name:'Aloo Pakoda',desc:'Crispy potato fritters.',price:60,cat:'Snacks'},
+  {id:'tea',name:'Ginger Tea',desc:'Freshly brewed tea with ginger.',price:20,cat:'Drinks'}
+ ]},
+ {id:'snacks',name:'Neighbourhood Snacks',area:'Kapra',type:'Quick bites · Sample kitchen',rating:'New',emoji:'🍟',items:[
+  {id:'fries',name:'French Fries',desc:'Golden crisp salted fries.',price:80,cat:'Snacks'},
+  {id:'momos',name:'Veg Momos',desc:'Steamed dumplings with chutney.',price:90,cat:'Snacks'}
+ ]},
+ {id:'tiffin',name:'Morning Tiffin Corner',area:'Sainikpuri',type:'Breakfast · Sample kitchen',rating:'New',emoji:'🥞',items:[
+  {id:'idli',name:'Idli (2 pcs)',desc:'Soft idlis with chutney.',price:40,cat:'Breakfast'},
+  {id:'paratha',name:'Plain Paratha',desc:'Pan-cooked whole wheat paratha.',price:35,cat:'Breakfast'}
+ ]}
+];
+let cart={},activeKitchen=null,activeFilter='All';
+const money=n=>'₹'+n.toFixed(0);
+function render(){const list=kitchens.filter(k=>activeFilter==='All'||k.items.some(i=>i.cat===activeFilter));document.getElementById('cards').innerHTML=list.map(k=>'<article class="card"><div class="cover">'+k.emoji+'</div><div class="body"><div class="row"><h3>'+k.name+'</h3><span class="pill">★ '+k.rating+'</span></div><p>'+k.type+' · '+k.area+'</p><button class="outline" onclick="openMenu(\''+k.id+'\')">View menu</button></div></article>').join('')}
+function filter(c,b){activeFilter=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}
+function openMenu(id){activeKitchen=kitchens.find(k=>k.id===id);document.getElementById('menuTitle').textContent=activeKitchen.name+' menu';document.getElementById('menuItems').innerHTML=activeKitchen.items.map(i=>'<div class="food"><div><b>'+i.name+'</b><p>'+i.desc+'</p><strong>'+money(i.price)+'</strong></div><button class="add" onclick="add(\''+i.id+'\')">ADD</button></div>').join('');document.getElementById('menuOverlay').classList.add('show')}
+function closeMenu(){document.getElementById('menuOverlay').classList.remove('show')}
+function add(id){let item=kitchens.flatMap(k=>k.items).find(i=>i.id===id);cart[id]=(cart[id]||0)+1;updateCart();document.querySelectorAll('.add').forEach(b=>{if(b.getAttribute('onclick')==="add('"+id+"')"){b.textContent='ADDED ✓';setTimeout(()=>b.textContent='ADD',700)}})}
+function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];updateCart()}
+function cartRows(){return kitchens.flatMap(k=>k.items).filter(i=>cart[i.id]).map(i=>'<div class="cartline"><div><b>'+i.name+'</b><div>'+money(i.price)+' × '+cart[i.id]+'</div></div><div class="qty"><button onclick="change(\''+i.id+'\',-1)">−</button> '+cart[i.id]+' <button onclick="change(\''+i.id+'\',1)">+</button></div></div>').join('')}
+function updateCart(){let count=Object.values(cart).reduce((a,b)=>a+b,0),total=kitchens.flatMap(k=>k.items).reduce((s,i)=>s+(cart[i.id]||0)*i.price,0);document.getElementById('headCount').textContent=count;document.getElementById('barCount').textContent=count+' item'+(count===1?'':'s');document.getElementById('barTotal').textContent=money(total)+' →';document.getElementById('cartTotal').textContent=money(total);document.getElementById('cartItems').innerHTML=count?cartRows():'<div class="empty">Your cart is empty. Add something tasty!</div>';document.getElementById('cartBar').classList.toggle('show',count>0)}
+function openCart(){updateCart();document.getElementById('cartOverlay').classList.add('show')}
+function closeCart(){document.getElementById('cartOverlay').classList.remove('show')}
+render();updateCart();
+</script>
+</body></html>
