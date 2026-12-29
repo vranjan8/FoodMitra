@@ -74,8 +74,8 @@ async function loadAdminOrders(){
   const ready=String(o.status||"").toLowerCase()==="ready";
   const isDelivery=String(o.fulfillment_method||"").toLowerCase()==="delivery";
   const state=(labels[o.status]||String(o.status||"Unknown").replaceAll("_"," "))+" · "+(isDelivery?"HOME DELIVERY":"PICKUP / METHOD NOT SET");
-  const action=!isDelivery?'<span class="hint">Not marked as home delivery; rider assignment is disabled.</span>':ready?'<button class="primary" onclick="showAdminRiderPicker(\''+o.id+'\',this)">Choose rider</button>':'<span class="hint">Waiting for restaurant to mark this order Ready for dispatch.</span>';
-  return '<article class="application"><div class="head"><h3>Order '+esc(o.id.slice(0,8))+'</h3><span class="status">'+esc(state)+'</span></div><div class="details"><strong>Delivery area:</strong> '+esc(o.area||"Not specified")+'<br><strong>Order ID:</strong> '+esc(o.id)+'<br><strong>Order value:</strong> ₹'+(Number(o.total_paise||0)/100).toFixed(2)+'<br><strong>Received:</strong> '+esc(new Date(o.created_at).toLocaleString())+'</div><div class="actions">'+action+'</div></article>';
+  const action=!isDelivery?'<span class="hint">Not marked as home delivery; rider assignment is disabled.</span>':ready?'<button class="primary" onclick="showAdminRiderPicker(\''+o.id+'\',this)">Assign</button>':'<span class="hint">Waiting for restaurant to mark this order Ready for dispatch.</span>';
+  return '<article class="application"><div class="head"><h3>Order '+esc(o.id.slice(0,8))+'</h3><div class="actions">'+action+'<span class="status">'+esc(state)+'</span></div></div><div class="details"><strong>Delivery area:</strong> '+esc(o.area||"Not specified")+'<br><strong>Order ID:</strong> '+esc(o.id)+'<br><strong>Order value:</strong> ₹'+(Number(o.total_paise||0)/100).toFixed(2)+'<br><strong>Received:</strong> '+esc(new Date(o.created_at).toLocaleString())+'</div></article>';
  }).join("");
 }
 async function showAdminRiderPicker(orderId,button){
