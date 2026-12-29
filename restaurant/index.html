@@ -149,7 +149,7 @@ function restaurantTrackingHtml(o){
  if(o.status!=="out_for_delivery"||!o.delivery_partner_id)return "";
  const p=o.riderLocation;
  if(!p)return '<div class="hint" style="margin-top:10px">📍 Rider assigned · waiting for live GPS update.</div>';
- const lat=Number(p.latitude),lng=Number(p.longitude),map="https://www.google.com/maps?q="+lat+","+lng,mapEmbed="https://maps.google.com/maps?q="+lat+","+lng+"&z=15&output=embed;
+ const lat=Number(p.latitude),lng=Number(p.longitude),map="https://www.google.com/maps?q="+lat+","+lng,mapEmbed="https://maps.google.com/maps?q="+lat+","+lng+"&z=15&output=embed";
  let extra="";
  if(o.rider_pickup_confirmed&&o.delivery_latitude!=null&&o.delivery_longitude!=null){
   const rad=x=>x*Math.PI/180,R=6371,dLat=rad(Number(o.delivery_latitude)-lat),dLng=rad(Number(o.delivery_longitude)-lng),h=Math.sin(dLat/2)**2+Math.cos(rad(lat))*Math.cos(rad(Number(o.delivery_latitude)))*Math.sin(dLng/2)**2,km=2*R*Math.asin(Math.sqrt(h));
