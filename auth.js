@@ -96,8 +96,11 @@ async function openAuth() {
   document.getElementById("authOverlay")?.classList.add("show");
   const message = document.getElementById("authMessage");
   if (message) message.textContent = "";
-  const {data:{user},error} = await supabaseClient.auth.getUser();
+  // getUser() can return "Auth session missing" for a normal signed-out visitor.
+  // Read the local session first so new customers can always reach sign-up.
+  const {data:{session},error} = await supabaseClient.auth.getSession();
   if (error) { if (message) message.textContent = error.message; return; }
+  const user = session?.user || null;
   const signedIn = !!user;
   document.getElementById("accountSignedIn")?.classList.toggle("hidden", !signedIn);
   document.getElementById("customerEmailForm")?.classList.toggle("hidden", signedIn);
@@ -166,8 +169,22 @@ async function signUpCustomerWithEmailPassword() {
       closeOverlay("authOverlay");
       showFoodMitraToast("Your FoodMitra account is ready!");
     } else if (data.user) {
+      // Email confirmation is enabled in Supabase, so signup may correctly return no session.
+      // Keep the confirmation guidance visible and switch the form to sign-in.
+      customerAuthMode = "signin";
+      const nameField = document.getElementById("customerNameField");
+      const nameInput = form.elements.namedItem("fullName");
+      const submit = document.getElementById("customerEmailPasswordBtn");
+      const toggle = document.getElementById("customerAuthModeBtn");
+      const forgot = document.getElementById("customerForgotBtn");
+      const intro = document.getElementById("authIntro");
+      if (nameField) nameField.classList.add("hidden");
+      if (nameInput) nameInput.required = false;
+      if (submit) submit.textContent = "Sign in";
+      if (toggle) toggle.textContent = "New to FoodMitra? Create account";
+      if (forgot) forgot.classList.remove("hidden");
+      if (intro) intro.textContent = "Sign in to your FoodMitra account using your registered email address and password.";
       message.textContent = "Account created successfully. Check your inbox (and spam folder) for the confirmation email, then sign in.";
-      toggleCustomerAuthMode("signin");
     } else {
       throw new Error("FoodMitra could not confirm account creation. Please try again.");
     }
