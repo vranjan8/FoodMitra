@@ -138,48 +138,78 @@ function showCustomerAuthMethod(method) {
   document.getElementById("resendOtpBtn")?.classList.add("hidden");
   document.getElementById("authMessage").textContent = "";
 }
-async function submitCustomerEmailAuth(event, requestedMode) {
+let customerEmailOtpAddress = "";
+let customerEmailOtpName = "";
+let customerEmailOtpPending = false;
+async function submitCustomerEmailAuth(event) {
   event.preventDefault();
   const form = document.getElementById("customerEmailForm");
-  if (!form.reportValidity()) return;
-  const mode = requestedMode || event.submitter?.value || "signin";
-  const email = String(form.elements.email.value || "").trim().toLowerCase();
-  const password = String(form.elements.password.value || "");
-  const name = String(form.elements.fullName.value || "").trim();
   const message = document.getElementById("authMessage");
-  const button = mode === "signup" ? document.getElementById("customerEmailSignUp") : document.getElementById("customerEmailSignIn");
-  if (!email || !password) { message.textContent = "Enter your email address and password."; return; }
-  if (password.length < 6) { message.textContent = "Password must contain at least 6 characters."; return; }
-  if (mode === "signup" && !name) { message.textContent = "Enter your full name to create an account."; return; }
-  button.disabled = true;
-  message.textContent = mode === "signup" ? "Creating your email account…" : "Signing in with email…";
+  if (!customerEmailOtpPending && !form.reportValidity()) return;
+  const sendButton = document.getElementById("customerEmailSendOtp");
+  const verifyButton = document.getElementById("customerEmailVerifyOtp");
+  const emailInput = form.elements.email;
+  const nameInput = form.elements.fullName;
+  const otpInput = form.elements.otp;
   try {
-    if (mode === "signup") {
-      const {data,error} = await supabaseClient.auth.signUp({
-        email, password,
-        options: {
-          data: {full_name:name, name},
-          emailRedirectTo: "https://vranjan8.github.io/FoodMitra/customer/"
-        }
+    if (!customerEmailOtpPending) {
+      customerEmailOtpAddress = String(emailInput.value || "").trim().toLowerCase();
+      customerEmailOtpName = String(nameInput.value || "").trim();
+      if (!customerEmailOtpAddress) throw new Error("Enter your email address.");
+      sendButton.disabled = true;
+      message.textContent = "Sending OTP to " + customerEmailOtpAddress + "…";
+      const {error} = await supabaseClient.auth.signInWithOtp({
+        email: customerEmailOtpAddress,
+        options: { shouldCreateUser: true, data: customerEmailOtpName ? {full_name:customerEmailOtpName,name:customerEmailOtpName} : {} }
       });
       if (error) throw error;
-      if (data.session && data.user) {
-        await foodMitraRefreshAccount();
-        closeOverlay("authOverlay");
-        showFoodMitraToast("Email account created and signed in!");
-      } else {
-        message.textContent = "Account created. Confirm the verification link sent to your email, then sign in here.";
-      }
+      customerEmailOtpPending = true;
+      emailInput.readOnly = true;
+      nameInput.readOnly = true;
+      otpInput.required = true;
+      document.getElementById("customerEmailOtpField").classList.remove("hidden");
+      sendButton.classList.add("hidden");
+      verifyButton.classList.remove("hidden");
+      document.getElementById("customerEmailResendOtp").classList.remove("hidden");
+      otpInput.focus();
+      message.textContent = "Email OTP sent. Enter the 6-digit code from your inbox.";
     } else {
-      const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+      const token = String(otpInput.value || "").trim();
+      if (!/^[0-9]{6}$/.test(token)) throw new Error("Enter the 6-digit email OTP.");
+      verifyButton.disabled = true;
+      message.textContent = "Verifying email OTP…";
+      const {data,error} = await supabaseClient.auth.verifyOtp({
+        email: customerEmailOtpAddress, token, type: "email"
+      });
       if (error) throw error;
-      if (!data.session || !data.user) throw new Error("No signed-in session was returned. Please try again.");
-      await foodMitraRefreshAccount();
+      if (!data.session || !data.user) throw new Error("OTP verified, but no signed-in session was returned. Please try again.");
+      customerEmailOtpPending = false;
+      foodMitraRefreshAccount();
       closeOverlay("authOverlay");
-      showFoodMitraToast("Successfully signed in with email!");
+      showFoodMitraToast("Successfully signed in with email OTP!");
     }
   } catch (error) {
-    message.textContent = error.message || "Email sign-in could not complete. Please try again.";
+    message.textContent = error.message || "Could not complete email verification. Please try again.";
+  } finally {
+    sendButton.disabled = false;
+    verifyButton.disabled = false;
+  }
+}
+async function resendCustomerEmailOtp() {
+  if (!customerEmailOtpAddress || !customerEmailOtpPending) return;
+  const message = document.getElementById("authMessage");
+  const button = document.getElementById("customerEmailResendOtp");
+  button.disabled = true;
+  try {
+    message.textContent = "Resending email OTP…";
+    const {error} = await supabaseClient.auth.signInWithOtp({
+      email: customerEmailOtpAddress,
+      options: {shouldCreateUser:true, data:customerEmailOtpName ? {full_name:customerEmailOtpName,name:customerEmailOtpName} : {}}
+    });
+    if (error) throw error;
+    message.textContent = "A new OTP has been sent to " + customerEmailOtpAddress + ".";
+  } catch (error) {
+    message.textContent = error.message || "Could not resend email OTP.";
   } finally {
     button.disabled = false;
   }
