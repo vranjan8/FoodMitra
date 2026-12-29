@@ -49,9 +49,10 @@ async function loadActiveRiders(){
 async function showRiderOrderPicker(userId,button){
  const card=button.closest(".application");let box=card.querySelector(".rider-order-picker");if(box){box.remove();return}
  box=document.createElement("div");box.className="rider-order-picker";box.style.cssText="margin-top:12px";box.innerHTML='<p class="hint">Loading ready, unassigned delivery orders…</p>';card.appendChild(box);
- const {data:orders,error}=await db.from("orders").select("id,status,fulfillment_method,area,created_at,total_paise,delivery_partner_id").eq("fulfillment_method","delivery").eq("status","ready").is("delivery_partner_id",null).order("created_at",{ascending:false}).limit(100);
+ const {data:allOrders,error}=await db.from("orders").select("id,status,fulfillment_method,area,created_at,total_paise,delivery_partner_id").in("status",["ready","ready_for_dispatch","ready for dispatch"]).order("created_at",{ascending:false}).limit(500);
  if(error){box.innerHTML='<p class="message">Could not load ready orders: '+esc(error.message)+'</p>';return}
- if(!orders?.length){box.innerHTML='<p class="hint">No ready, unassigned delivery orders are available. Orders appear here after the restaurant marks them Ready for Dispatch.</p>';return}
+ const orders=(allOrders||[]).filter(o=>(o.delivery_partner_id==null||String(o.delivery_partner_id).trim()==="")&&(!o.fulfillment_method||["delivery","home_delivery","delivery_order","cod_delivery"].includes(String(o.fulfillment_method).toLowerCase().replace(/[ -]/g,"_"))));
+ if(!orders.length){box.innerHTML='<p class="hint">No ready, unassigned delivery orders are available. Check that the order is Ready for Dispatch, is a delivery order, and has no rider assigned.</p>';return}
  const title=document.createElement("p");title.className="hint";title.textContent="Select a ready delivery order to assign to "+(card.querySelector("h3")?.textContent||"this rider")+".";
  const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;border:1px solid #d9e2d9;border-radius:10px;font:inherit;margin:6px 0";
  orders.forEach(o=>{const opt=document.createElement("option");opt.value=o.id;opt.textContent="Order "+o.id.slice(0,8)+" · "+(o.area||"Area not set")+" · ₹"+(Number(o.total_paise||0)/100).toFixed(2);select.appendChild(opt)});
