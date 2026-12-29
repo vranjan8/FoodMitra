@@ -389,7 +389,53 @@
   alertVolume.addEventListener("input",()=>{localStorage.setItem("fm_alert_volume",alertVolume.value);alertVolumeValue.textContent=Math.round(Number(alertVolume.value)*100)+"%"});
   preview.addEventListener("click",()=>window.fmPlayTonePreview?.(Number(toneSelect.value)));
   toneBox.append(toneTitle,toneHelp,toneSelect,preview,alertVolumeLabel,alertVolume,alertVolumeValue);
-  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel)drawerPanel.appendChild(toneBox);
+
+  // Shared Settings panel available in every FoodMitra workspace.
+  const settingsBox=document.createElement("section");
+  settingsBox.id="fm-app-settings";
+  settingsBox.style.cssText="padding:14px;margin:14px 0;border:1px solid #dce9df;border-radius:15px;background:#f5faf6;color:#183c2b";
+  const settingsTitle=document.createElement("strong");
+  settingsTitle.textContent="⚙️ Settings";
+  settingsTitle.style.cssText="display:block;font:900 16px system-ui;margin-bottom:6px";
+  const settingsIntro=document.createElement("p");
+  settingsIntro.textContent="Manage this app on your device and check for the latest version.";
+  settingsIntro.style.cssText="font:12px/1.5 system-ui;color:#63746a;margin:4px 0 10px";
+  const settingsVersion=document.createElement("p");
+  settingsVersion.textContent="FoodMitra · App settings";
+  settingsVersion.style.cssText="font:700 12px system-ui;color:#52665a;margin:8px 0";
+  const updateButton=document.createElement("button");
+  updateButton.type="button";updateButton.textContent="↻ Check for updates";
+  updateButton.style.cssText="display:block;width:100%;padding:12px;border:0;border-radius:10px;background:#176344;color:#fff;font-weight:850;margin:8px 0";
+  const updateStatus=document.createElement("p");
+  updateStatus.setAttribute("aria-live","polite");
+  updateStatus.style.cssText="font:12px/1.5 system-ui;color:#52665a;margin:6px 0";
+  updateButton.addEventListener("click",async()=>{
+    updateButton.disabled=true;updateButton.textContent="Checking…";updateStatus.textContent="Checking for the newest FoodMitra files.";
+    try{
+      if(!("serviceWorker" in navigator)){updateStatus.textContent="Please close and reopen this app from Chrome to load the latest version.";return}
+      const registrations=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map(async registration=>{
+        try{await registration.update();if(registration.waiting)registration.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){console.warn("FoodMitra update check",e)}
+      }));
+      updateStatus.textContent="Update check complete. Reloading the latest FoodMitra app…";
+      setTimeout(()=>location.reload(),700);
+    }catch(e){updateStatus.textContent="Could not check updates. Please open the app in Chrome and try again.";}
+    finally{updateButton.disabled=false;updateButton.textContent="↻ Check for updates";}
+  });
+  const accountSettings=document.createElement("button");
+  accountSettings.type="button";accountSettings.textContent="👤 Account & profile";
+  accountSettings.style.cssText="display:block;width:100%;padding:12px;border:1px solid #dce9df;border-radius:10px;background:#fff;color:#183c2b;font-weight:800;margin:8px 0;text-align:left";
+  accountSettings.addEventListener("click",()=>{
+    closeMenu();
+    const target=apps[0].match.includes(path)?document.getElementById("accountBtn"):
+      apps[1].match.includes(path)?document.querySelector('[data-page="settings"]'):
+      apps[2].match.includes(path)?document.querySelector('[data-tab="profile"]'):
+      apps[3].match.includes(path)?document.getElementById("login"):document.getElementById("partnerForm");
+    if(target){target.click?.();target.scrollIntoView?.({behavior:"smooth",block:"center"});}
+  });
+  settingsBox.append(settingsTitle,settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings);
+  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel)drawerPanel.appendChild(settingsBox);
+
   let fmAudio=null,fmToneTimer=null;
   const melodies=[
     [392,523,659,784,880,784,659,587,523],
