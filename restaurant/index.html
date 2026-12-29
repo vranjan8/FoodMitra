@@ -264,4 +264,46 @@ function showPage(page){document.querySelectorAll(".page").forEach(x=>x.classLis
 async function refreshAll(){await Promise.all([loadOrders(),loadMenu()])}
 async function signOut(){if(channel)await db.removeChannel(channel);if(poll)clearInterval(poll);channel=null;poll=null;await db.auth.signOut();location.reload()}
 let partnerInstallPrompt=null;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();partnerInstallPrompt=event;});async function installPartnerApp(){if(partnerInstallPrompt){partnerInstallPrompt.prompt();await partnerInstallPrompt.userChoice;partnerInstallPrompt=null;return;}alert("On Android: open Chrome menu and choose Install app or Add to Home screen. On laptop: open Chrome or Edge menu and choose Install FoodMitra Partner.");}if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=13", { updateViaCache: "none" }).then(registration=>registration.update()).catch(err=>console.warn("Partner app offline support unavailable",err)));}(async()=>{const {data}=await db.auth.getSession();if(data.session)await boot(data.session.user)})();
-</script><script src="../password-recovery.js?v=2"></script><script src="/FoodMitra/global-nav.js?v=30" defer></script></body></html>
+</script><script src="../password-recovery.js?v=2"></script><script src="/FoodMitra/global-nav.js?v=30" defer></script><script>
+/* Keep every button label readable against its actual button/background. */
+(function(){
+  function rgbFrom(value){
+    const m=value.match(/rgba?\(\s*([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/i);
+    if(m)return [+m[1],+m[2],+m[3]];
+    const h=value.match(/#([\da-f]{3,8})/i);
+    if(!h)return null;
+    let s=h[1]; if(s.length===3||s.length===4)s=s.slice(0,3).split("").map(x=>x+x).join("");
+    if(s.length>=6)return [parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16)];
+    return null;
+  }
+  function luminance(rgb){
+    const c=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+    return .2126*c[0]+.7152*c[1]+.0722*c[2];
+  }
+  function backgroundBrightness(el){
+    for(let node=el;node&&node!==document.documentElement;node=node.parentElement){
+      const cs=getComputedStyle(node);
+      if(cs.backgroundImage&&cs.backgroundImage!=="none"){
+        const colors=cs.backgroundImage.match(/#[\da-f]{3,8}\b|rgba?\([^)]*\)/ig)||[];
+        const values=colors.map(rgbFrom).filter(Boolean);
+        if(values.length)return values.reduce((sum,rgb)=>sum+luminance(rgb),0)/values.length;
+      }
+      const color=cs.backgroundColor;
+      if(color&&color!=="transparent"&&!color.startsWith("rgba")||color&&color.startsWith("rgba")&&Number(color.match(/,\s*([\d.]+)\s*\)$/)?.[1]||0)>0){
+        const rgb=rgbFrom(color);if(rgb)return luminance(rgb);
+      }
+    }
+    return 1;
+  }
+  function apply(){
+    document.querySelectorAll("button,[role=button],input[type=button],input[type=submit]").forEach(el=>{
+      const light=backgroundBrightness(el)>.43;
+      el.style.setProperty("color",light?"#17231c":"#ffffff","important");
+      el.style.setProperty("-webkit-text-fill-color",light?"#17231c":"#ffffff","important");
+    });
+  }
+  apply();
+  new MutationObserver(apply).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style","disabled"]});
+  window.addEventListener("load",apply);
+})();
+</script></body></html>
