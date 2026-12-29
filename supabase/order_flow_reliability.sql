@@ -230,3 +230,13 @@ grant execute on function public.delivery_claim_order(uuid) to authenticated;
 
 -- Refresh PostgREST's schema cache so the new service_areas field is immediately visible.
 notify pgrst, 'reload schema';
+
+
+-- 8) Customers can read only their own orders so the Customer app's order
+-- history can follow the order through every status transition.
+drop policy if exists "Customers can view their own orders" on public.orders;
+create policy "Customers can view their own orders"
+on public.orders for select to authenticated
+using (customer_id = (select auth.uid()));
+
+notify pgrst, 'reload schema';
