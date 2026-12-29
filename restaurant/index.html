@@ -145,10 +145,19 @@ async function toggleAvailability(){const selected=restaurants.find(x=>x.id===re
 let fmInitialOrderLoad=true;const fmKnownOrderIds=new Set();
 async function loadOrders(){if(!restaurantId)return;let query=db.from("orders").select("id,restaurant_id,customer_name,mobile,delivery_address,area,fulfillment_method,status,total_paise,delivery_partner_id,rider_pickup_confirmed,delivery_latitude,delivery_longitude,created_at,order_items(item_name,quantity,line_total_paise)").order("created_at",{ascending:false}).limit(200);query=restaurantId==="all"?query.in("restaurant_id",restaurants.map(x=>x.id)):query.eq("restaurant_id",restaurantId);const {data,error}=await query;if(error){$("liveStatus").textContent="Order load error: "+error.message;return}const fresh=data||[];const assignedIds=fresh.filter(o=>o.delivery_partner_id&&o.status==="out_for_delivery").map(o=>o.id);if(assignedIds.length){const {data:points,error:pointError}=await db.from("rider_locations").select("order_id,latitude,longitude,heading,speed_mps,accuracy_m,captured_at").in("order_id",assignedIds);if(!pointError){const byOrder=Object.fromEntries((points||[]).map(p=>[p.order_id,p]));fresh.forEach(o=>o.riderLocation=byOrder[o.id]||null);}}let newlyAssigned=null,newOrder=null;fresh.forEach(o=>{if(Object.prototype.hasOwnProperty.call(fmSeenAssignments,o.id)&&!fmSeenAssignments[o.id]&&o.delivery_partner_id)newlyAssigned=o;if(!fmInitialOrderLoad&&!fmKnownOrderIds.has(o.id)&&o.status==="new")newOrder=o;fmKnownOrderIds.add(o.id);fmSeenAssignments[o.id]=o.delivery_partner_id||null});fmInitialOrderLoad=false;orders=fresh;renderOrders();renderStats();if(newOrder){$("liveStatus").textContent="🔔 New order received · "+String(newOrder.id).slice(0,8);window.fmStartAlertTone?.();setTimeout(()=>window.fmStopAlertTone?.(),9000)}if(newlyAssigned){$("liveStatus").textContent="🔔 Rider assigned to order "+String(newlyAssigned.id).slice(0,8);setTimeout(()=>{window.fmStartAlertTone?.();alert("FoodMitra update: a delivery rider has been assigned to order "+String(newlyAssigned.id).slice(0,8)+".");window.fmStopAlertTone?.()},250)}}
 function renderStats(){const today=new Date().toDateString(),valid=orders.filter(o=>new Date(o.created_at).toDateString()===today&&!["rejected","cancelled"].includes(o.status));const sales=valid.reduce((n,o)=>n+Number(o.total_paise||0),0);$("newCount").textContent=orders.filter(o=>o.status==="new").length;$("prepCount").textContent=orders.filter(o=>["accepted","preparing","ready","out_for_delivery"].includes(o.status)).length;$("salesCount").textContent=money(sales);$("salesValue").textContent=money(sales)}
+const restaurantOpenTrackingPanels = new Set();
+function toggleRestaurantTracking(id){
+ const panel=document.getElementById(id);
+ if(!panel)return;
+ if(restaurantOpenTrackingPanels.has(id)){restaurantOpenTrackingPanels.delete(id);panel.classList.add("hidden");}
+ else{restaurantOpenTrackingPanels.add(id);panel.classList.remove("hidden");}
+}
 function restaurantTrackingHtml(o){
  if(o.status!=="out_for_delivery"||!o.delivery_partner_id)return "";
+ const panelId="restaurantTrack_"+o.id;
+ const expanded=restaurantOpenTrackingPanels.has(panelId);
  const p=o.riderLocation;
- if(!p)return '<div class="hint" style="margin-top:10px">📍 Rider assigned · waiting for live GPS update.</div>';
+ if(!p)return '<button type="button" class="light" style="width:100%;margin-top:10px" onclick="toggleRestaurantTracking(\''+panelId+'\')">📍 Open live rider tracking map</button><div id="'+panelId+'" class="hint '+(expanded?"":"hidden")+'" style="margin-top:10px">🚴 Rider assigned · waiting for live GPS update.</div>';
  const lat=Number(p.latitude),lng=Number(p.longitude),map="https://www.google.com/maps?q="+lat+","+lng,mapEmbed="https://maps.google.com/maps?q="+lat+","+lng+"&z=15&output=embed";
  let extra="";
  if(o.rider_pickup_confirmed&&o.delivery_latitude!=null&&o.delivery_longitude!=null){
@@ -157,7 +166,7 @@ function restaurantTrackingHtml(o){
   const dirs=["N","NE","E","SE","S","SW","W","NW"],direction=dirs[Math.round(bearing/45)%8],eta=Math.max(1,Math.round(km*1.35/20*60));
   extra="<br>Direction to customer: "+direction+" · Approx. ETA: "+eta+" min";
  }else if(!o.rider_pickup_confirmed){extra="<br>Rider is travelling to the restaurant.";}
- return '<div class="hint" style="margin-top:10px;padding:11px;background:#eff7f0;border-radius:10px;color:#194b32"><b>📍 Live rider location</b><br><iframe title="Live rider map" src="'+mapEmbed+'" loading="lazy" style="width:100%;height:190px;border:0;border-radius:9px;margin:8px 0"></iframe>'+lat.toFixed(5)+", "+lng.toFixed(5)+extra+(p.captured_at?"<br><small>Updated "+new Date(p.captured_at).toLocaleTimeString()+"</small>":"")+'<br><a href="'+esc(map)+'" target="_blank" rel="noopener">View rider on Google Maps</a></div>';
+ return '<button type="button" class="light" style="width:100%;margin-top:10px" onclick="toggleRestaurantTracking(\''+panelId+'\')">📍 Open live rider tracking map</button><div id="'+panelId+'" class="hint '+(expanded?"":"hidden")+'" style="margin-top:10px;padding:11px;background:#eff7f0;border-radius:10px;color:#194b32"><b>🚴 Live rider location</b><br><iframe title="Live rider map" src="'+mapEmbed+'" loading="lazy" style="width:100%;height:190px;border:0;border-radius:9px;margin:8px 0"></iframe>'+lat.toFixed(5)+", "+lng.toFixed(5)+extra+(p.captured_at?"<br><small>Updated "+new Date(p.captured_at).toLocaleTimeString()+"</small>":"")+'<br><a href="'+esc(map)+'" target="_blank" rel="noopener">View rider on Google Maps</a></div>';
 }
 function renderOrders(){
  const f=$("orderFilter").value;
