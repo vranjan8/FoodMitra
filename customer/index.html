@@ -195,6 +195,20 @@ header,.hero,main.wrap,.footer{width:100vw!important;max-width:none!important;mi
 .customer-order-total{display:flex;justify-content:space-between;font-size:14px;font-weight:900;color:#1d5135;margin-top:10px}
 @media(max-width:480px){#authOverlay .drawer{width:100%}.profile-page{padding:17px}.profile-welcome h2{font-size:20px}}
 .customer-tracking{margin-top:12px;padding:12px;border:1px solid #cfe3d4;border-radius:12px;background:#f1f8f2;color:#194b32;font-size:13px;line-height:1.5}.customer-tracking a{display:inline-block;margin-top:7px;color:#176344;font-weight:800}
+
+/* Profile / sign-in side drawer: keep readable dark text on its light surface. */
+#authOverlay .drawer { color:#17231c; background:#fffaf3; }
+#authOverlay .drawer h2,#authOverlay .drawer h3,#authOverlay .drawer p,
+#authOverlay .drawer label,#authOverlay .drawer span,#authOverlay .drawer strong,
+#authOverlay .drawer small,#authOverlay .drawer .profile-footnote,
+#authOverlay .drawer .profile-help p,#authOverlay .drawer .profile-row small,
+#authOverlay .drawer .profile-row strong { color:#17231c; }
+#authOverlay .drawer .field input { color:#17231c; background:#fff; }
+#authOverlay .drawer .menu-btn { color:#123b2d; background:#fff; border-color:#c98b4d; }
+#authOverlay .drawer .checkout { color:#fff; background:linear-gradient(100deg,#123b2d,#24704d); }
+#authOverlay .drawer .profile-signout { color:#a33a2e; }
+#authOverlay .drawer #authMessage { color:#17231c; font-weight:650; }
+
 </style>
 </head>
 <body>
@@ -331,4 +345,4 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();foo
 window.addEventListener("appinstalled",()=>{foodMitraInstallPrompt=null;if(foodMitraInstallButton)foodMitraInstallButton.style.display="none";alert("FoodMitra has been installed on this device!");});
 async function installFoodMitra(){if(foodMitraInstallPrompt){foodMitraInstallPrompt.prompt();const choice=await foodMitraInstallPrompt.userChoice;foodMitraInstallPrompt=null;if(choice&&choice.outcome==="accepted"&&foodMitraInstallButton)foodMitraInstallButton.style.display="none";return;}alert("To install FoodMitra on your laptop, open the browser menu and choose Install FoodMitra (Chrome or Edge). You can then open it from your desktop or Start menu.");}
 if ("serviceWorker" in navigator) { window.addEventListener("load", async () => { try { const registration = await navigator.serviceWorker.register("../sw.js?v=14", { updateViaCache: "none" }); await registration.update(); } catch(error) { console.warn("FoodMitra offline support unavailable",error); } }); }
-</script><script src="../auth.js?v=23"></script><script src="/FoodMitra/global-nav.js?v=30" defer></script></body></html>
+</script><script src="../auth.js?v=24"></script><script src="/FoodMitra/global-nav.js?v=30" defer></script></body></html>
