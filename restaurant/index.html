@@ -149,7 +149,7 @@ function restaurantTrackingHtml(o){
  if(o.status!=="out_for_delivery"||!o.delivery_partner_id)return "";
  const p=o.riderLocation;
  if(!p)return '<div class="hint" style="margin-top:10px">📍 Rider assigned · waiting for live GPS update.</div>';
- const lat=Number(p.latitude),lng=Number(p.longitude),map="https://www.google.com/maps?q="+lat+","+lng;
+ const lat=Number(p.latitude),lng=Number(p.longitude),map="https://www.google.com/maps?q="+lat+","+lng,mapEmbed="https://www.openstreetmap.org/export/embed.html?bbox="+(lng-0.012)+","+(lat-0.008)+","+(lng+0.012)+","+(lat+0.008)+"&layer=mapnik&marker="+lat+","+lng;
  let extra="";
  if(o.rider_pickup_confirmed&&o.delivery_latitude!=null&&o.delivery_longitude!=null){
   const rad=x=>x*Math.PI/180,R=6371,dLat=rad(Number(o.delivery_latitude)-lat),dLng=rad(Number(o.delivery_longitude)-lng),h=Math.sin(dLat/2)**2+Math.cos(rad(lat))*Math.cos(rad(Number(o.delivery_latitude)))*Math.sin(dLng/2)**2,km=2*R*Math.asin(Math.sqrt(h));
@@ -157,7 +157,7 @@ function restaurantTrackingHtml(o){
   const dirs=["N","NE","E","SE","S","SW","W","NW"],direction=dirs[Math.round(bearing/45)%8],eta=Math.max(1,Math.round(km*1.35/20*60));
   extra="<br>Direction to customer: "+direction+" · Approx. ETA: "+eta+" min";
  }else if(!o.rider_pickup_confirmed){extra="<br>Rider is travelling to the restaurant.";}
- return '<div class="hint" style="margin-top:10px;padding:11px;background:#eff7f0;border-radius:10px;color:#194b32"><b>📍 Live rider location</b><br>'+lat.toFixed(5)+", "+lng.toFixed(5)+extra+(p.captured_at?"<br><small>Updated "+new Date(p.captured_at).toLocaleTimeString()+"</small>":"")+'<br><a href="'+esc(map)+'" target="_blank" rel="noopener">View rider on Google Maps</a></div>';
+ return '<div class="hint" style="margin-top:10px;padding:11px;background:#eff7f0;border-radius:10px;color:#194b32"><b>📍 Live rider location</b><br><iframe title="Live rider map" src="'+mapEmbed+'" loading="lazy" style="width:100%;height:190px;border:0;border-radius:9px;margin:8px 0"></iframe>'+lat.toFixed(5)+", "+lng.toFixed(5)+extra+(p.captured_at?"<br><small>Updated "+new Date(p.captured_at).toLocaleTimeString()+"</small>":"")+'<br><a href="'+esc(map)+'" target="_blank" rel="noopener">View rider on Google Maps</a></div>';
 }
 function renderOrders(){
  const f=$("orderFilter").value;
