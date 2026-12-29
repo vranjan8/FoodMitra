@@ -30,6 +30,8 @@ create index if not exists rider_locations_rider_idx
   on public.rider_locations(rider_user_id, captured_at desc);
 
 alter table public.rider_locations enable row level security;
+-- Table privileges are granted to authenticated users; RLS below limits each row.
+grant select, insert, update on public.rider_locations to authenticated;
 
 drop policy if exists "Riders can view their own live locations" on public.rider_locations;
 create policy "Riders can view their own live locations"
