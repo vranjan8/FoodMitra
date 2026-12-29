@@ -1,11 +1,11 @@
 {
-  "name": "FoodMitra",
-  "short_name": "FoodMitra",
-  "description": "Discover Ghar Ka Zaika around Kapra, Hyderabad.",
+  "name": "DINEZAA",
+  "short_name": "DINEZAA",
+  "description": "Discover neighbourhood food and order from local kitchens.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fffaf3",
+  "background_color": "#fff7e9",
   "theme_color": "#123b2d",
   "icons": [
     {
