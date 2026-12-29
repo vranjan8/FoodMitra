@@ -3,6 +3,8 @@
 -- delivery_partner_setup.sql, and restaurant_rider_assignment.sql.
 -- Safe to re-run.
 
+alter table public.orders enable row level security;
+
 -- 1) Store every service area selected by a rider. Keep service_area for older app versions.
 alter table public.delivery_partners
   add column if not exists service_areas text[] not null default '{}';
