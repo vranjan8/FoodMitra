@@ -37,7 +37,7 @@
     }
   }
   function normalizePhone(value) {
-    const digits = String(value || "").replace(/\\D/g, "");
+    const digits = String(value || "").replace(/\D/g, "");
     if (digits.length === 10 && /^[6-9]/.test(digits)) return "+91" + digits;
     if (digits.length === 12 && digits.startsWith("91") && /^[6-9]/.test(digits.slice(2))) return "+" + digits;
     throw new Error("Enter a valid 10-digit Indian mobile number.");
@@ -63,7 +63,7 @@
         const sent = await client.auth.signInWithOtp({ phone, options: { shouldCreateUser: false } });
         if (sent.error) throw sent.error;
         const token = (prompt("Enter the 6-digit SMS OTP:") || "").trim();
-        if (!/^\\d{6}$/.test(token)) throw new Error("Enter the 6-digit OTP.");
+        if (!/^\d{6}$/.test(token)) throw new Error("Enter the 6-digit OTP.");
         const verified = await client.auth.verifyOtp({ phone, token, type: "sms" });
         if (verified.error) throw verified.error;
         const password = prompt("OTP verified. Enter your new password (at least 8 characters):");
