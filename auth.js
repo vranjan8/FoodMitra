@@ -54,7 +54,7 @@ async function loadCustomerOrderHistory() {
     if (!user) { host.innerHTML = '<p class="profile-footnote">Sign in to view your order history.</p>'; return; }
     const {data:orders,error} = await supabaseClient
       .from("orders")
-      .select("id,status,total_paise,payment_method,payment_status,fulfillment_method,created_at,area,restaurants(name),order_items(item_name,quantity,line_total_paise)")
+      .select("id,status,total_paise,payment_method,payment_status,fulfillment_method,created_at,area,rider_pickup_confirmed,delivery_latitude,delivery_longitude,restaurants(name),order_items(item_name,quantity,line_total_paise)")
       .eq("customer_id",user.id)
       .order("created_at",{ascending:false})
       .limit(50);
@@ -63,13 +63,15 @@ async function loadCustomerOrderHistory() {
       host.innerHTML = '<p class="profile-footnote">No orders yet. Your orders will appear here after you place your first order.</p>';
       return;
     }
-    const statusLabels = {new:"Order placed",accepted:"Accepted",rejected:"Rejected",preparing:"Preparing",ready:"Ready",out_for_delivery:"Out for delivery",delivered:"Delivered",completed:"Completed",cancelled:"Cancelled"};
+    const trackable=(orders||[]).filter(o=>o.status==="out_for_delivery").map(o=>o.id);let riderPoints={};if(trackable.length){const {data:points,error:pointError}=await supabaseClient.from("rider_locations").select("order_id,latitude,longitude,heading,speed_mps,captured_at").in("order_id",trackable);if(!pointError)(points||[]).forEach(p=>riderPoints[p.order_id]=p);}
+const statusLabels = {new:"Order placed",accepted:"Accepted",rejected:"Rejected",preparing:"Preparing",ready:"Ready",out_for_delivery:"Out for delivery",delivered:"Delivered",completed:"Completed",cancelled:"Cancelled"};
     host.innerHTML = orders.map(order => {
       const restaurant = Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants;
       const items = (order.order_items || []).map(item =>
         customerOrderEscape(item.item_name) + " × " + Number(item.quantity) + " — " + customerOrderMoney(item.line_total_paise)
       ).join("<br>");
       const when = order.created_at ? new Date(order.created_at).toLocaleString() : "Date unavailable";
+      let trackingHtml="";const point=riderPoints[order.id];if(order.status==="out_for_delivery"&&order.rider_pickup_confirmed){if(point){const lat=Number(point.latitude),lng=Number(point.longitude);let eta="",direction="";if(order.delivery_latitude!=null&&order.delivery_longitude!=null){const destLat=Number(order.delivery_latitude),destLng=Number(order.delivery_longitude),rad=x=>x*Math.PI/180,R=6371,dLat=rad(destLat-lat),dLng=rad(destLng-lng),h=Math.sin(dLat/2)**2+Math.cos(rad(lat))*Math.cos(rad(destLat))*Math.sin(dLng/2)**2,km=2*R*Math.asin(Math.sqrt(h)),bearing=(Math.atan2(Math.sin(dLng)*Math.cos(rad(destLat)),Math.cos(rad(lat))*Math.sin(rad(destLat))-Math.sin(rad(lat))*Math.cos(rad(destLat))*Math.cos(dLng))*180/Math.PI+360)%360,dirs=["N","NE","E","SE","S","SW","W","NW"];direction=dirs[Math.round(bearing/45)%8];eta=" · Approx. "+Math.max(1,Math.round(km*1.35/20*60))+" min";}const mapUrl="https://www.google.com/maps/dir/?api=1&origin="+lat+","+lng+(order.delivery_latitude!=null?"&destination="+Number(order.delivery_latitude)+","+Number(order.delivery_longitude):"")+"&travelmode=driving";trackingHtml='<div class="customer-tracking"><b>🚴 Rider is on the way</b><br>Live location: '+lat.toFixed(5)+", "+lng.toFixed(5)+(direction?"<br>Direction: "+direction:"")+(eta?eta:"<br>ETA available when delivery pin is shared")+(point.captured_at?"<br><small>Updated "+new Date(point.captured_at).toLocaleTimeString():"")+'<br><a href="'+customerOrderEscape(mapUrl)+'" target="_blank" rel="noopener">View rider route on Google Maps</a></div>';}else{trackingHtml='<div class="customer-tracking">🚴 Rider assigned · Waiting for the rider GPS update…</div>';}}
       const fulfilment = order.fulfillment_method === "delivery" ? "Home delivery" : "Pickup";
       const payment = order.payment_method === "online" ? "Online · " + (order.payment_status || "pending") : "Cash on delivery / pickup";
       return '<article class="customer-order-card"><div class="customer-order-top"><span class="customer-order-id">Order #' +
@@ -78,7 +80,7 @@ async function loadCustomerOrderHistory() {
         customerOrderEscape(restaurant?.name || "FoodMitra kitchen") + " · " + fulfilment + " · " + customerOrderEscape(when) +
         '<br>' + customerOrderEscape(order.area || "") + " · " + customerOrderEscape(payment) +
         '</div><div class="customer-order-items">' + (items || "Order item details unavailable") +
-        '</div><div class="customer-order-total"><span>Total</span><span>' + customerOrderMoney(order.total_paise) +
+        '</div>' + trackingHtml + '<div class="customer-order-total"><span>Total</span><span>' + customerOrderMoney(order.total_paise) +
         '</span></div></article>';
     }).join("");
   } catch (error) {
