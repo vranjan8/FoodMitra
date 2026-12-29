@@ -161,7 +161,11 @@ async function signUpCustomerWithEmailPassword() {
   try {
     const {data,error} = await supabaseClient.auth.signUp({
       email, password,
-      options: { data: { full_name: fullName, name: fullName } }
+      options: {
+        data: { full_name: fullName, name: fullName },
+        // Send Supabase email-confirmation links back to the published customer app.
+        emailRedirectTo: "https://vranjan8.github.io/FoodMitra/customer/"
+      }
     });
     if (error) throw error;
     if (data.user && data.session) {
