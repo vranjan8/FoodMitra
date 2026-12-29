@@ -100,6 +100,8 @@ async function openAuth() {
   const signedIn = !!user;
   document.getElementById("accountSignedIn")?.classList.toggle("hidden", !signedIn);
   document.getElementById("authForm")?.classList.toggle("hidden", signedIn);
+  document.getElementById("customerEmailForm")?.classList.toggle("hidden", signedIn);
+  document.getElementById("customerAuthChoices")?.classList.toggle("hidden", signedIn);
   document.getElementById("resendOtpBtn")?.classList.add("hidden");
   document.getElementById("accountSignOutBtn")?.classList.toggle("hidden", !signedIn);
   document.getElementById("authIntro")?.classList.toggle("hidden", signedIn);
@@ -124,6 +126,60 @@ async function openAuth() {
     form.elements.fullName.readOnly = false;
     form.elements.otp.required = false;
     form.elements.otp.value = "";
+  }
+}
+
+let customerAuthMethod = "mobile";
+function showCustomerAuthMethod(method) {
+  customerAuthMethod = method === "email" ? "email" : "mobile";
+  document.getElementById("authForm")?.classList.toggle("hidden", customerAuthMethod !== "mobile");
+  document.getElementById("customerEmailForm")?.classList.toggle("hidden", customerAuthMethod !== "email");
+  document.getElementById("resendOtpBtn")?.classList.add("hidden");
+  document.getElementById("authMessage").textContent = "";
+}
+async function submitCustomerEmailAuth(event, requestedMode) {
+  event.preventDefault();
+  const form = document.getElementById("customerEmailForm");
+  const mode = requestedMode || event.submitter?.value || "signin";
+  const email = String(form.elements.email.value || "").trim().toLowerCase();
+  const password = String(form.elements.password.value || "");
+  const name = String(form.elements.fullName.value || "").trim();
+  const message = document.getElementById("authMessage");
+  const button = mode === "signup" ? document.getElementById("customerEmailSignUp") : document.getElementById("customerEmailSignIn");
+  if (!email || !password) { message.textContent = "Enter your email address and password."; return; }
+  if (password.length < 6) { message.textContent = "Password must contain at least 6 characters."; return; }
+  if (mode === "signup" && !name) { message.textContent = "Enter your full name to create an account."; return; }
+  button.disabled = true;
+  message.textContent = mode === "signup" ? "Creating your email account…" : "Signing in with email…";
+  try {
+    if (mode === "signup") {
+      const {data,error} = await supabaseClient.auth.signUp({
+        email, password,
+        options: {
+          data: {full_name:name, name},
+          emailRedirectTo: "https://vranjan8.github.io/FoodMitra/customer/"
+        }
+      });
+      if (error) throw error;
+      if (data.session && data.user) {
+        await foodMitraRefreshAccount();
+        closeOverlay("authOverlay");
+        showFoodMitraToast("Email account created and signed in!");
+      } else {
+        message.textContent = "Account created. Confirm the verification link sent to your email, then sign in here.";
+      }
+    } else {
+      const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+      if (error) throw error;
+      if (!data.session || !data.user) throw new Error("No signed-in session was returned. Please try again.");
+      await foodMitraRefreshAccount();
+      closeOverlay("authOverlay");
+      showFoodMitraToast("Successfully signed in with email!");
+    }
+  } catch (error) {
+    message.textContent = error.message || "Email sign-in could not complete. Please try again.";
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -235,6 +291,9 @@ async function signOutUser() {
   foodMitraRefreshAccount();
   document.getElementById("accountSignedIn")?.classList.add("hidden");
   document.getElementById("authForm")?.classList.remove("hidden");
+  document.getElementById("customerEmailForm")?.classList.add("hidden");
+  document.getElementById("customerAuthChoices")?.classList.remove("hidden");
+  showCustomerAuthMethod("mobile");
   document.getElementById("accountSignOutBtn")?.classList.add("hidden");
   document.getElementById("authIntro")?.classList.remove("hidden");
   if (message) message.textContent = "Signed out.";
