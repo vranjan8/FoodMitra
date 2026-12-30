@@ -3,7 +3,7 @@
   // Create the menu trigger immediately so it remains visible even if a later
   // optional enhancement in this shared script fails.
   const earlyHeader=document.querySelector("header");
-  if(earlyHeader&&!earlyHeader.querySelector(".menuBtn")&&!document.getElementById("fm-side-app-nav-trigger")){
+  if(earlyHeader&&!document.getElementById("fm-side-app-nav-trigger")){
     const earlyTrigger=document.createElement("button");
     earlyTrigger.id="fm-side-app-nav-trigger";earlyTrigger.type="button";earlyTrigger.textContent="☰ More";
     earlyTrigger.setAttribute("aria-expanded","false");earlyTrigger.setAttribute("aria-label","Open FoodMitra menu");
