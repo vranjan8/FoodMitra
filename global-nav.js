@@ -220,6 +220,23 @@
 :is(.search,.hero-art,.chip,.restaurant,.badge,.notice,.drawer,.field,.browse-tools,.browse-sort,.profile-panel,.profile-signout,.customer-order-card,.login,.card,.order,.metric,.newpill,.empty,.bottom,.reg-dialog,.perk,.panel,.job,.menuBtn,.modal,.wrap>section,.tabs button,.tabs) :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#000!important}
 
 \n";
+
+    #fm-side-app-nav-panel.fm-settings-mode .fm-side-label,
+    #fm-side-app-nav-panel.fm-settings-mode #fm-side-quick-links,
+    #fm-side-app-nav-panel.fm-settings-mode #fm-side-app-links,
+    #fm-side-app-nav-panel.fm-settings-mode #fm-install-app,
+    #fm-side-app-nav-panel.fm-settings-mode #fm-install-help,
+    #fm-side-app-nav-panel.fm-settings-mode .fm-side-note{display:none!important}
+    #fm-side-app-nav-panel.fm-settings-mode #fm-app-settings{display:block!important}
+    #fm-side-app-nav-panel{background:#17251e!important;color:#fff!important}
+    #fm-side-app-nav-panel .fm-side-head strong{color:#fff!important}
+    #fm-side-app-nav-panel .fm-side-label,#fm-side-app-nav-panel .fm-side-note{color:#c2d2c7!important}
+    #fm-side-app-nav-panel .fm-side-app-link{background:#263a30!important;color:#fff!important;border-color:#40584a!important}
+    #fm-app-settings{background:#1d3328!important;color:#fff!important;border-color:#42604d!important}
+    #fm-settings-content{background:#203a2d!important;color:#fff!important}
+    #fm-settings-content :is(p,label,span,strong,small,h1,h2,h3){color:#fff!important}
+    #fm-settings-content :is(input,select,textarea){background:#fff!important;color:#000!important}
+    #fm-settings-content :is(input,select,textarea)::placeholder{color:#555!important}
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
@@ -312,7 +329,7 @@
     if(/^Sign out/i.test(label)){button.dataset.fmAuthAction="signout";button.style.setProperty("display","none","important");authMenuButtons.signout=button;}
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
-    button.addEventListener("click",()=>{if(label==="Settings"){const box=document.getElementById("fm-app-settings"),content=document.getElementById("fm-settings-content");if(box&&content){box.hidden=false;content.hidden=false;box.scrollIntoView({behavior:"smooth",block:"start"});}return;}closeMenu();action()});quickLinks.appendChild(button);
+    button.addEventListener("click",()=>{if(label==="Settings"){const box=document.getElementById("fm-app-settings"),content=document.getElementById("fm-settings-content"),panel=document.getElementById("fm-side-app-nav-panel");if(box&&content&&panel){box.hidden=false;content.hidden=false;panel.classList.add("fm-settings-mode");box.scrollIntoView({behavior:"smooth",block:"start"});}return;}closeMenu();action()});quickLinks.appendChild(button);
   });
   // Keep account actions in the drawer synchronized with the real Supabase session.
   let fmAuthClient=null;
@@ -402,7 +419,10 @@
   settingsTitle.style.cssText="display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;border:0;background:#edf6ef;color:#183c2b;text-align:left;font:900 15px system-ui;cursor:pointer";
   const settingsContent=document.createElement("div");
   settingsContent.id="fm-settings-content";
-  settingsContent.hidden=true;settingsContent.style.cssText="padding:12px;border-top:1px solid #dce9df";
+  settingsContent.hidden=true;settingsContent.style.cssText="padding:12px;border-top:1px solid #42604d";
+  const settingsBack=document.createElement("button");settingsBack.type="button";settingsBack.textContent="← Back to menu";settingsBack.style.cssText="display:block;width:100%;padding:11px 13px;margin:0 0 12px;border:1px solid #587462;border-radius:10px;background:#294735;color:#fff;font:800 13px system-ui;cursor:pointer";
+  settingsBack.addEventListener("click",()=>{const panel=document.getElementById("fm-side-app-nav-panel");if(panel)panel.classList.remove("fm-settings-mode");settingsBox.hidden=true;settingsContent.hidden=true;});
+  settingsContent.appendChild(settingsBack);
   settingsTitle.addEventListener("click",()=>{settingsContent.hidden=!settingsContent.hidden;settingsTitle.setAttribute("aria-expanded",String(!settingsContent.hidden));settingsTitle.textContent="⚙️ Settings  "+(settingsContent.hidden?"▾":"▴")});
   const settingsIntro=document.createElement("p");
   settingsIntro.textContent="Manage this app on your device and check for the latest version.";
@@ -478,7 +498,7 @@
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
   settingsTitle.hidden=true;
   settingsBox.append(settingsTitle,settingsContent);
-  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);drawerPanel.insertBefore(settingsBox,quickLinks);settingsBox.hidden=true;}
+  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);drawerPanel.insertBefore(settingsBox,quickLinks);settingsBox.hidden=true;settingsContent.hidden=true;}
   // Do not call the legacy account-loader here: account editing is intentionally inside Settings and the old helper is not defined.
 
   let fmAudio=null,fmToneTimer=null;
