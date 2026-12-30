@@ -269,7 +269,6 @@
     ["📍","Available orders",()=>document.querySelector('[data-tab="available"]')?.click()],
     ["🛵","My deliveries",()=>document.querySelector('[data-tab="active"]')?.click()],
     ["💰","Earnings history",()=>document.querySelector('[data-tab="history"]')?.click()],
-    ["📋","Rate card",()=>document.querySelector('[data-tab="rate"]')?.click()],
     ["📋","Rate card",()=>document.querySelector('[data-tab="rate"]')?.click()]
   ]:apps[3].match.includes(path)?[
     ["🏠","Admin home",()=>window.scrollTo({top:0,behavior:"smooth"})],
@@ -460,6 +459,7 @@
   accountEditor.append(accountEditorTitle,accountEditorContent);
   preferenceBox.append(preferenceTitle,preferenceContent);
   settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountSettings,preferenceBox);
+  fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
   settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
