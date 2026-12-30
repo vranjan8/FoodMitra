@@ -329,14 +329,17 @@
     main :is(.order.new){border-left:5px solid #d6a84f!important}
     main :is(.bottom){background:#14232aee!important;border-color:#344750!important}
     #fm-promo-strip .fm-promo-card{border:1px solid #ffffff20!important}
-    /* Keep the side drawer in its original light green-and-white appearance. */
-    #fm-side-app-nav-panel{background:#fff!important;color:#183c2b!important;border-left:1px solid #e7eee8!important}
-    #fm-side-app-nav-panel :is(h1,h2,h3,strong,p,span,label,small){color:#183c2b!important}
-    #fm-side-app-nav-panel .fm-side-head strong{color:#123b2d!important}
-    #fm-side-app-nav-panel .fm-side-app-link{background:#f8fbf8!important;color:#183c2b!important;border-color:#e7eee8!important}
-    #fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#e7f3e9!important;color:#145b38!important;border-color:#c5dfca!important}
-    #fm-side-app-nav-panel :is(button,select,input){background:#fff!important;color:#183c2b!important;border-color:#d8e6dc!important}
-    #fm-side-app-nav-panel .fm-side-note{color:#78847c!important}
+    /* Consistent white-and-green drawer across all apps; every label uses black text. */
+    #fm-side-app-nav-panel{background:#fff!important;color:#111!important;border-left:1px solid #cfe3d3!important}
+    #fm-side-app-nav-panel *{color:#111!important}
+    #fm-side-app-nav-panel .fm-side-head{background:#e2f2e5!important;border-bottom:1px solid #c8dfce!important}
+    #fm-side-app-nav-panel .fm-side-label{background:#e2f2e5!important;color:#111!important;border-radius:8px;padding:8px 10px}
+    #fm-side-app-nav-panel .fm-side-app-link{background:#f7fbf7!important;color:#111!important;border:1px solid #d7e8da!important}
+    #fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#cfead5!important;color:#111!important;border-color:#91c69d!important}
+    #fm-side-app-nav-panel :is(button,select,input){background:#e7f4e9!important;color:#111!important;border:1px solid #b9d8c0!important}
+    #fm-side-app-nav-panel :is(button:hover,.fm-side-app-link:hover){background:#cfead5!important;color:#111!important}
+    #fm-side-app-nav-panel :is(p,.fm-side-note){color:#111!important}
+    #fm-side-app-nav-panel #fm-settings-content :is(div,section,article){color:#111!important}
     #fm-side-app-nav-trigger{background:#ffffff20!important;color:#fff!important;border:1px solid #ffffff80!important}
     :focus-visible{outline:3px solid #d6a84f!important;outline-offset:3px}
     @media(prefers-reduced-motion:no-preference){main :is(.card,.panel,.order,.job,.application){transition:background-color .18s,border-color .18s,box-shadow .18s}}
