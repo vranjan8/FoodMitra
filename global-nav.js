@@ -424,14 +424,14 @@
   authSettings.style.cssText="margin:12px 0;padding:12px;border:1px solid #dce9df;border-radius:12px;background:#fff";
   const authHeading=document.createElement("strong");authHeading.textContent="🔐 Account access";authHeading.style.cssText="display:block;margin-bottom:8px;color:#183c2b;font:850 14px system-ui";
   const settingsSignIn=document.createElement("button");settingsSignIn.id="fm-settings-signin";settingsSignIn.type="button";settingsSignIn.textContent="🔐 Sign in";settingsSignIn.style.cssText="display:none;width:100%;padding:12px;border:1px solid #dce9df;border-radius:10px;background:#eef7ef;color:#183c2b;font-weight:800;text-align:left";
-  settingsSignIn.addEventListener("click",()=>{closeMenu();const target=apps[0].match.includes(path)?document.getElementById("accountBtn"):apps[1].match.includes(path)?document.getElementById("loginPanel"):apps[2].match.includes(path)?document.getElementById("authPanel"):document.getElementById("login");if(target){target.click?.();target.scrollIntoView?.({behavior:"smooth",block:"center"});}else document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth",block:"center"});});
+  settingsSignIn.addEventListener("click",()=>{closeMenu();if(apps[0].match.includes(path)){document.getElementById("authOverlay")?.classList.add("show");return;}const target=apps[1].match.includes(path)?document.getElementById("loginPanel"):apps[2].match.includes(path)?document.getElementById("authPanel"):document.getElementById("login");if(target){target.scrollIntoView?.({behavior:"smooth",block:"center"});}else document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth",block:"center"});});
   const settingsSignOut=document.createElement("button");settingsSignOut.id="fm-settings-signout";settingsSignOut.type="button";settingsSignOut.textContent="↪ Sign out";settingsSignOut.style.cssText="display:none;width:100%;padding:12px;margin-top:8px;border:1px solid #f0d8d3;border-radius:10px;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
   settingsSignOut.addEventListener("click",async()=>{try{if(fmAuthClient?.auth)await fmAuthClient.auth.signOut();else if(typeof window.signOut==="function")await window.signOut();else if(typeof window.signOutUser==="function")await window.signOutUser();else{const status=document.getElementById("loginMessage")||document.getElementById("message");if(status)status.textContent="Sign out is not available on this screen.";}}catch(e){alert("Could not sign out: "+(e.message||"Please try again."));}});
   authSettings.append(authHeading,settingsSignIn,settingsSignOut);
   // Editable account details and everyday preferences live inside this existing Settings section.
   // Personal account details are managed from the dedicated account/profile screen, not the side drawer.
   const accountEditor=document.createElement("div");
-  accountEditor.style.cssText="display:none";
+  accountEditor.style.cssText="display:block;margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
   const preferenceBox=document.createElement("div");
   preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;cursor:pointer";
   preferenceBox.addEventListener("click",event=>{if(event.target===preferenceBox){preferenceTitle.click();}});
@@ -463,7 +463,7 @@
   preferenceContent.append(soundLabel,languageLabel,languageSelect,privacyButton);preferenceTitle.addEventListener("click",()=>{preferenceContent.hidden=!preferenceContent.hidden;preferenceTitle.setAttribute("aria-expanded",String(!preferenceContent.hidden));preferenceTitle.textContent="🔔 App preferences  "+(preferenceContent.hidden?"▾":"▴")});
   accountEditor.append(accountEditorTitle,accountEditorContent);
   preferenceBox.append(preferenceTitle,preferenceContent);
-  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountEditor,preferenceBox);
+  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountEditor,preferenceBox);\n  if(apps[1].match.includes(path)){const restaurantSettings=document.getElementById("settingsPage");if(restaurantSettings){restaurantSettings.classList.remove("page","active");restaurantSettings.id="restaurantSettingsContent";restaurantSettings.style.display="block";settingsContent.appendChild(restaurantSettings);}}
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
   settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
