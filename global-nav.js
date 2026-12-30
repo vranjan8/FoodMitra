@@ -765,4 +765,13 @@
     table,thead,tbody,tr,th,td{color:#000!important}
   `;
 
+
+  // Ensure text inside every app section and its nested controls is black.
+  style.textContent += `
+    body :is(section,article,aside,main,form,fieldset,dialog,[role=dialog],.card,.panel,.menu-card,.food-card,.restaurant-card,.profile-card,.dashboard-card,.order-card,.delivery-card,.job-card,.admin-card,.form-card,.table-wrap,#fm-app-settings,#fm-settings-content,#settingsPage,#riderPreferences),
+    body :is(section,article,aside,main,form,fieldset,dialog,[role=dialog],.card,.panel,.menu-card,.food-card,.restaurant-card,.profile-card,.dashboard-card,.order-card,.delivery-card,.job-card,.admin-card,.form-card,.table-wrap,#fm-app-settings,#fm-settings-content,#settingsPage,#riderPreferences) *{color:#000!important}
+    body :is(section,article,aside,main,form,fieldset,dialog,[role=dialog],.card,.panel,.menu-card,.food-card,.restaurant-card,.profile-card,.dashboard-card,.order-card,.delivery-card,.job-card,.admin-card,.form-card,.table-wrap,#fm-app-settings,#fm-settings-content,#settingsPage,#riderPreferences) :is(input,select,textarea){background:#fff!important;color:#000!important}
+    body :is(section,article,aside,main,form,fieldset,dialog,[role=dialog],.card,.panel,.menu-card,.food-card,.restaurant-card,.profile-card,.dashboard-card,.order-card,.delivery-card,.job-card,.admin-card,.form-card,.table-wrap,#fm-app-settings,#fm-settings-content,#settingsPage,#riderPreferences) :is(input,textarea)::placeholder{color:#000!important;opacity:.65!important}
+  `;
+
 })();
