@@ -449,7 +449,7 @@
   const detailSave=document.createElement("button");detailSave.type="button";detailSave.textContent="Save personal details";
   detailSave.style.cssText="width:100%;padding:11px;margin:5px 0;border:0;border-radius:10px;background:#176344;color:#fff;font-weight:850";
   const detailStatus=document.createElement("p");detailStatus.setAttribute("aria-live","polite");detailStatus.style.cssText="font:12px/1.5 system-ui;color:#52665a;margin:6px 0";
-  const getFoodMitraAuthClient=()=>{try{if(typeof fmAuthClient!=="undefined"&&fmAuthClient)return fmAuthClient;if(typeof supabaseClient!=="undefined"&&supabaseClient)return supabaseClient;}catch(e){}return window.fmAuthClient||window.supabaseClient||null};
+  const getFoodMitraAuthClient=()=>{try{if(typeof fmAuthClient!=="undefined"&&fmAuthClient)return fmAuthClient;if(typeof supabaseClient!=="undefined"&&supabaseClient)return supabaseClient;if(typeof db!=="undefined"&&db)return db;}catch(e){}return window.fmAuthClient||window.supabaseClient||null};
   async function loadSettingsAccount(){
     const client=getFoodMitraAuthClient();
     if(!client?.auth){detailStatus.textContent="Sign in to edit your account details.";return}
