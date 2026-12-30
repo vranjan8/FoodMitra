@@ -237,6 +237,18 @@
     #fm-settings-content :is(p,label,span,strong,small,h1,h2,h3){color:#fff!important}
     #fm-settings-content :is(input,select,textarea){background:#fff!important;color:#000!important}
     #fm-settings-content :is(input,select,textarea)::placeholder{color:#555!important}
+    /* Consistent dark FoodMitra surfaces across customer, restaurant, rider and admin apps */
+    body{background:linear-gradient(145deg,#101a15 0%,#17251e 55%,#101b18 100%)!important;color:#f4f7f4!important}
+    main{color:#f4f7f4!important}
+    main section:not(.admin-home),main article,.card,.menu-card,.food-card,.restaurant-card,.profile-card,.order-card,.dashboard-card,.delivery-card,.job-card,.form-card,.partner-card,.table-wrap,.panel,.application,.stat,.empty,.dialog,.login,.admin-shortcut{background:#1e2d25!important;color:#f4f7f4!important;border-color:#3a5144!important;box-shadow:0 12px 30px #0004!important}
+    main section:not(.admin-home) :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),main article :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.card :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.panel :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.application :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#f4f7f4!important}
+    .hint,.muted,.details,.fm-side-note{color:#c4d0c8!important}
+    input,select,textarea{background:#fff!important;color:#000!important;border-color:#9eafa3!important}
+    input::placeholder,textarea::placeholder{color:#555!important}
+    [style*="background:#fff"],[style*="background: #fff"],[style*="background:white"],[style*="background: white"],[style*="background-color:#fff"],[style*="background-color: #fff"],[style*="background-color:white"],[style*="background-color: white"]{color:#000!important}
+    [style*="background:#fff"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),[style*="background: #fff"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),[style*="background:white"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),[style*="background: white"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#000!important}
+    .admin-home{background:linear-gradient(135deg,#17152f 0%,#302451 48%,#6246a2 100%)!important;color:#fff!important}
+    .admin-home :is(h1,p,span,strong,small,div){color:#fff!important}
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
