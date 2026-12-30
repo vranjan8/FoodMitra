@@ -213,6 +213,7 @@
 .fm-promo-video-copy p{font:500 13px/1.5 system-ui;color:#fff4df;margin:0}
 @media(max-width:650px){.fm-promo-video{flex:0 0 88%;min-height:165px}.fm-promo-card{min-height:145px!important}}`;
   style.textContent += "\nheader #installAppBtn,header #installPartnerApp,header #accountBtn,header #signOut,header #logout,header #signOutBtn{display:none!important}\nbody:has(#ordersPage) .tabs,body:has(#ordersPage) #bottomNav,body:has(#availableTab) #bottomNav,body:has(#drawerShade) #bottomNav{display:none!important}\n";
+  style.textContent += "\n/* FoodMitra contrast rule: dark navigation surfaces; black text on all white surfaces. */\n#fm-side-app-nav-panel{background:#17251f!important;color:#f7fbf8!important}\n#fm-side-app-nav-panel .fm-side-head strong,#fm-side-app-nav-panel .fm-side-label,#fm-side-app-nav-panel .fm-side-note{color:#e4eee7!important}\n#fm-side-app-nav-panel .fm-side-app-link{background:#263a30!important;border-color:#40584a!important;color:#fff!important}\n#fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#345a43!important;color:#fff!important}\n#fm-app-settings{background:#1d3328!important;border-color:#42604d!important;color:#fff!important}\n#fm-settings-content{background:#203a2d!important;color:#fff!important}\n#fm-settings-content :is(p,label,span,strong,small,h1,h2,h3){color:#fff!important}\n#fm-settings-content :is(input,select,textarea){background:#fff!important;color:#000!important;border-color:#aebbb1!important}\n#fm-settings-content :is(input,select,textarea)::placeholder{color:#555!important}\n[style*=\"background:#fff\"],[style*=\"background: #fff\"],[style*=\"background:white\"],[style*=\"background: white\"],[style*=\"background-color:#fff\"],[style*=\"background-color: #fff\"],[style*=\"background-color:white\"],[style*=\"background-color: white\"]{color:#000!important}\n[style*=\"background:#fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background: #fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background:white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background: white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color:#fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color: #fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color:white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color: white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th){color:#000!important}\n:is(.panel,.card,.application,.dialog,.login,.empty,.stat,.settings-page,.settings-card,.account-card,.profile-card,.form-card,.order-card,.customer-card,.restaurant-card,.cart-card,.checkout-card){color:#000}\n";
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
@@ -296,6 +297,8 @@
     ["🤝","Restaurant application",()=>document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth"})],
     ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
   ];
+  // Always show one Settings entry in the side menu for every app.
+  quickItems.unshift(["⚙️","Settings",()=>{}]);
   const authMenuButtons={};
   quickItems.forEach(([icon,label,action])=>{
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
@@ -303,7 +306,7 @@
     if(/^Sign out/i.test(label)){button.dataset.fmAuthAction="signout";button.style.setProperty("display","none","important");authMenuButtons.signout=button;}
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
-    button.addEventListener("click",()=>{if(label==="Settings"){const toggle=document.getElementById("fm-settings-toggle");if(toggle&&document.getElementById("fm-settings-content")?.hidden)toggle.click();document.getElementById("fm-app-settings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}closeMenu();action()});quickLinks.appendChild(button);
+    button.addEventListener("click",()=>{if(label==="Settings"){const box=document.getElementById("fm-app-settings"),content=document.getElementById("fm-settings-content");if(box&&content){box.hidden=false;content.hidden=false;box.scrollIntoView({behavior:"smooth",block:"start"});}return;}closeMenu();action()});quickLinks.appendChild(button);
   });
   // Keep account actions in the drawer synchronized with the real Supabase session.
   let fmAuthClient=null;
@@ -467,8 +470,9 @@
   if(apps[1].match.includes(path)){const restaurantSettings=document.getElementById("settingsPage");if(restaurantSettings){restaurantSettings.classList.remove("page","active");restaurantSettings.id="settingsPage";restaurantSettings.style.display="block";settingsContent.appendChild(restaurantSettings);}}
   if(apps[2].match.includes(path)){const riderPreferences=document.getElementById("riderPreferences");if(riderPreferences){languageLabel.remove();languageSelect.remove();settingsContent.appendChild(riderPreferences);}}
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
+  settingsTitle.hidden=true;
   settingsBox.append(settingsTitle,settingsContent);
-  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);drawerPanel.insertBefore(settingsBox,quickLinks);}
+  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);drawerPanel.insertBefore(settingsBox,quickLinks);settingsBox.hidden=true;}
   // Do not call the legacy account-loader here: account editing is intentionally inside Settings and the old helper is not defined.
 
   let fmAudio=null,fmToneTimer=null;
