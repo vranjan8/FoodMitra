@@ -264,7 +264,7 @@ function showPage(page){document.querySelectorAll(".page").forEach(x=>x.classLis
 async function refreshAll(){await Promise.all([loadOrders(),loadMenu()])}
 async function signOut(){if(channel)await db.removeChannel(channel);if(poll)clearInterval(poll);channel=null;poll=null;await db.auth.signOut();location.reload()}
 let partnerInstallPrompt=null;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();partnerInstallPrompt=event;});async function installPartnerApp(){if(partnerInstallPrompt){partnerInstallPrompt.prompt();await partnerInstallPrompt.userChoice;partnerInstallPrompt=null;return;}alert("On Android: open Chrome menu and choose Install app or Add to Home screen. On laptop: open Chrome or Edge menu and choose Install FoodMitra Partner.");}if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=13", { updateViaCache: "none" }).then(registration=>registration.update()).catch(err=>console.warn("Partner app offline support unavailable",err)));}(async()=>{const {data}=await db.auth.getSession();if(data.session)await boot(data.session.user)})();
-</script><script src="../password-recovery.js?v=2"></script><script src="/FoodMitra/global-nav.js?v=31" defer></script><script>
+</script><script src="../password-recovery.js?v=2"></script><script src="/FoodMitra/global-nav.js?v=32" defer></script><script>
 /* Keep every button label readable against its actual button/background. */
 (function(){
   function rgbFrom(value){
