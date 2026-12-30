@@ -16,6 +16,17 @@
 .slide-action.danger input[type=range],.slide-action.orange-slide input[type=range]{background:linear-gradient(90deg,#b9dfc5,#d9efe0);border-color:#8ab99a}
 .duty-slide{width:auto;min-width:0}.duty-button{min-width:145px;height:42px;padding:9px 15px;border-radius:12px;background:#168044;color:#fff;font-size:12px;font-weight:900;letter-spacing:.3px;white-space:nowrap}.duty-button:disabled{opacity:.7}.duty-slide .slide-action{min-height:44px;padding:4px 8px;gap:6px}.duty-slide .slide-action span{font-size:10px}.duty-slide .slide-action input[type=range]{min-width:58px;width:64px;height:32px}.duty-slide .slide-action input[type=range]::-webkit-slider-thumb{width:28px;height:28px}.duty-slide .slide-action input[type=range]::-moz-range-thumb{width:26px;height:26px}
 @media(max-width:600px){.jobbuttons .slide-action{flex-basis:100%}.jobbuttons .slide-action span{font-size:14px}.duty-slide{width:auto;min-width:0}.duty-button{min-width:135px;height:40px;font-size:11px}.duty-slide .slide-action input[type=range]{min-width:52px;width:58px;height:30px}.duty-slide .slide-action input[type=range]::-webkit-slider-thumb{width:26px;height:26px}}
+
+/* Rider app drawer: matching white/green theme with black text */
+.drawerShade .drawer{background:#ffffff!important;color:#111111!important;border-left:1px solid #cfe3d3!important}
+.drawerShade .drawer *{color:#111111!important}
+.drawerShade .drawerHead{background:#e2f2e5!important;border-radius:12px;padding:10px;margin-bottom:14px}
+.drawerShade .drawerLabel{background:#e2f2e5!important;color:#111111!important;padding:8px 10px;border-radius:8px}
+.drawerShade .drawer button,.drawerShade .drawer a{background:#f2f8f3!important;color:#111111!important;border:1px solid #d0e4d4!important}
+.drawerShade .drawer button:hover,.drawerShade .drawer a:hover{background:#d9efde!important;color:#111111!important}
+.drawerShade .drawer .closeBtn{background:#dff0e3!important;color:#111111!important}
+.drawerShade .drawer input,.drawerShade .drawer select{background:#ffffff!important;color:#111111!important;border:1px solid #bcd8c3!important}
+.drawerShade .drawer :is(p,small,label,strong,span){color:#111111!important}
 </style></head><body>
 <header class="top"><div class="brand">FoodMitra<small>DELIVERY PARTNER</small></div><div class="spacer"></div><div id="dutySlide" class="duty-slide hide"><button id="dutyToggle" class="green duty-button" type="button" onclick="toggleDuty()">RIDER IS OFFLINE</button></div><button id="signOutBtn" class="light hide" onclick="signOut()" style="display:none!important" aria-hidden="true" tabindex="-1">Sign out</button></header>
 <main class="wrap">
