@@ -268,6 +268,11 @@
   }
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
   shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
+  // Mount the drawer as soon as its shell exists; later optional settings
+  // enhancements must not prevent the menu from opening.
+  document.body.appendChild(shade);
+  shade.addEventListener("click",event=>{if(event.target===shade){shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");}});
+  shade.querySelector("#fm-side-app-nav-close").addEventListener("click",()=>{shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");});
   const quickLinks=shade.querySelector("#fm-side-quick-links");
   const quickItems=apps[0].match.includes(path)?[
     ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
@@ -611,7 +616,6 @@
   volume.addEventListener("input",()=>{localStorage.setItem("fm_bg_volume",volume.value);if(bgMaster)bgMaster.gain.setTargetAtTime(Number(volume.value),bgCtx.currentTime,.08)});
   window.addEventListener("pagehide",stopBackgroundMusic);
 
-  document.body.appendChild(shade);
   const existingTrigger=document.querySelector("header .menuBtn, header #fm-side-app-nav-trigger");
   if(!existingTrigger){
     const trigger=document.createElement("button");trigger.id="fm-side-app-nav-trigger";trigger.type="button";trigger.textContent="☰ Menu";trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls",shade.id);
