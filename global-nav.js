@@ -394,9 +394,15 @@
   const settingsBox=document.createElement("section");
   settingsBox.id="fm-app-settings";
   settingsBox.style.cssText="padding:14px;margin:14px 0;border:1px solid #dce9df;border-radius:15px;background:#f5faf6;color:#183c2b";
-  const settingsTitle=document.createElement("strong");
-  settingsTitle.textContent="⚙️ Settings";
-  settingsTitle.style.cssText="display:block;font:900 16px system-ui;margin-bottom:6px";
+  const settingsTitle=document.createElement("button");
+  settingsTitle.type="button";
+  settingsTitle.textContent="⚙️ Settings  ▾";
+  settingsTitle.setAttribute("aria-expanded","false");
+  settingsTitle.style.cssText="display:flex;align-items:center;justify-content:space-between;width:100%;padding:4px 0 10px;border:0;background:transparent;color:#183c2b;text-align:left;font:900 17px system-ui;cursor:pointer";
+  const settingsContent=document.createElement("div");
+  settingsContent.id="fm-settings-content";
+  settingsContent.hidden=true;
+  settingsTitle.addEventListener("click",()=>{settingsContent.hidden=!settingsContent.hidden;settingsTitle.setAttribute("aria-expanded",String(!settingsContent.hidden));settingsTitle.textContent="⚙️ Settings  "+(settingsContent.hidden?"▾":"▴")});
   const settingsIntro=document.createElement("p");
   settingsIntro.textContent="Manage this app on your device and check for the latest version.";
   settingsIntro.style.cssText="font:12px/1.5 system-ui;color:#63746a;margin:4px 0 10px";
@@ -435,7 +441,8 @@
   });
   // Editable account details and everyday preferences live inside this existing Settings section.
   const accountEditor=document.createElement("div");
-  accountEditor.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
+  accountEditor.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;cursor:pointer";
+  accountEditor.addEventListener("click",event=>{if(event.target===accountEditor){accountEditorTitle.click();}});
   const accountEditorTitle=document.createElement("button");accountEditorTitle.type="button";accountEditorTitle.textContent="👤 Personal details  ▾";accountEditorTitle.setAttribute("aria-expanded","false");accountEditorTitle.style.cssText="display:block;width:100%;padding:8px 0;border:0;background:transparent;text-align:left;color:#183c2b;font:850 14px system-ui;cursor:pointer";
   const accountEditorContent=document.createElement("div");accountEditorContent.hidden=true;
   const accountEditorHelp=document.createElement("p");
@@ -478,7 +485,8 @@
     finally{detailSave.disabled=false;detailSave.textContent="Save personal details"}
   });
   const preferenceBox=document.createElement("div");
-  preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
+  preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;cursor:pointer";
+  preferenceBox.addEventListener("click",event=>{if(event.target===preferenceBox){preferenceTitle.click();}});
   const preferenceTitle=document.createElement("button");preferenceTitle.type="button";preferenceTitle.textContent="🔔 App preferences  ▾";preferenceTitle.setAttribute("aria-expanded","false");preferenceTitle.style.cssText="display:block;width:100%;padding:8px 0;border:0;background:transparent;text-align:left;color:#183c2b;font:850 14px system-ui;cursor:pointer";
   const preferenceContent=document.createElement("div");preferenceContent.hidden=true;
   const soundLabel=document.createElement("label");soundLabel.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 0;font:13px system-ui;color:#294537";
@@ -507,7 +515,8 @@
   preferenceContent.append(soundLabel,languageLabel,languageSelect,privacyButton);preferenceTitle.addEventListener("click",()=>{preferenceContent.hidden=!preferenceContent.hidden;preferenceTitle.setAttribute("aria-expanded",String(!preferenceContent.hidden));preferenceTitle.textContent="🔔 App preferences  "+(preferenceContent.hidden?"▾":"▴")});
   accountEditor.append(accountEditorTitle,accountEditorContent);
   preferenceBox.append(preferenceTitle,preferenceContent);
-  settingsBox.append(settingsTitle,settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings,accountEditor,preferenceBox);
+  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings,accountEditor,preferenceBox);
+  settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
 
