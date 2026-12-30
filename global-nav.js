@@ -329,13 +329,15 @@
     main :is(.order.new){border-left:5px solid #d6a84f!important}
     main :is(.bottom){background:#14232aee!important;border-color:#344750!important}
     #fm-promo-strip .fm-promo-card{border:1px solid #ffffff20!important}
-    #fm-side-app-nav-panel{background:#15242b!important;color:#f4f7f6!important;border-left:1px solid #344750!important}
-    #fm-side-app-nav-panel :is(h1,h2,h3,strong,p,span,label,small){color:#f4f7f6!important}
-    #fm-side-app-nav-panel .fm-side-app-link{background:#20333b!important;color:#f4f7f6!important;border-color:#3b5058!important}
-    #fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#1b493a!important;color:#b7f3d4!important;border-color:#29966d!important}
-    #fm-side-app-nav-panel :is(button,select,input){background:#f7faf8!important;color:#17251f!important}
-    #fm-side-app-nav-panel .fm-side-note{color:#b6c4c0!important}
-    #fm-side-app-nav-trigger{background:#1b493a!important;color:#fff!important;border:1px solid #62a98c!important}
+    /* Keep the side drawer in its original light green-and-white appearance. */
+    #fm-side-app-nav-panel{background:#fff!important;color:#183c2b!important;border-left:1px solid #e7eee8!important}
+    #fm-side-app-nav-panel :is(h1,h2,h3,strong,p,span,label,small){color:#183c2b!important}
+    #fm-side-app-nav-panel .fm-side-head strong{color:#123b2d!important}
+    #fm-side-app-nav-panel .fm-side-app-link{background:#f8fbf8!important;color:#183c2b!important;border-color:#e7eee8!important}
+    #fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#e7f3e9!important;color:#145b38!important;border-color:#c5dfca!important}
+    #fm-side-app-nav-panel :is(button,select,input){background:#fff!important;color:#183c2b!important;border-color:#d8e6dc!important}
+    #fm-side-app-nav-panel .fm-side-note{color:#78847c!important}
+    #fm-side-app-nav-trigger{background:#ffffff20!important;color:#fff!important;border:1px solid #ffffff80!important}
     :focus-visible{outline:3px solid #d6a84f!important;outline-offset:3px}
     @media(prefers-reduced-motion:no-preference){main :is(.card,.panel,.order,.job,.application){transition:background-color .18s,border-color .18s,box-shadow .18s}}
   `;
