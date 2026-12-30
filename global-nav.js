@@ -213,14 +213,20 @@
 .fm-promo-video-copy p{font:500 13px/1.5 system-ui;color:#fff4df;margin:0}
 @media(max-width:650px){.fm-promo-video{flex:0 0 88%;min-height:165px}.fm-promo-card{min-height:145px!important}}`;
   style.textContent += "\nheader #installAppBtn,header #installPartnerApp,header #accountBtn,header #signOut,header #logout,header #signOutBtn{display:none!important}\nbody:has(#ordersPage) .tabs,body:has(#ordersPage) #bottomNav,body:has(#availableTab) #bottomNav,body:has(#drawerShade) #bottomNav{display:none!important}\n";
-  style.textContent += "\n/* FoodMitra contrast rule: dark navigation surfaces; black text on all white surfaces. */\n#fm-side-app-nav-panel{background:#17251f!important;color:#f7fbf8!important}\n#fm-side-app-nav-panel .fm-side-head strong,#fm-side-app-nav-panel .fm-side-label,#fm-side-app-nav-panel .fm-side-note{color:#e4eee7!important}\n#fm-side-app-nav-panel .fm-side-app-link{background:#263a30!important;border-color:#40584a!important;color:#fff!important}\n#fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#345a43!important;color:#fff!important}\n#fm-app-settings{background:#1d3328!important;border-color:#42604d!important;color:#fff!important}\n#fm-settings-content{background:#203a2d!important;color:#fff!important}\n#fm-settings-content :is(p,label,span,strong,small,h1,h2,h3){color:#fff!important}\n#fm-settings-content :is(input,select,textarea){background:#fff!important;color:#000!important;border-color:#aebbb1!important}\n#fm-settings-content :is(input,select,textarea)::placeholder{color:#555!important}\n[style*=\"background:#fff\"],[style*=\"background: #fff\"],[style*=\"background:white\"],[style*=\"background: white\"],[style*=\"background-color:#fff\"],[style*=\"background-color: #fff\"],[style*=\"background-color:white\"],[style*=\"background-color: white\"]{color:#000!important}\n[style*=\"background:#fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background: #fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background:white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background: white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color:#fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color: #fff\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color:white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th),\n[style*=\"background-color: white\"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th){color:#000!important}\n:is(.panel,.card,.application,.dialog,.login,.empty,.stat,.settings-page,.settings-card,.account-card,.profile-card,.form-card,.order-card,.customer-card,.restaurant-card,.cart-card,.checkout-card){color:#000}
-:is(.panel,.card,.application,.dialog,.login,.empty,.stat,.settings-page,.settings-card,.account-card,.profile-card,.form-card,.order-card,.customer-card,.restaurant-card,.cart-card,.checkout-card) :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#000!important}
-
-:is(.search,.hero-art,.chip,.restaurant,.badge,.notice,.drawer,.field,.browse-tools,.browse-sort,.profile-panel,.profile-signout,.customer-order-card,.login,.card,.order,.metric,.newpill,.empty,.bottom,.reg-dialog,.perk,.panel,.job,.menuBtn,.modal,.wrap>section,.tabs button,.tabs) {color:#000!important}
-:is(.search,.hero-art,.chip,.restaurant,.badge,.notice,.drawer,.field,.browse-tools,.browse-sort,.profile-panel,.profile-signout,.customer-order-card,.login,.card,.order,.metric,.newpill,.empty,.bottom,.reg-dialog,.perk,.panel,.job,.menuBtn,.modal,.wrap>section,.tabs button,.tabs) :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#000!important}
-
-\n";
-
+  style.textContent += `
+    /* FoodMitra navigation and contrast */
+    #fm-side-app-nav-trigger{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;margin-left:8px;padding:10px 14px;border:1px solid #ffffff80;border-radius:11px;background:#ffffff20;color:#fff!important;font:800 14px system-ui;white-space:nowrap;cursor:pointer;visibility:visible;opacity:1;position:relative;z-index:10}
+    #fm-side-app-nav-shade{position:fixed;inset:0;z-index:20000;background:#0b1912a8;opacity:0;visibility:hidden;pointer-events:none}
+    #fm-side-app-nav-shade.fm-open{opacity:1;visibility:visible;pointer-events:auto}
+    #fm-side-app-nav-panel{background:#17251f!important;color:#f7fbf8!important}
+    #fm-side-app-nav-panel .fm-side-head strong,#fm-side-app-nav-panel .fm-side-label,#fm-side-app-nav-panel .fm-side-note{color:#e4eee7!important}
+    #fm-side-app-nav-panel .fm-side-app-link{background:#263a30!important;border-color:#40584a!important;color:#fff!important}
+    #fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#345a43!important;color:#fff!important}
+    #fm-app-settings{background:#1d3328!important;border-color:#42604d!important;color:#fff!important}
+    #fm-settings-content{background:#203a2d!important;color:#fff!important}
+    #fm-settings-content :is(p,label,span,strong,small,h1,h2,h3){color:#fff!important}
+    #fm-settings-content :is(input,select,textarea),input,select,textarea{background:#fff!important;color:#000!important;border-color:#aebbb1!important}
+    input::placeholder,textarea::placeholder{color:#555!important}
     #fm-side-app-nav-panel.fm-settings-mode .fm-side-label,
     #fm-side-app-nav-panel.fm-settings-mode #fm-side-quick-links,
     #fm-side-app-nav-panel.fm-settings-mode #fm-side-app-links,
@@ -228,27 +234,16 @@
     #fm-side-app-nav-panel.fm-settings-mode #fm-install-help,
     #fm-side-app-nav-panel.fm-settings-mode .fm-side-note{display:none!important}
     #fm-side-app-nav-panel.fm-settings-mode #fm-app-settings{display:block!important}
-    #fm-side-app-nav-panel{background:#17251e!important;color:#fff!important}
-    #fm-side-app-nav-panel .fm-side-head strong{color:#fff!important}
-    #fm-side-app-nav-panel .fm-side-label,#fm-side-app-nav-panel .fm-side-note{color:#c2d2c7!important}
-    #fm-side-app-nav-panel .fm-side-app-link{background:#263a30!important;color:#fff!important;border-color:#40584a!important}
-    #fm-app-settings{background:#1d3328!important;color:#fff!important;border-color:#42604d!important}
-    #fm-settings-content{background:#203a2d!important;color:#fff!important}
-    #fm-settings-content :is(p,label,span,strong,small,h1,h2,h3){color:#fff!important}
-    #fm-settings-content :is(input,select,textarea){background:#fff!important;color:#000!important}
-    #fm-settings-content :is(input,select,textarea)::placeholder{color:#555!important}
-    /* Consistent dark FoodMitra surfaces across customer, restaurant, rider and admin apps */
     body{background:linear-gradient(145deg,#101a15 0%,#17251e 55%,#101b18 100%)!important;color:#f4f7f4!important}
     main{color:#f4f7f4!important}
     main section:not(.admin-home),main article,.card,.menu-card,.food-card,.restaurant-card,.profile-card,.order-card,.dashboard-card,.delivery-card,.job-card,.form-card,.partner-card,.table-wrap,.panel,.application,.stat,.empty,.dialog,.login,.admin-shortcut{background:#1e2d25!important;color:#f4f7f4!important;border-color:#3a5144!important;box-shadow:0 12px 30px #0004!important}
-    main section:not(.admin-home) :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),main article :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.card :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.panel :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.application :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#f4f7f4!important}
+    main section:not(.admin-home) :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),main article :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.card :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),.panel :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#f4f7f4!important}
     .hint,.muted,.details,.fm-side-note{color:#c4d0c8!important}
-    input,select,textarea{background:#fff!important;color:#000!important;border-color:#9eafa3!important}
-    input::placeholder,textarea::placeholder{color:#555!important}
-    [style*="background:#fff"],[style*="background: #fff"],[style*="background:white"],[style*="background: white"],[style*="background-color:#fff"],[style*="background-color: #fff"],[style*="background-color:white"],[style*="background-color: white"]{color:#000!important}
+    [style*="background:#fff"],[style*="background: #fff"],[style*="background:white"],[style*="background: white"]{color:#000!important}
     [style*="background:#fff"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),[style*="background: #fff"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),[style*="background:white"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),[style*="background: white"] :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#000!important}
     .admin-home{background:linear-gradient(135deg,#17152f 0%,#302451 48%,#6246a2 100%)!important;color:#fff!important}
     .admin-home :is(h1,p,span,strong,small,div){color:#fff!important}
+  `;
   document.head.appendChild(style);
   const campaignSets=[
     {match:apps[0].match,cards:[
