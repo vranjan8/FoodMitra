@@ -468,7 +468,7 @@
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
   settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
-  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
+  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);quickLinks.after(settingsBox);}
 
   let fmAudio=null,fmToneTimer=null;
   const melodies=[
