@@ -30,6 +30,26 @@
 .dialog :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),
 .login :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#000!important}
 input,textarea,select{color:#000}
+
+/* FoodMitra admin: dark surfaces, black text on every white control */
+body{background:radial-gradient(ellipse at 85% 0%,#2d244a 0%,#111b18 48%,#101714 100%)!important;color:#f4f6f4!important}
+header{background:linear-gradient(110deg,#211b3c,#403064)!important;color:#fff!important}
+.panel,.application,.login,.stat,.empty,.dialog,.admin-shortcut{background:#1d2b25!important;color:#f5f7f5!important;border-color:#3b5145!important}
+.panel h1,.panel h2,.panel h3,.application h3,.login h1,.admin-shortcut strong{color:#fff!important}
+.hint,.muted,.details,.admin-shortcut small{color:#c2cec6!important}
+.details strong{color:#fff!important}
+.stat{background:#293b31!important;color:#fff!important}
+.empty{color:#c2cec6!important}
+.admin-shortcut{background:linear-gradient(145deg,#26382f,#202c27)!important;box-shadow:0 12px 28px #0004!important}
+.admin-shortcut .shortcut-icon{background:#44365f!important}
+.admin-home-foot{color:#c4c1d0!important}
+.admin-home-foot b{color:#fff!important}
+input,select,textarea{background:#fff!important;color:#000!important;border-color:#aab9ae!important}
+input::placeholder,textarea::placeholder{color:#555!important}
+button.neutral{background:#34483d!important;color:#fff!important}
+button.approve{background:#214b34!important;color:#fff!important}
+button.reject{background:#552c2a!important;color:#fff!important}
+.application .status{background:#34483d!important;color:#fff!important}
 </style></head><body>
 <header><div><b>FoodMitra</b><small>ADMIN · RESTAURANT APPLICATIONS</small></div><button id="logout" class="neutral hide" onclick="signOut()" style="display:none!important" aria-hidden="true" tabindex="-1">Sign out</button></header>
 <main class="wrap"><section id="login" class="panel login"><h1>Admin sign in</h1><p class="hint">Sign in with your FoodMitra admin account to review restaurant applications.</p><form onsubmit="signIn(event)"><label>Email<input id="email" type="email" autocomplete="username" required value="vivekplayzone@gmail.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" style="width:100%">Sign in</button></form><p id="loginMessage" class="message"></p></section>
@@ -180,4 +200,4 @@ async function rejectDispatchOrder(orderId){
 }
 async function signOut(){await db.auth.signOut();location.reload()}
 db.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});
-</script><script src="../../password-recovery.js?v=1"></script><script src="/FoodMitra/global-nav.js?v=52" defer></script></body></html>
+</script><script src="../../password-recovery.js?v=1"></script><script src="/FoodMitra/global-nav.js?v=53" defer></script></body></html>
