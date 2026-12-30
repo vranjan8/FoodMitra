@@ -297,6 +297,49 @@
     });
     document.body.appendChild(strip);
   }
+
+  // Unified premium FoodMitra visual system across every app.
+  style.textContent += `
+    :root{color-scheme:dark;--fm-bg:#101a20;--fm-surface:#18262e;--fm-raised:#21333c;--fm-border:#344750;--fm-text:#f4f7f6;--fm-muted:#b6c4c0;--fm-green:#15966a;--fm-green-dark:#0d7652;--fm-gold:#d6a84f}
+    html,body{background:#101a20!important;color:#f4f7f6!important}
+    body{background:radial-gradient(ellipse at 85% -10%,#1b493b 0%,transparent 36%),linear-gradient(145deg,#101a20,#14232a 58%,#101a20)!important;color:#f4f7f6!important}
+    header,.top{background:linear-gradient(110deg,#102b29,#174a3c 72%,#1c5b48)!important;color:#f4f7f6!important;border-bottom:1px solid #ffffff18!important;box-shadow:0 8px 28px #07110f66!important}
+    header :is(a,b,strong,small,span),.top :is(a,b,strong,small,span){color:#f4f7f6!important}
+    main,.wrap{color:#f4f7f6!important}
+    main :is(section,article,.card,.panel,.login,.order,.metric,.job,.application,.restaurant,.menu-card,.food-card,.restaurant-card,.profile-card,.dashboard-card,.table-wrap,.form-card,.intro,.rateitem,.empty,.dialog,.reg-dialog){background:#18262e!important;color:#f4f7f6!important;border:1px solid #344750!important;box-shadow:0 12px 30px #050c1055!important}
+    main :is(h1,h2,h3,h4,h5,h6){color:#f5f7f6!important}
+    main :is(p,li,label,span,strong,b,td,th,small,legend,dt,dd){color:inherit}
+    main :is(.hint,.muted,.sub,.subtext,.details,.order-details,.empty,.section-head p){color:#b6c4c0!important}
+    main :is(a){color:#65d6a7}
+    main :is(input,select,textarea){background:#f7faf8!important;color:#17251f!important;border:1px solid #9aada5!important;border-radius:11px!important}
+    main :is(input,select,textarea)::placeholder{color:#687a72!important;opacity:1}
+    main :is(button,.btn,[type=submit]),button,.btn,[type=submit]{background:#15966a!important;color:#fff!important;border:1px solid #20aa7b!important;border-radius:12px!important;box-shadow:0 5px 15px #071b1455!important;font-weight:800!important}
+    main :is(button:hover,.btn:hover,[type=submit]:hover),button:hover,.btn:hover,[type=submit]:hover{background:#0d7652!important}
+    main :is(button.light,.light,button.secondary,.secondary,.neutral){background:#263941!important;color:#f4f7f6!important;border:1px solid #52656b!important}
+    main :is(button.red,.red,.reject){background:#8f3438!important;color:#fff!important;border-color:#b64a4e!important}
+    main :is(button.orange,.orange,.primary){background:#15966a!important;color:#fff!important;border-color:#20aa7b!important}
+    main :is(.pill,.badge,.status){background:#24483d!important;color:#a9f0cf!important;border:1px solid #3b755f!important}
+    main :is(.newpill){background:#57452a!important;color:#ffe0a3!important}
+    main :is(.tabs button,.bottom button){background:#1b2b33!important;color:#dce6e2!important;border:1px solid #344750!important}
+    main :is(.tabs button.active,.bottom button.active){background:#15966a!important;color:#fff!important;border-color:#20aa7b!important}
+    main :is(.hero,.admin-home,.intro){background:linear-gradient(120deg,#123c32,#17664c 70%,#1b493f)!important;color:#fff!important}
+    main :is(.hero h1,.hero h2,.hero h3,.admin-home h1,.intro h1){color:#fff!important}
+    main :is(.hero p,.admin-home p,.intro p){color:#e0eee8!important}
+    main :is(.stat,.home-pills span){background:#213a35!important;color:#eaf7f0!important;border:1px solid #3a5b50!important}
+    main :is(.order.new){border-left:5px solid #d6a84f!important}
+    main :is(.bottom){background:#14232aee!important;border-color:#344750!important}
+    #fm-promo-strip .fm-promo-card{border:1px solid #ffffff20!important}
+    #fm-side-app-nav-panel{background:#15242b!important;color:#f4f7f6!important;border-left:1px solid #344750!important}
+    #fm-side-app-nav-panel :is(h1,h2,h3,strong,p,span,label,small){color:#f4f7f6!important}
+    #fm-side-app-nav-panel .fm-side-app-link{background:#20333b!important;color:#f4f7f6!important;border-color:#3b5058!important}
+    #fm-side-app-nav-panel .fm-side-app-link[aria-current=page]{background:#1b493a!important;color:#b7f3d4!important;border-color:#29966d!important}
+    #fm-side-app-nav-panel :is(button,select,input){background:#f7faf8!important;color:#17251f!important}
+    #fm-side-app-nav-panel .fm-side-note{color:#b6c4c0!important}
+    #fm-side-app-nav-trigger{background:#1b493a!important;color:#fff!important;border:1px solid #62a98c!important}
+    :focus-visible{outline:3px solid #d6a84f!important;outline-offset:3px}
+    @media(prefers-reduced-motion:no-preference){main :is(.card,.panel,.order,.job,.application){transition:background-color .18s,border-color .18s,box-shadow .18s}}
+  `;
+
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
   shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
   // Mount the drawer as soon as its shell exists; later optional settings
