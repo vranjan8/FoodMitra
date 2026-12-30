@@ -440,50 +440,9 @@
     if(target){target.click?.();target.scrollIntoView?.({behavior:"smooth",block:"center"});}
   });
   // Editable account details and everyday preferences live inside this existing Settings section.
+  // Personal account details are managed from the dedicated account/profile screen, not the side drawer.
   const accountEditor=document.createElement("div");
-  accountEditor.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;cursor:pointer";
-  accountEditor.addEventListener("click",event=>{if(event.target===accountEditor){accountEditorTitle.click();}});
-  const accountEditorTitle=document.createElement("button");accountEditorTitle.type="button";accountEditorTitle.textContent="👤 Personal details  ▾";accountEditorTitle.setAttribute("aria-expanded","false");accountEditorTitle.style.cssText="display:block;width:100%;padding:8px 0;border:0;background:transparent;text-align:left;color:#183c2b;font:850 14px system-ui;cursor:pointer";
-  const accountEditorContent=document.createElement("div");accountEditorContent.hidden=true;
-  const accountEditorHelp=document.createElement("p");
-  accountEditorHelp.textContent="Edit the name and mobile number saved with your FoodMitra sign-in account.";
-  accountEditorHelp.style.cssText="font:12px/1.5 system-ui;color:#63746a;margin:4px 0 10px";
-  const detailName=document.createElement("input");detailName.type="text";detailName.maxLength=70;detailName.placeholder="Full name";detailName.autocomplete="name";
-  const detailPhone=document.createElement("input");detailPhone.type="tel";detailPhone.maxLength=15;detailPhone.placeholder="Mobile number";detailPhone.autocomplete="tel";
-  const detailEmail=document.createElement("input");detailEmail.type="email";detailEmail.readOnly=true;detailEmail.placeholder="Sign in to view email";
-  [detailName,detailPhone,detailEmail].forEach((input,i)=>{input.style.cssText="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0;border:1px solid #d8e2dc;border-radius:10px;background:"+(i===2?"#f1f4f1":"#fff")+";color:#183c2b;font:14px system-ui";});
-  const detailSave=document.createElement("button");detailSave.type="button";detailSave.textContent="Save personal details";
-  detailSave.style.cssText="width:100%;padding:11px;margin:5px 0;border:0;border-radius:10px;background:#176344;color:#fff;font-weight:850";
-  const detailStatus=document.createElement("p");detailStatus.setAttribute("aria-live","polite");detailStatus.style.cssText="font:12px/1.5 system-ui;color:#52665a;margin:6px 0";
-  const getFoodMitraAuthClient=()=>{try{if(typeof supabaseClient!=="undefined"&&supabaseClient?.auth)return supabaseClient;if(typeof db!=="undefined"&&db?.auth)return db;if(typeof window.supabaseClient!=="undefined"&&window.supabaseClient?.auth)return window.supabaseClient;if(typeof window.db!=="undefined"&&window.db?.auth)return window.db;if(typeof fmAuthClient!=="undefined"&&fmAuthClient?.auth)return fmAuthClient;}catch(e){}return window.fmAuthClient||null};
-  async function loadSettingsAccount(){
-    const client=getFoodMitraAuthClient();
-    if(!client?.auth){detailStatus.textContent="Sign in to edit your account details.";return}
-    try{
-      const {data,error}=await client.auth.getUser();if(error)throw error;
-      const user=data?.user;if(!user){detailStatus.textContent="Sign in to edit your account details.";detailEmail.value="";detailName.value="";detailPhone.value="";return}
-      const meta=user.user_metadata||{};
-      detailName.value=String(meta.full_name||meta.name||meta.fullName||"");
-      detailPhone.value=String(meta.phone||user.phone||"");
-      detailEmail.value=user.email||"";
-      detailStatus.textContent="Your account details are ready to edit.";
-    }catch(error){detailStatus.textContent="Could not load account details: "+(error.message||"Please try again.")}
-  }
-  detailSave.addEventListener("click",async()=>{
-    const name=detailName.value.trim(),phone=detailPhone.value.trim(),client=getFoodMitraAuthClient();
-    if(name.length<2){detailStatus.textContent="Enter your full name.";detailName.focus();return}
-    if(phone&&!/^[+0-9() -]{7,15}$/.test(phone)){detailStatus.textContent="Enter a valid mobile number.";detailPhone.focus();return}
-    if(!client?.auth){detailStatus.textContent="Sign in first, then save your details.";return}
-    detailSave.disabled=true;detailSave.textContent="Saving…";detailStatus.textContent="Saving your account details…";
-    try{
-      const {data,error}=await client.auth.updateUser({data:{full_name:name,name,phone}});
-      if(error)throw error;
-      if(!data?.user)throw new Error("The account provider did not confirm the update.");
-      detailStatus.textContent="✓ Personal details saved successfully.";
-      document.dispatchEvent(new CustomEvent("foodmitra:account-updated",{detail:{user:data.user}}));
-    }catch(error){detailStatus.textContent="Could not save details: "+(error.message||"Please try again.")}
-    finally{detailSave.disabled=false;detailSave.textContent="Save personal details"}
-  });
+  accountEditor.style.cssText="display:none";
   const preferenceBox=document.createElement("div");
   preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;cursor:pointer";
   preferenceBox.addEventListener("click",event=>{if(event.target===preferenceBox){preferenceTitle.click();}});
@@ -515,7 +474,7 @@
   preferenceContent.append(soundLabel,languageLabel,languageSelect,privacyButton);preferenceTitle.addEventListener("click",()=>{preferenceContent.hidden=!preferenceContent.hidden;preferenceTitle.setAttribute("aria-expanded",String(!preferenceContent.hidden));preferenceTitle.textContent="🔔 App preferences  "+(preferenceContent.hidden?"▾":"▴")});
   accountEditor.append(accountEditorTitle,accountEditorContent);
   preferenceBox.append(preferenceTitle,preferenceContent);
-  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings,accountEditor,preferenceBox);
+  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings,preferenceBox);
   settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
