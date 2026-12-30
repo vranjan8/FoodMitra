@@ -5,7 +5,7 @@
   const earlyHeader=document.querySelector("header");
   if(earlyHeader&&!earlyHeader.querySelector(".menuBtn")&&!document.getElementById("fm-side-app-nav-trigger")){
     const earlyTrigger=document.createElement("button");
-    earlyTrigger.id="fm-side-app-nav-trigger";earlyTrigger.type="button";earlyTrigger.textContent="☰ Menu";
+    earlyTrigger.id="fm-side-app-nav-trigger";earlyTrigger.type="button";earlyTrigger.textContent="☰ More";
     earlyTrigger.setAttribute("aria-expanded","false");earlyTrigger.setAttribute("aria-label","Open FoodMitra menu");
     earlyTrigger.style.cssText="display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;position:relative;z-index:6;min-height:44px;margin-left:8px;padding:10px 14px;border:1px solid #ffffff80;border-radius:11px;background:#ffffff20;color:#ffffff;font:800 14px system-ui;white-space:nowrap;cursor:pointer;visibility:visible;opacity:1";
     (earlyHeader.querySelector(".nav")||earlyHeader).appendChild(earlyTrigger);
@@ -267,7 +267,7 @@
     document.body.appendChild(strip);
   }
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
-  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
+  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
   // Mount the drawer as soon as its shell exists; later optional settings
   // enhancements must not prevent the menu from opening.
   document.body.appendChild(shade);
@@ -280,7 +280,7 @@
     ["📥","Orders",()=>document.querySelector('[data-page="orders"]')?.click()],
     ["🍽️","Menu management",()=>document.querySelector('[data-page="menu"]')?.click()],
     ["📊","Sales",()=>document.querySelector('[data-page="sales"]')?.click()],
-    ["⚙️","Settings",()=>document.querySelector('[data-page="settings"]')?.click()]
+    
   ]:apps[2].match.includes(path)?[
     ["📍","Available orders",()=>document.querySelector('[data-tab="available"]')?.click()],
     ["🛵","My deliveries",()=>document.querySelector('[data-tab="active"]')?.click()],
@@ -428,17 +428,6 @@
   const settingsSignOut=document.createElement("button");settingsSignOut.id="fm-settings-signout";settingsSignOut.type="button";settingsSignOut.textContent="↪ Sign out";settingsSignOut.style.cssText="display:none;width:100%;padding:12px;margin-top:8px;border:1px solid #f0d8d3;border-radius:10px;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
   settingsSignOut.addEventListener("click",async()=>{try{if(fmAuthClient?.auth)await fmAuthClient.auth.signOut();else if(typeof window.signOut==="function")await window.signOut();else if(typeof window.signOutUser==="function")await window.signOutUser();else{const status=document.getElementById("loginMessage")||document.getElementById("message");if(status)status.textContent="Sign out is not available on this screen.";}}catch(e){alert("Could not sign out: "+(e.message||"Please try again."));}});
   authSettings.append(authHeading,settingsSignIn,settingsSignOut);
-  const accountSettings=document.createElement("button");
-  accountSettings.type="button";accountSettings.textContent="👤 Account & profile";
-  accountSettings.style.cssText="display:block;width:100%;padding:12px;border:1px solid #dce9df;border-radius:10px;background:#fff;color:#183c2b;font-weight:800;margin:8px 0;text-align:left";
-  accountSettings.addEventListener("click",()=>{
-    closeMenu();
-    const target=apps[0].match.includes(path)?document.getElementById("accountBtn"):
-      apps[1].match.includes(path)?document.querySelector('[data-page="settings"]'):
-      apps[2].match.includes(path)?document.querySelector('[data-tab="profile"]'):
-      apps[3].match.includes(path)?document.getElementById("login"):document.getElementById("partnerForm");
-    if(target){target.click?.();target.scrollIntoView?.({behavior:"smooth",block:"center"});}
-  });
   // Editable account details and everyday preferences live inside this existing Settings section.
   // Personal account details are managed from the dedicated account/profile screen, not the side drawer.
   const accountEditor=document.createElement("div");
@@ -474,7 +463,7 @@
   preferenceContent.append(soundLabel,languageLabel,languageSelect,privacyButton);preferenceTitle.addEventListener("click",()=>{preferenceContent.hidden=!preferenceContent.hidden;preferenceTitle.setAttribute("aria-expanded",String(!preferenceContent.hidden));preferenceTitle.textContent="🔔 App preferences  "+(preferenceContent.hidden?"▾":"▴")});
   accountEditor.append(accountEditorTitle,accountEditorContent);
   preferenceBox.append(preferenceTitle,preferenceContent);
-  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountSettings,preferenceBox);
+  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountEditor,preferenceBox);
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
   settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
