@@ -1,5 +1,16 @@
 (()=>{
   if(document.getElementById("fm-side-app-nav")) return;
+  // Create the menu trigger immediately so it remains visible even if a later
+  // optional enhancement in this shared script fails.
+  const earlyHeader=document.querySelector("header");
+  if(earlyHeader&&!earlyHeader.querySelector(".menuBtn")&&!document.getElementById("fm-side-app-nav-trigger")){
+    const earlyTrigger=document.createElement("button");
+    earlyTrigger.id="fm-side-app-nav-trigger";earlyTrigger.type="button";earlyTrigger.textContent="☰ Menu";
+    earlyTrigger.setAttribute("aria-expanded","false");earlyTrigger.setAttribute("aria-label","Open FoodMitra menu");
+    earlyTrigger.style.cssText="display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;position:relative;z-index:6;min-height:44px;margin-left:8px;padding:10px 14px;border:1px solid #ffffff80;border-radius:11px;background:#ffffff20;color:#ffffff;font:800 14px system-ui;white-space:nowrap;cursor:pointer;visibility:visible;opacity:1";
+    (earlyHeader.querySelector(".nav")||earlyHeader).appendChild(earlyTrigger);
+    earlyTrigger.addEventListener("click",()=>{const menu=document.getElementById("fm-side-app-nav-shade");if(menu){menu.classList.add("fm-open");earlyTrigger.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";}});
+  }
   const base="/FoodMitra/";
   const apps=[
     {icon:"🛍️",label:"Customer app",url:base+"customer/",match:["/FoodMitra","/FoodMitra/","/FoodMitra/customer","/FoodMitra/customer/index.html"]},
