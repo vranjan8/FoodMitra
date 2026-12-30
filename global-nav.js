@@ -296,6 +296,8 @@
     ["🤝","Restaurant application",()=>document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth"})],
     ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
   ];
+  // Keep Settings visible in the side drawer for every workspace.
+  quickItems.push(["⚙️","Settings",()=>{const toggle=document.getElementById("fm-settings-toggle");if(toggle){if(document.getElementById("fm-settings-content")?.hidden)toggle.click();document.getElementById("fm-app-settings")?.scrollIntoView({behavior:"smooth",block:"start"});}}]);
   const authMenuButtons={};
   quickItems.forEach(([icon,label,action])=>{
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
@@ -387,7 +389,7 @@
   settingsBox.id="fm-app-settings";
   settingsBox.style.cssText="padding:14px;margin:14px 0;border:1px solid #dce9df;border-radius:15px;background:#f5faf6;color:#183c2b";
   const settingsTitle=document.createElement("button");
-  settingsTitle.type="button";
+  settingsTitle.type="button";settingsTitle.id="fm-settings-toggle";
   settingsTitle.textContent="⚙️ Settings  ▾";
   settingsTitle.setAttribute("aria-expanded","false");
   settingsTitle.style.cssText="display:flex;align-items:center;justify-content:space-between;width:100%;padding:4px 0 10px;border:0;background:transparent;color:#183c2b;text-align:left;font:900 17px system-ui;cursor:pointer";
