@@ -305,7 +305,7 @@
     if(/^Sign out/i.test(label)){button.dataset.fmAuthAction="signout";button.style.setProperty("display","none","important");authMenuButtons.signout=button;}
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
-    button.addEventListener("click",()=>{closeMenu();action()});quickLinks.appendChild(button);
+    button.addEventListener("click",()=>{if(label==="Settings"){const toggle=document.getElementById("fm-settings-toggle");if(toggle&&document.getElementById("fm-settings-content")?.hidden)toggle.click();document.getElementById("fm-app-settings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}closeMenu();action()});quickLinks.appendChild(button);
   });
   // Keep account actions in the drawer synchronized with the real Supabase session.
   let fmAuthClient=null;
