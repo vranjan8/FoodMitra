@@ -464,7 +464,8 @@
   accountEditor.append(accountEditorTitle,accountEditorContent);
   preferenceBox.append(preferenceTitle,preferenceContent);
   settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountEditor,preferenceBox);
-  if(apps[1].match.includes(path)){const restaurantSettings=document.getElementById("settingsPage");if(restaurantSettings){restaurantSettings.classList.remove("page","active");restaurantSettings.id="settingsPage";restaurantSettings.style.display="block";settingsContent.appendChild(restaurantSettings);}}\n  if(apps[2].match.includes(path)){const riderPreferences=document.getElementById("riderPreferences");if(riderPreferences){languageLabel.remove();languageSelect.remove();settingsContent.appendChild(riderPreferences);}}
+  if(apps[1].match.includes(path)){const restaurantSettings=document.getElementById("settingsPage");if(restaurantSettings){restaurantSettings.classList.remove("page","active");restaurantSettings.id="settingsPage";restaurantSettings.style.display="block";settingsContent.appendChild(restaurantSettings);}}
+  if(apps[2].match.includes(path)){const riderPreferences=document.getElementById("riderPreferences");if(riderPreferences){languageLabel.remove();languageSelect.remove();settingsContent.appendChild(riderPreferences);}}
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
   settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
