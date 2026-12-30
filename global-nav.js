@@ -468,7 +468,7 @@
   if(apps[2].match.includes(path)){const riderPreferences=document.getElementById("riderPreferences");if(riderPreferences){languageLabel.remove();languageSelect.remove();settingsContent.appendChild(riderPreferences);}}
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
   settingsBox.append(settingsTitle,settingsContent);
-  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);quickLinks.after(settingsBox);}
+  const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);drawerPanel.insertBefore(settingsBox,quickLinks);}
   // Do not call the legacy account-loader here: account editing is intentionally inside Settings and the old helper is not defined.
 
   let fmAudio=null,fmToneTimer=null;
