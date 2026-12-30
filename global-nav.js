@@ -433,7 +433,80 @@
       apps[3].match.includes(path)?document.getElementById("login"):document.getElementById("partnerForm");
     if(target){target.click?.();target.scrollIntoView?.({behavior:"smooth",block:"center"});}
   });
-  settingsBox.append(settingsTitle,settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings);
+  // Editable account details and everyday preferences live inside this existing Settings section.
+  const accountEditor=document.createElement("div");
+  accountEditor.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
+  const accountEditorTitle=document.createElement("strong");
+  accountEditorTitle.textContent="👤 Personal details";
+  accountEditorTitle.style.cssText="display:block;font:850 14px system-ui;color:#183c2b;margin-bottom:8px";
+  const accountEditorHelp=document.createElement("p");
+  accountEditorHelp.textContent="Edit the name and mobile number saved with your FoodMitra sign-in account.";
+  accountEditorHelp.style.cssText="font:12px/1.5 system-ui;color:#63746a;margin:4px 0 10px";
+  const detailName=document.createElement("input");detailName.type="text";detailName.maxLength=70;detailName.placeholder="Full name";detailName.autocomplete="name";
+  const detailPhone=document.createElement("input");detailPhone.type="tel";detailPhone.maxLength=15;detailPhone.placeholder="Mobile number";detailPhone.autocomplete="tel";
+  const detailEmail=document.createElement("input");detailEmail.type="email";detailEmail.readOnly=true;detailEmail.placeholder="Sign in to view email";
+  [detailName,detailPhone,detailEmail].forEach((input,i)=>{input.style.cssText="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0;border:1px solid #d8e2dc;border-radius:10px;background:"+(i===2?"#f1f4f1":"#fff")+";color:#183c2b;font:14px system-ui";});
+  const detailSave=document.createElement("button");detailSave.type="button";detailSave.textContent="Save personal details";
+  detailSave.style.cssText="width:100%;padding:11px;margin:5px 0;border:0;border-radius:10px;background:#176344;color:#fff;font-weight:850";
+  const detailStatus=document.createElement("p");detailStatus.setAttribute("aria-live","polite");detailStatus.style.cssText="font:12px/1.5 system-ui;color:#52665a;margin:6px 0";
+  const getFoodMitraAuthClient=()=>{try{if(typeof fmAuthClient!=="undefined"&&fmAuthClient)return fmAuthClient;if(typeof supabaseClient!=="undefined"&&supabaseClient)return supabaseClient;}catch(e){}return window.fmAuthClient||window.supabaseClient||null};
+  async function loadSettingsAccount(){
+    const client=getFoodMitraAuthClient();
+    if(!client?.auth){detailStatus.textContent="Sign in to edit your account details.";return}
+    try{
+      const {data,error}=await client.auth.getUser();if(error)throw error;
+      const user=data?.user;if(!user){detailStatus.textContent="Sign in to edit your account details.";detailEmail.value="";detailName.value="";detailPhone.value="";return}
+      const meta=user.user_metadata||{};
+      detailName.value=String(meta.full_name||meta.name||meta.fullName||"");
+      detailPhone.value=String(meta.phone||user.phone||"");
+      detailEmail.value=user.email||"";
+      detailStatus.textContent="Your account details are ready to edit.";
+    }catch(error){detailStatus.textContent="Could not load account details: "+(error.message||"Please try again.")}
+  }
+  detailSave.addEventListener("click",async()=>{
+    const name=detailName.value.trim(),phone=detailPhone.value.trim(),client=getFoodMitraAuthClient();
+    if(name.length<2){detailStatus.textContent="Enter your full name.";detailName.focus();return}
+    if(phone&&!/^[+0-9() -]{7,15}$/.test(phone)){detailStatus.textContent="Enter a valid mobile number.";detailPhone.focus();return}
+    if(!client?.auth){detailStatus.textContent="Sign in first, then save your details.";return}
+    detailSave.disabled=true;detailSave.textContent="Saving…";detailStatus.textContent="Saving your account details…";
+    try{
+      const {data,error}=await client.auth.updateUser({data:{full_name:name,name,phone}});
+      if(error)throw error;
+      if(!data?.user)throw new Error("The account provider did not confirm the update.");
+      detailStatus.textContent="✓ Personal details saved successfully.";
+      document.dispatchEvent(new CustomEvent("foodmitra:account-updated",{detail:{user:data.user}}));
+    }catch(error){detailStatus.textContent="Could not save details: "+(error.message||"Please try again.")}
+    finally{detailSave.disabled=false;detailSave.textContent="Save personal details"}
+  });
+  const preferenceBox=document.createElement("div");
+  preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
+  const preferenceTitle=document.createElement("strong");preferenceTitle.textContent="🔔 App preferences";preferenceTitle.style.cssText="display:block;font:850 14px system-ui;color:#183c2b;margin-bottom:8px";
+  const soundLabel=document.createElement("label");soundLabel.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 0;font:13px system-ui;color:#294537";
+  const soundToggle=document.createElement("input");soundToggle.type="checkbox";soundToggle.checked=localStorage.getItem("fm_settings_order_sound")!=="off";
+  soundLabel.append(soundToggle,document.createTextNode("Enable order alert sounds"));
+  soundToggle.addEventListener("change",()=>{localStorage.setItem("fm_settings_order_sound",soundToggle.checked?"on":"off");detailStatus.textContent="Order sound preference saved on this device."});
+  const languageLabel=document.createElement("label");languageLabel.textContent="Preferred language";languageLabel.style.cssText="display:block;font:700 12px system-ui;color:#52665a;margin:8px 0 4px";
+  const languageSelect=document.createElement("select");languageSelect.style.cssText="width:100%;padding:11px;border:1px solid #d8e2dc;border-radius:10px;background:#fff;color:#183c2b;font:14px system-ui";
+  [["en","English"],["hi","हिन्दी"],["te","తెలుగు"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;languageSelect.appendChild(option)});
+  languageSelect.value=localStorage.getItem("fm_settings_language")||"en";
+  languageSelect.addEventListener("change",()=>{localStorage.setItem("fm_settings_language",languageSelect.value);detailStatus.textContent="Language preference saved. App translations will appear as they become available."});
+  const privacyButton=document.createElement("button");privacyButton.type="button";privacyButton.textContent="🔐 Reset password by email";
+  privacyButton.style.cssText="width:100%;padding:11px;margin-top:10px;border:1px solid #dce9df;border-radius:10px;background:#f7fbf7;color:#183c2b;font-weight:800;text-align:left";
+  privacyButton.addEventListener("click",async()=>{
+    const client=getFoodMitraAuthClient();
+    if(!client?.auth){detailStatus.textContent="Sign in to your FoodMitra account first.";return}
+    try{
+      const {data,error}=await client.auth.getUser();if(error)throw error;
+      const email=data?.user?.email;if(!email){detailStatus.textContent="No email address is available for this account.";return}
+      const {error:resetError}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+      if(resetError)throw resetError;
+      detailStatus.textContent="Password reset email sent to "+email+". Check your inbox and spam folder.";
+    }catch(error){detailStatus.textContent="Could not send reset email: "+(error.message||"Please try again.")}
+  });
+  accountEditor.append(accountEditorTitle,accountEditorHelp,detailName,detailPhone,detailEmail,detailSave,detailStatus);
+  preferenceBox.append(preferenceTitle,soundLabel,languageLabel,languageSelect,privacyButton);
+  settingsBox.append(settingsTitle,settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings,accountEditor,preferenceBox);
+  loadSettingsAccount();
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
 
   let fmAudio=null,fmToneTimer=null;
