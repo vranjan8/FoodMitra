@@ -22,6 +22,14 @@
 .admin-section .section-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .admin-section .section-top h1{margin:0!important}
 @media(max-width:560px){.admin-shortcuts{grid-template-columns:1fr}.admin-shortcut{min-height:118px}.admin-home{border-radius:20px}}
+
+/* White surfaces always use black text for accessibility and contrast. */
+.panel,.application,.dialog,.login,.empty{color:#000!important}
+.panel :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),
+.application :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),
+.dialog :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div),
+.login :is(h1,h2,h3,h4,p,span,strong,small,label,a,li,td,th,div){color:#000!important}
+input,textarea,select{color:#000}
 </style></head><body>
 <header><div><b>FoodMitra</b><small>ADMIN · RESTAURANT APPLICATIONS</small></div><button id="logout" class="neutral hide" onclick="signOut()" style="display:none!important" aria-hidden="true" tabindex="-1">Sign out</button></header>
 <main class="wrap"><section id="login" class="panel login"><h1>Admin sign in</h1><p class="hint">Sign in with your FoodMitra admin account to review restaurant applications.</p><form onsubmit="signIn(event)"><label>Email<input id="email" type="email" autocomplete="username" required value="vivekplayzone@gmail.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" style="width:100%">Sign in</button></form><p id="loginMessage" class="message"></p></section>
@@ -172,4 +180,4 @@ async function rejectDispatchOrder(orderId){
 }
 async function signOut(){await db.auth.signOut();location.reload()}
 db.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});
-</script><script src="../../password-recovery.js?v=1"></script><script src="/FoodMitra/global-nav.js?v=50" defer></script></body></html>
+</script><script src="../../password-recovery.js?v=1"></script><script src="/FoodMitra/global-nav.js?v=51" defer></script></body></html>
