@@ -378,7 +378,7 @@
   toneNames.forEach((name,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=(i+1)+". "+name;toneSelect.appendChild(o)});
   toneSelect.value=localStorage.getItem("fm_alert_tone")||"0";
   const toneBox=document.createElement("div");toneBox.style.cssText="padding:12px;margin:12px 0;border:1px solid #e5eee8;border-radius:14px;background:#f7fbf7";
-  const toneTitle=document.createElement("strong");toneTitle.textContent="🔊 Order alert music · 10 loud tones";
+  const toneTitle=document.createElement("button");toneTitle.type="button";toneTitle.textContent="🔊 Order alert music · 10 loud tones  ▾";toneTitle.setAttribute("aria-expanded","false");toneTitle.style.cssText="width:100%;padding:10px 0;border:0;background:transparent;text-align:left;color:#183c2b;font:850 14px system-ui;cursor:pointer";
   const toneHelp=document.createElement("p");toneHelp.textContent="Choose and preview a loud original alert. Set alert volume below. Your selection is shared across FoodMitra apps on this device.";
   toneHelp.style.cssText="font:12px/1.45 system-ui;color:#63746a;margin:5px 0";
   const preview=document.createElement("button");preview.type="button";preview.textContent="▶ Preview selected alert";preview.style.cssText="width:100%;padding:10px;border:0;border-radius:10px;background:#e4efe7;color:#183c2b;font-weight:800";
@@ -388,7 +388,7 @@
   toneSelect.addEventListener("change",()=>localStorage.setItem("fm_alert_tone",toneSelect.value));
   alertVolume.addEventListener("input",()=>{localStorage.setItem("fm_alert_volume",alertVolume.value);alertVolumeValue.textContent=Math.round(Number(alertVolume.value)*100)+"%"});
   preview.addEventListener("click",()=>window.fmPlayTonePreview?.(Number(toneSelect.value)));
-  toneBox.append(toneTitle,toneHelp,toneSelect,preview,alertVolumeLabel,alertVolume,alertVolumeValue);
+  const toneContent=document.createElement("div");toneContent.hidden=true;toneContent.append(toneHelp,toneSelect,preview,alertVolumeLabel,alertVolume,alertVolumeValue);toneTitle.addEventListener("click",()=>{toneContent.hidden=!toneContent.hidden;toneTitle.setAttribute("aria-expanded",String(!toneContent.hidden));toneTitle.textContent="🔊 Order alert music · 10 loud tones  "+(toneContent.hidden?"▾":"▴")});toneBox.append(toneTitle,toneContent);
 
   // Shared Settings panel available in every FoodMitra workspace.
   const settingsBox=document.createElement("section");
@@ -436,9 +436,8 @@
   // Editable account details and everyday preferences live inside this existing Settings section.
   const accountEditor=document.createElement("div");
   accountEditor.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
-  const accountEditorTitle=document.createElement("strong");
-  accountEditorTitle.textContent="👤 Personal details";
-  accountEditorTitle.style.cssText="display:block;font:850 14px system-ui;color:#183c2b;margin-bottom:8px";
+  const accountEditorTitle=document.createElement("button");accountEditorTitle.type="button";accountEditorTitle.textContent="👤 Personal details  ▾";accountEditorTitle.setAttribute("aria-expanded","false");accountEditorTitle.style.cssText="display:block;width:100%;padding:8px 0;border:0;background:transparent;text-align:left;color:#183c2b;font:850 14px system-ui;cursor:pointer";
+  const accountEditorContent=document.createElement("div");accountEditorContent.hidden=true;
   const accountEditorHelp=document.createElement("p");
   accountEditorHelp.textContent="Edit the name and mobile number saved with your FoodMitra sign-in account.";
   accountEditorHelp.style.cssText="font:12px/1.5 system-ui;color:#63746a;margin:4px 0 10px";
@@ -480,7 +479,8 @@
   });
   const preferenceBox=document.createElement("div");
   preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
-  const preferenceTitle=document.createElement("strong");preferenceTitle.textContent="🔔 App preferences";preferenceTitle.style.cssText="display:block;font:850 14px system-ui;color:#183c2b;margin-bottom:8px";
+  const preferenceTitle=document.createElement("button");preferenceTitle.type="button";preferenceTitle.textContent="🔔 App preferences  ▾";preferenceTitle.setAttribute("aria-expanded","false");preferenceTitle.style.cssText="display:block;width:100%;padding:8px 0;border:0;background:transparent;text-align:left;color:#183c2b;font:850 14px system-ui;cursor:pointer";
+  const preferenceContent=document.createElement("div");preferenceContent.hidden=true;
   const soundLabel=document.createElement("label");soundLabel.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 0;font:13px system-ui;color:#294537";
   const soundToggle=document.createElement("input");soundToggle.type="checkbox";soundToggle.checked=localStorage.getItem("fm_settings_order_sound")!=="off";
   soundLabel.append(soundToggle,document.createTextNode("Enable order alert sounds"));
@@ -503,8 +503,10 @@
       detailStatus.textContent="Password reset email sent to "+email+". Check your inbox and spam folder.";
     }catch(error){detailStatus.textContent="Could not send reset email: "+(error.message||"Please try again.")}
   });
-  accountEditor.append(accountEditorTitle,accountEditorHelp,detailName,detailPhone,detailEmail,detailSave,detailStatus);
-  preferenceBox.append(preferenceTitle,soundLabel,languageLabel,languageSelect,privacyButton);
+  accountEditorContent.append(accountEditorHelp,detailName,detailPhone,detailEmail,detailSave,detailStatus);accountEditorTitle.addEventListener("click",()=>{accountEditorContent.hidden=!accountEditorContent.hidden;accountEditorTitle.setAttribute("aria-expanded",String(!accountEditorContent.hidden));accountEditorTitle.textContent="👤 Personal details  "+(accountEditorContent.hidden?"▾":"▴")});
+  preferenceContent.append(soundLabel,languageLabel,languageSelect,privacyButton);preferenceTitle.addEventListener("click",()=>{preferenceContent.hidden=!preferenceContent.hidden;preferenceTitle.setAttribute("aria-expanded",String(!preferenceContent.hidden));preferenceTitle.textContent="🔔 App preferences  "+(preferenceContent.hidden?"▾":"▴")});
+  accountEditor.append(accountEditorTitle,accountEditorContent);
+  preferenceBox.append(preferenceTitle,preferenceContent);
   settingsBox.append(settingsTitle,settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings,accountEditor,preferenceBox);
   loadSettingsAccount();
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
