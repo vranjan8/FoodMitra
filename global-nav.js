@@ -259,22 +259,18 @@
   shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra Menu</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
   const quickLinks=shade.querySelector("#fm-side-quick-links");
   const quickItems=apps[0].match.includes(path)?[
-    ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})],
-    ["🍽️","Browse menu",()=>{const firstMenu=document.querySelector("#restaurantCards .menu-btn");if(firstMenu)firstMenu.click();else document.getElementById("restaurantCards")?.scrollIntoView({behavior:"smooth",block:"start"})}],
-    ["🛒","My cart",()=>document.querySelector('button[onclick="openCart()"],.cartbtn')?.click()],
-    ["👤","My account",()=>document.getElementById("accountBtn")?.click()]
+    ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
   ]:apps[1].match.includes(path)?[
     ["📥","Orders",()=>document.querySelector('[data-page="orders"]')?.click()],
     ["🍽️","Menu management",()=>document.querySelector('[data-page="menu"]')?.click()],
     ["📊","Sales",()=>document.querySelector('[data-page="sales"]')?.click()],
     ["⚙️","Settings",()=>document.querySelector('[data-page="settings"]')?.click()]
   ]:apps[2].match.includes(path)?[
-    ["✏️","Edit profile",()=>document.querySelector('[data-tab="profile"]')?.click()],
     ["📍","Available orders",()=>document.querySelector('[data-tab="available"]')?.click()],
     ["🛵","My deliveries",()=>document.querySelector('[data-tab="active"]')?.click()],
     ["💰","Earnings history",()=>document.querySelector('[data-tab="history"]')?.click()],
     ["📋","Rate card",()=>document.querySelector('[data-tab="rate"]')?.click()],
-    ["👤","My profile",()=>document.querySelector('[data-tab="profile"]')?.click()]
+    ["📋","Rate card",()=>document.querySelector('[data-tab="rate"]')?.click()]
   ]:apps[3].match.includes(path)?[
     ["🏠","Admin home",()=>window.scrollTo({top:0,behavior:"smooth"})],
     ["🤝","Restaurant applications",()=>document.getElementById("list")?.scrollIntoView({behavior:"smooth"})],
@@ -285,25 +281,6 @@
     ["🤝","Restaurant application",()=>document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth"})],
     ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
   ];
-  if(apps[0].match.includes(path)){
-    quickItems.push(["✏️","Edit profile",()=>document.getElementById("accountBtn")?.click()]);
-    quickItems.push(["👤","Sign in / My profile",()=>document.getElementById("accountBtn")?.click()]);
-    quickItems.push(["↪","Sign out",()=>{if(fmAuthClient)fmAuthClient.auth.signOut();else window.signOutUser?.();}]);
-  }else if(apps[1].match.includes(path)){
-    quickItems.push(["✏️","Edit profile / Settings",()=>document.querySelector('[data-page="settings"]')?.click()]);
-    quickItems.push(["🔐","Sign in",()=>{document.getElementById("loginPanel")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
-    quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("signOut")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("message");if(m)m.textContent="You are not signed in."}}]);
-  }else if(apps[3].match.includes(path)){
-    quickItems.push(["✏️","Admin account",()=>{const panel=document.getElementById("login");if(panel){panel.scrollIntoView({behavior:"smooth",block:"center"});panel.style.transition="outline .2s";panel.style.outline="3px solid #b28af7";setTimeout(()=>panel.style.outline="",1800)}const email=document.getElementById("email");if(email){email.focus({preventScroll:true});email.select?.()}const message=document.getElementById("loginMessage");if(message)message.textContent="Admin sign-in is below. Enter your admin password and tap Sign in."; }]);
-    quickItems.push(["🔐","Sign in",()=>{document.getElementById("login")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
-    quickItems.push(["↪","Sign out",()=>{if(typeof window.signOut==="function"&&!document.getElementById("logout")?.classList.contains("hide"))window.signOut();else{const m=document.getElementById("loginMessage");if(m)m.textContent="You are not signed in."}}]);
-  }
-  window.fmEditAccountProfile=async()=>{try{if(!window.supabase?.createClient){alert("Account editing is unavailable on this screen.");return}const client=window.supabase.createClient("https://pfsxkrmuldhujkyglylx.supabase.co","sb_publishable_6Vo20o4i2noIpusOyz4nPQ_BHRE5qwF");const {data,error}=await client.auth.getUser();if(error||!data.user){alert("Please sign in before editing account details.");return}const current=data.user.user_metadata||{};const full_name=prompt("Edit your display name",current.full_name||current.name||"");if(full_name===null)return;const phone=prompt("Edit your contact number",current.phone||"");if(phone===null)return;const {error:updateError}=await client.auth.updateUser({data:{...current,full_name:full_name.trim(),phone:phone.trim()}});if(updateError){alert("Could not save account details: "+updateError.message);return}alert("Account details updated. App-specific profile fields can be edited from the profile or settings section.");}catch(e){alert("Could not edit account details: "+e.message)}};
-  if(apps[2].match.includes(path)){
-    quickItems.push(["🔐","Sign in",()=>{document.getElementById("authPanel")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("email")?.focus()}]);
-    quickItems.push(["↪","Sign out",()=>window.signOut?.()]);
-  }
-  quickItems.unshift(["✏️","Edit account details",()=>window.fmEditAccountProfile()]);
   const authMenuButtons={};
   quickItems.forEach(([icon,label,action])=>{
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
@@ -322,9 +299,9 @@
         const signedIn=!!session?.user;
         if(authMenuButtons.signin)authMenuButtons.signin.style.setProperty("display",signedIn?"none":"flex","important");
         if(authMenuButtons.signout)authMenuButtons.signout.style.setProperty("display",signedIn?"flex":"none","important");
-        const deliverySignIn=document.getElementById("fm-delivery-drawer-signin"),deliverySignOut=document.getElementById("fm-delivery-drawer-signout");
-        if(deliverySignIn)deliverySignIn.style.setProperty("display",signedIn?"none":"block","important");
-        if(deliverySignOut)deliverySignOut.style.setProperty("display",signedIn?"block":"none","important");
+        const settingsSignIn=document.getElementById("fm-settings-signin"),settingsSignOut=document.getElementById("fm-settings-signout");
+        if(settingsSignIn)settingsSignIn.style.display=signedIn?"none":"block";
+        if(settingsSignOut)settingsSignOut.style.display=signedIn?"block":"none";
         const accountBtn=document.getElementById("accountBtn");
         if(accountBtn&&apps[0].match.includes(path)){
           const text=accountBtn.querySelector("span:last-child");if(text)text.textContent=signedIn?"My account":"Sign in";
@@ -428,6 +405,14 @@
     }catch(e){updateStatus.textContent="Could not check updates. Please open the app in Chrome and try again.";}
     finally{updateButton.disabled=false;updateButton.textContent="↻ Check for updates";}
   });
+  const authSettings=document.createElement("div");
+  authSettings.style.cssText="margin:12px 0;padding:12px;border:1px solid #dce9df;border-radius:12px;background:#fff";
+  const authHeading=document.createElement("strong");authHeading.textContent="🔐 Account access";authHeading.style.cssText="display:block;margin-bottom:8px;color:#183c2b;font:850 14px system-ui";
+  const settingsSignIn=document.createElement("button");settingsSignIn.id="fm-settings-signin";settingsSignIn.type="button";settingsSignIn.textContent="🔐 Sign in";settingsSignIn.style.cssText="display:none;width:100%;padding:12px;border:1px solid #dce9df;border-radius:10px;background:#eef7ef;color:#183c2b;font-weight:800;text-align:left";
+  settingsSignIn.addEventListener("click",()=>{closeMenu();const target=apps[0].match.includes(path)?document.getElementById("accountBtn"):apps[1].match.includes(path)?document.getElementById("loginPanel"):apps[2].match.includes(path)?document.getElementById("authPanel"):document.getElementById("login");if(target){target.click?.();target.scrollIntoView?.({behavior:"smooth",block:"center"});}else document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth",block:"center"});});
+  const settingsSignOut=document.createElement("button");settingsSignOut.id="fm-settings-signout";settingsSignOut.type="button";settingsSignOut.textContent="↪ Sign out";settingsSignOut.style.cssText="display:none;width:100%;padding:12px;margin-top:8px;border:1px solid #f0d8d3;border-radius:10px;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
+  settingsSignOut.addEventListener("click",async()=>{try{if(fmAuthClient?.auth)await fmAuthClient.auth.signOut();else if(typeof window.signOut==="function")await window.signOut();else if(typeof window.signOutUser==="function")await window.signOutUser();else{const status=document.getElementById("loginMessage")||document.getElementById("message");if(status)status.textContent="Sign out is not available on this screen.";}}catch(e){alert("Could not sign out: "+(e.message||"Please try again."));}});
+  authSettings.append(authHeading,settingsSignIn,settingsSignOut);
   const accountSettings=document.createElement("button");
   accountSettings.type="button";accountSettings.textContent="👤 Account & profile";
   accountSettings.style.cssText="display:block;width:100%;padding:12px;border:1px solid #dce9df;border-radius:10px;background:#fff;color:#183c2b;font-weight:800;margin:8px 0;text-align:left";
@@ -474,7 +459,7 @@
   preferenceContent.append(soundLabel,languageLabel,languageSelect,privacyButton);preferenceTitle.addEventListener("click",()=>{preferenceContent.hidden=!preferenceContent.hidden;preferenceTitle.setAttribute("aria-expanded",String(!preferenceContent.hidden));preferenceTitle.textContent="🔔 App preferences  "+(preferenceContent.hidden?"▾":"▴")});
   accountEditor.append(accountEditorTitle,accountEditorContent);
   preferenceBox.append(preferenceTitle,preferenceContent);
-  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,accountSettings,preferenceBox);
+  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountSettings,preferenceBox);
   settingsBox.append(settingsTitle,settingsContent);
   loadSettingsAccount();
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){drawerPanel.appendChild(settingsBox);drawerPanel.appendChild(toneBox);}
@@ -630,12 +615,7 @@
       for(const app of apps){const a=document.createElement("a");a.href=app.url;a.textContent=app.icon+" "+app.label;drawer.appendChild(a)}
       const install=document.createElement("button");install.type="button";install.id="fm-install-app-delivery";install.textContent="📲 Install FoodMitra app";install.style.cssText="display:block;width:100%;padding:13px;margin-top:12px;border-radius:12px;border:1px solid #d8e2ef;background:#f2f7ff;color:#173f7d;font-weight:800;text-align:left";
       drawer.appendChild(install);
-      const accountLabel=document.createElement("div");accountLabel.className="fm-side-label";accountLabel.textContent="ACCOUNT";
-      const signIn=document.createElement("button");signIn.type="button";signIn.id="fm-delivery-drawer-signin";signIn.textContent="🔐 Sign in";signIn.style.cssText="display:none;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#eef5ff;color:#173f7d;font-weight:800;text-align:left";
-      signIn.addEventListener("click",()=>{document.getElementById("authPanel")?.scrollIntoView({behavior:"smooth",block:"center"});});
-      const signOut=document.createElement("button");signOut.type="button";signOut.id="fm-delivery-drawer-signout";signOut.textContent="↪ Sign out";signOut.style.cssText="display:none;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid #d8e2ef;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
-      signOut.addEventListener("click",()=>{if(typeof window.signOut==="function")window.signOut();else if(fmAuthClient)fmAuthClient.auth.signOut();});
-      drawer.append(accountLabel,signIn,signOut);drawer.append(toneBox,musicBox);drawer.appendChild(zedgeLink.cloneNode(true));drawer.appendChild(zedgeNote.cloneNode(true));
+      drawer.append(toneBox,musicBox);drawer.appendChild(zedgeLink.cloneNode(true));drawer.appendChild(zedgeNote.cloneNode(true));
       install.addEventListener("click",()=>installFoodMitraApp());
     }
   }
