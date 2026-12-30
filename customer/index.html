@@ -401,7 +401,7 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();foo
 window.addEventListener("appinstalled",()=>{foodMitraInstallPrompt=null;if(foodMitraInstallButton)foodMitraInstallButton.style.display="none";alert("FoodMitra has been installed on this device!");});
 async function installFoodMitra(){if(foodMitraInstallPrompt){foodMitraInstallPrompt.prompt();const choice=await foodMitraInstallPrompt.userChoice;foodMitraInstallPrompt=null;if(choice&&choice.outcome==="accepted"&&foodMitraInstallButton)foodMitraInstallButton.style.display="none";return;}alert("To install FoodMitra on your laptop, open the browser menu and choose Install FoodMitra (Chrome or Edge). You can then open it from your desktop or Start menu.");}
 if ("serviceWorker" in navigator) { window.addEventListener("load", async () => { try { const registration = await navigator.serviceWorker.register("../sw.js?v=17", { updateViaCache: "none" }); await registration.update(); } catch(error) { console.warn("FoodMitra offline support unavailable",error); } }); }
-</script><script src="../auth.js?v=26"></script><script src="/FoodMitra/global-nav.js?v=57" defer></script><script>
+</script><script src="../auth.js?v=26"></script><script src="/FoodMitra/global-nav.js?v=58" defer></script><script>
 
 /* Ensure both restaurant cover captions remain readable over every food photo. */
 .restaurant .cover-caption,.restaurant .cover-caption.ghar-caption{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;text-shadow:0 2px 4px #000,0 0 9px #000!important;background:rgba(0,0,0,.38);padding:5px 9px;border-radius:7px;}
