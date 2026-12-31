@@ -12,7 +12,7 @@ alter table public.delivery_partners
   drop constraint if exists delivery_partners_service_areas_check;
 alter table public.delivery_partners
   add constraint delivery_partners_service_areas_check
-  check (service_areas <@ array['Kapra','Sainikpuri','AS Rao Nagar']::text[] and cardinality(service_areas) between 1 and 3);
+  check (service_areas <@ array['Kapra','Sainikpuri','AS Rao Nagar','Hyderabad']::text[] and cardinality(service_areas) between 1 and 4);
 
 -- Only approved riders can see unassigned ready orders in their selected areas.
 drop policy if exists "Approved delivery partners can view available orders" on public.orders;
@@ -26,7 +26,7 @@ using (
       and (
         (dp.is_online = true and fulfillment_method = 'delivery'
           and status = 'ready' and delivery_partner_id is null
-          and area = any(dp.service_areas))
+          and ('Hyderabad'=any(dp.service_areas) or area = any(dp.service_areas)))
         or delivery_partner_id = (select auth.uid())
       )
   )
@@ -46,7 +46,7 @@ begin
  where o.id = p_order_id and o.fulfillment_method='delivery'
    and o.status='ready' and o.delivery_partner_id is null
    and exists(select 1 from public.delivery_partners dp
-     where dp.user_id=auth.uid() and o.area=any(dp.service_areas))
+     where dp.user_id=auth.uid() and ('Hyderabad'=any(dp.service_areas) or o.area=any(dp.service_areas)))
  returning o.* into v_order;
  if not found then raise exception 'This order is not available in your selected delivery areas, or another rider has taken it.'; end if;
  return jsonb_build_object('order_id',v_order.id,'status',v_order.status);
@@ -72,7 +72,7 @@ begin
  return query select dp.user_id,dp.full_name,dp.mobile,dp.vehicle_type
  from public.delivery_partners dp
  where dp.status='approved' and dp.is_online=true
-   and v_order.area=any(dp.service_areas)
+   and ('Hyderabad'=any(dp.service_areas) or v_order.area=any(dp.service_areas))
  order by dp.last_seen_at desc nulls last,dp.full_name;
 end; $$;
 
