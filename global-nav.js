@@ -363,6 +363,16 @@
     const updateProfileLabel=async()=>{try{const {data:{user}}=await supabaseClient.auth.getUser();const sub=document.getElementById("fm-customer-profile-subtitle");if(sub)sub.textContent=user?(user.user_metadata?.full_name||user.email||"Signed in"):"Sign in to view your details";}catch(e){}};
     setTimeout(updateProfileLabel,0);if(typeof supabaseClient!=="undefined")supabaseClient.auth.onAuthStateChange(()=>setTimeout(updateProfileLabel,0));
   }
+  // Rider profile entry in the delivery-partner side drawer.
+  if(active?.label==="Delivery partner"){
+    const profile=document.createElement("button");profile.type="button";profile.id="fm-rider-profile-entry";
+    profile.style.cssText="display:flex;align-items:center;gap:13px;width:100%;padding:15px 12px;margin:4px 0 16px;border:1px solid #dce9df;border-radius:16px;background:#f4faf5;text-align:left;cursor:pointer;color:#183c2b";
+    profile.innerHTML='<span style="width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#d8eaff,#82b8f4);font-size:23px;color:#173f7d">🛵</span><span style="display:flex;flex-direction:column;gap:3px"><strong style="font:850 15px system-ui;color:#153c2b">Rider profile</strong><small id="fm-rider-profile-subtitle" style="font:12px system-ui;color:#64746a">View rider details and service areas</small></span><span style="margin-left:auto;font-size:20px;color:#42634f">›</span>';
+    profile.addEventListener("click",()=>{shade.classList.remove("fm-open");document.body.style.overflow="";const trigger=document.getElementById("fm-side-app-nav-trigger");if(trigger)trigger.setAttribute("aria-expanded","false");if(typeof window.showTab==="function")window.showTab("profile");const tab=document.getElementById("profileTab");if(tab)tab.scrollIntoView({behavior:"smooth",block:"start"});});
+    shade.querySelector("#fm-side-app-nav-panel").insertBefore(profile,quickLinks);
+    const updateRiderProfileLabel=()=>{const sub=document.getElementById("fm-rider-profile-subtitle");const name=document.getElementById("driverStatus")?.textContent?.trim();if(sub&&name)sub.textContent=name;};
+    setTimeout(updateRiderProfileLabel,0);
+  }
   // Only Settings remains in this drawer section.
   const quickItems=[["⚙️","Settings",()=>{}]];
   const authMenuButtons={};
