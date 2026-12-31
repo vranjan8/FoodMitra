@@ -353,35 +353,11 @@
   shade.addEventListener("click",event=>{if(event.target===shade){shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");}});
   shade.querySelector("#fm-side-app-nav-close").addEventListener("click",()=>{shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");});
   const quickLinks=shade.querySelector("#fm-side-quick-links");
-  const quickItems=apps[0].match.includes(path)?[
-    ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
-  ]:apps[1].match.includes(path)?[
-    ["📥","Orders",()=>document.querySelector('[data-page="orders"]')?.click()],
-    ["🍽️","Menu management",()=>document.querySelector('[data-page="menu"]')?.click()],
-    ["📊","Sales",()=>document.querySelector('[data-page="sales"]')?.click()],
-    
-  ]:apps[2].match.includes(path)?[
-    ["📍","Available orders",()=>document.querySelector('[data-tab="available"]')?.click()],
-    ["🛵","My deliveries",()=>document.querySelector('[data-tab="active"]')?.click()],
-    ["💰","Earnings history",()=>document.querySelector('[data-tab="history"]')?.click()],
-    ["📋","Rate card",()=>document.querySelector('[data-tab="rate"]')?.click()]
-  ]:apps[3].match.includes(path)?[
-    ["🏠","Admin home",()=>window.scrollTo({top:0,behavior:"smooth"})],
-    ["🤝","Restaurant applications",()=>document.getElementById("list")?.scrollIntoView({behavior:"smooth"})],
-    ["🛵","Delivery partner requests",()=>document.getElementById("riderList")?.scrollIntoView({behavior:"smooth"})],
-    ["🔄","Refresh applications",()=>document.querySelector('button[onclick="loadApplications()"]')?.click()],
-    ["📋","Refresh rider requests",()=>document.querySelector('button[onclick="loadRiderApplications()"]')?.click()]
-  ]:[
-    ["🤝","Restaurant application",()=>document.getElementById("partnerForm")?.scrollIntoView({behavior:"smooth"})],
-    ["🏠","Home",()=>window.scrollTo({top:0,behavior:"smooth"})]
-  ];
-  // Always show one Settings entry in the side menu for every app.
-  quickItems.unshift(["⚙️","Settings",()=>{}]);
+  // Only Settings remains in this drawer section.
+  const quickItems=[["⚙️","Settings",()=>{}]];
   const authMenuButtons={};
   quickItems.forEach(([icon,label,action])=>{
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
-    if(/^Sign in|^Sign in \/ My profile/i.test(label)){button.dataset.fmAuthAction="signin";button.style.setProperty("display","none","important");authMenuButtons.signin=button;}
-    if(/^Sign out/i.test(label)){button.dataset.fmAuthAction="signout";button.style.setProperty("display","none","important");authMenuButtons.signout=button;}
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
     button.addEventListener("click",()=>{if(label==="Settings"){const box=document.getElementById("fm-app-settings"),content=document.getElementById("fm-settings-content"),panel=document.getElementById("fm-side-app-nav-panel");if(box&&content&&panel){box.hidden=false;content.hidden=false;panel.classList.add("fm-settings-mode");box.scrollIntoView({behavior:"smooth",block:"start"});}return;}closeMenu();action()});quickLinks.appendChild(button);
