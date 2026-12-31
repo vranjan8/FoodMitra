@@ -430,14 +430,25 @@ function captureCustomerDeliveryLocation(){
   if(status)status.textContent='Current location found. Check the pin and tap Confirm this location.';
  },err=>{if(status)status.textContent=err.code===1?'Location permission denied. You can still tap the map and place the pin manually.':'Could not get current location. Tap the map and place the pin manually.';},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
 }
-function confirmDeliveryMapLocation(){
+async function confirmDeliveryMapLocation(){
  if(!deliveryMapChosen&&deliveryMapMarker){const p=deliveryMapMarker.getLatLng();deliveryMapChosen={lat:p.lat,lng:p.lng};}
  if(!deliveryMapChosen){const status=document.getElementById('deliveryLocationStatus');if(status)status.textContent='Choose a point on the map first.';return;}
  const form=document.getElementById('checkoutForm');if(!form)return;
  form.elements.deliveryLatitude.value=deliveryMapChosen.lat;
  form.elements.deliveryLongitude.value=deliveryMapChosen.lng;
+ const status=document.getElementById('deliveryLocationStatus');
+ if(status)status.textContent='Getting the selected address…';
+ try{
+  const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat='+encodeURIComponent(deliveryMapChosen.lat)+'&lon='+encodeURIComponent(deliveryMapChosen.lng));
+  if(!response.ok)throw new Error('Address lookup failed.');
+  const result=await response.json();
+  const address=result.display_name||'';
+  if(address)form.elements.deliveryAddress.value=address;
+  if(status)status.textContent=address?'✓ Selected address filled in the delivery address box. You can edit it if needed.':'Location saved. Please enter the full delivery address below.';
+ }catch(error){
+  if(status)status.textContent='Location saved, but the address could not be filled automatically. Please type your address below.';
+ }
  const panel=document.getElementById('deliveryMapPanel');if(panel)panel.classList.add('hidden');
- const status=document.getElementById('deliveryLocationStatus');if(status)status.textContent='✓ Delivery location selected and saved with your order.';
 }
 async function submitDemoOrder(event){
  event.preventDefault();
