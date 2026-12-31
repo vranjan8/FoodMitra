@@ -19,12 +19,12 @@
 
 /* Design 9: compact two-tone segmented colours; dimensions intentionally unchanged */
 .duty-switch{background:linear-gradient(90deg,#102f91 0 50%,#d5ddec 50% 100%)!important;color:#111827!important}
-.duty-switch span{color:#111827!important;text-shadow:0 0 2px #fff;letter-spacing:.15px}
+.duty-switch span{color:#111827!important;text-shadow:none;letter-spacing:.15px}
 .duty-switch:before,.duty-switch:after{position:absolute;top:50%;transform:translateY(-50%);font-size:8px;line-height:1;z-index:1;pointer-events:none}
-.duty-switch:before{content:"🏍";left:4px;color:#fff}
+.duty-switch:before{content:"🏍";left:4px;color:#d5ddec}
 .duty-switch:after{content:"🏍";right:4px;color:#52627a}
-.duty-switch input[type=range]::-webkit-slider-thumb{background:#fff;border:1px solid #cbd5e1}
-.duty-switch input[type=range]::-moz-range-thumb{background:#fff;border:1px solid #cbd5e1}
+.duty-switch input[type=range]::-webkit-slider-thumb{background:#172554;border:1px solid #64748b}
+.duty-switch input[type=range]::-moz-range-thumb{background:#172554;border:1px solid #64748b}
 </style></head><body>
 <header class="top"><div class="brand">FoodMitra<small>DELIVERY PARTNER</small></div><div class="spacer"></div><div id="dutySlide" class="duty-slide hide"><div class="duty-switch" id="dutySwitch"><span id="dutyLabel">OFFLINE</span><input id="dutySlider" type="range" min="0" max="1" step="1" value="0" aria-label="Slide to change online status" onchange="setDutyFromSlider()"></div></div><button id="signOutBtn" class="light hide" onclick="signOut()" style="display:none!important" aria-hidden="true" tabindex="-1">Sign out</button></header>
 <main class="wrap">
