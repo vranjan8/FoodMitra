@@ -578,7 +578,7 @@ function customerToast(message){const el=document.getElementById('foodMitraToast
 function openCustomerProfile(){const overlay=document.getElementById('authOverlay');if(!overlay)return;overlay.classList.add('show');refreshCustomerAuth();document.getElementById('fm-side-app-nav-shade')?.classList.remove('fm-open');document.body.style.overflow='hidden';}
 async function refreshCustomerAuth(){
  const {data:{user},error}=await supabaseClient.auth.getUser();
- const signed=!!user,profile=document.getElementById('accountSignedIn'),form=document.getElementById('customerEmailForm'),intro=document.getElementById('authIntro'),message=document.getElementById('authMessage');
+ window.__fmCustomerUid=user?.id||null;const signed=!!user,profile=document.getElementById('accountSignedIn'),form=document.getElementById('customerEmailForm'),intro=document.getElementById('authIntro'),message=document.getElementById('authMessage');
  if(profile)profile.classList.toggle('hidden',!signed);
  if(form)form.classList.toggle('hidden',signed);
  if(intro)intro.classList.toggle('hidden',signed);
