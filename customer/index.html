@@ -264,55 +264,57 @@ header{background:linear-gradient(100deg,#103326 0%,#174d38 100%);color:#f5fbf6}
 /* Customer menu ADD buttons: white background, black label, green border */
 .add,.add:hover,.add:focus{background:#ffffff!important;background-image:none!important;border:1.5px solid #1e6349!important;color:#000000!important;-webkit-text-fill-color:#000000!important;box-shadow:none!important}
 
-/* Customer checkout only: replace white surfaces and white text with an attractive pastel palette. */
-#checkoutOverlay .drawer{
-  background:linear-gradient(145deg,#dcefe7 0%,#e8e5f5 52%,#f8e5d2 100%);
-  color:#17231c;
-}
-#checkoutOverlay .drawer-head{
-  background:linear-gradient(100deg,#c9e4d7,#e3ddf1);
-  border-bottom:1px solid #b7cdbf;
-}
-#checkoutOverlay .drawer h2,
-#checkoutOverlay .drawer h3,
-#checkoutOverlay .drawer p,
-#checkoutOverlay .drawer label,
-#checkoutOverlay .drawer span,
-#checkoutOverlay .drawer strong,
-#checkoutOverlay .drawer small,
-#checkoutOverlay .drawer .form-note,
-#checkoutOverlay .drawer .total,
-#checkoutOverlay .drawer #checkoutError,
-#checkoutOverlay .drawer .success-note{
+
+
+/* Customer cart only: replace pale/white surfaces and invisible text with clear, attractive colours. */
+#cartOverlay .drawer{
+  background:linear-gradient(145deg,#d8eee3 0%,#e7e3f3 55%,#f7e2cf 100%);
   color:#17231c!important;
 }
-#checkoutOverlay .drawer .field input,
-#checkoutOverlay .drawer .field textarea,
-#checkoutOverlay .drawer .field select{
-  background:#f4f0fa;
-  color:#17231c;
-  border:1px solid #b8c9bd;
+#cartOverlay .drawer-head{
+  background:linear-gradient(100deg,#c4e3d4,#ded9ee);
+  border-bottom:1px solid #b6cdbf;
 }
-#checkoutOverlay .drawer .field input::placeholder,
-#checkoutOverlay .drawer .field textarea::placeholder{
-  color:#59665f;
-  opacity:1;
+#cartOverlay .drawer h2,
+#cartOverlay .drawer h3,
+#cartOverlay .drawer p,
+#cartOverlay .drawer span,
+#cartOverlay .drawer strong,
+#cartOverlay .drawer b,
+#cartOverlay .drawer small,
+#cartOverlay .drawer .total,
+#cartOverlay .drawer .cartitem,
+#cartOverlay .drawer .cartitem p,
+#cartOverlay .drawer .empty{
+  color:#17231c!important;
+  -webkit-text-fill-color:#17231c!important;
 }
-#checkoutOverlay .drawer .close{
-  background:#d4e6dc;
-  color:#17231c;
+#cartOverlay .drawer .cartitem{
+  background:linear-gradient(120deg,#edf7ef,#f1edf8);
+  border:1px solid #bfd7c8;
+  box-shadow:0 5px 14px #284b3810;
 }
-#checkoutOverlay .drawer .menu-btn,
-#checkoutOverlay .drawer .checkout{
+#cartOverlay .drawer .qty button{
+  background:linear-gradient(145deg,#c5e6d4,#d8e8dc);
+  color:#173b2b!important;
+  -webkit-text-fill-color:#173b2b!important;
+  border:1px solid #9fc8ae;
+}
+#cartOverlay .drawer .close{
+  background:#c4e3d4;
+  color:#173b2b!important;
+  -webkit-text-fill-color:#173b2b!important;
+}
+#cartOverlay .drawer .checkout{
   background:linear-gradient(110deg,#f4bd78,#e9a45d);
   border:1px solid #bd7d3d;
   color:#17231c!important;
   -webkit-text-fill-color:#17231c!important;
   box-shadow:0 6px 15px #65401c20;
 }
-#checkoutOverlay .drawer .success-note{
-  background:#d9eee0;
-  border:1px solid #9fc9aa;
+#cartOverlay .drawer .empty{
+  background:#eaf4ed;
+  border:1px dashed #a9cbb5;
 }
 
 </style>
