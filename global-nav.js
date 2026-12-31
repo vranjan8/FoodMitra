@@ -352,6 +352,16 @@
   document.body.appendChild(shade);
   shade.addEventListener("click",event=>{if(event.target===shade){shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");}});
   shade.querySelector("#fm-side-app-nav-close").addEventListener("click",()=>{shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");});
+  // Customer-only profile entry at the top of the side drawer.
+  if(apps[0].match.includes(path)){
+    const profile=document.createElement("button");profile.type="button";profile.id="fm-customer-profile-entry";
+    profile.style.cssText="display:flex;align-items:center;gap:13px;width:100%;padding:15px 12px;margin:4px 0 16px;border:1px solid #dce9df;border-radius:16px;background:#f4faf5;text-align:left;cursor:pointer";
+    profile.innerHTML='<span style="width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe0b8,#f2a15a);font-size:23px;color:#56351d">👤</span><span style="display:flex;flex-direction:column;gap:3px"><strong style="font:850 15px system-ui;color:#153c2b">Customer profile</strong><small id="fm-customer-profile-subtitle" style="font:12px system-ui;color:#64746a">View your details and account</small></span><span style="margin-left:auto;font-size:20px;color:#42634f">›</span>';
+    profile.addEventListener("click",()=>{if(typeof window.openCustomerProfile==="function")window.openCustomerProfile();else document.getElementById("authOverlay")?.classList.add("show");});
+    shade.querySelector("#fm-side-app-nav-panel").insertBefore(profile,quickLinks);
+    const updateProfileLabel=async()=>{try{const {data:{user}}=await fmAuthClient.auth.getUser();const sub=document.getElementById("fm-customer-profile-subtitle");if(sub)sub.textContent=user?(user.user_metadata?.full_name||user.email||"Signed in"):"Sign in to view your details";}catch(e){}};
+    setTimeout(updateProfileLabel,0);fmAuthClient?.auth.onAuthStateChange(()=>setTimeout(updateProfileLabel,0));
+  }
   const quickLinks=shade.querySelector("#fm-side-quick-links");
   // Only Settings remains in this drawer section.
   const quickItems=[["⚙️","Settings",()=>{}]];
