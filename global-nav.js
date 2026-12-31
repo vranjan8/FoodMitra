@@ -346,7 +346,7 @@
   `;
 
   const shade=document.createElement("div");shade.id="fm-side-app-nav-shade";
-  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div class="fm-side-label">QUICK MENU</div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
+  shade.innerHTML='<aside id="fm-side-app-nav-panel" role="dialog" aria-modal="true" aria-label="FoodMitra menu"><div class="fm-side-head"><strong>FoodMitra</strong><button id="fm-side-app-nav-close" type="button" aria-label="Close menu">✕ Close</button></div><div id="fm-side-quick-links"></div><div class="fm-side-label">SWITCH APP</div><div id="fm-side-app-links"></div><div class="fm-side-label">INSTALL THIS APP</div><button id="fm-install-app" type="button" class="fm-side-app-link" style="width:100%;text-align:left;cursor:pointer">📲 Install FoodMitra app</button><p id="fm-install-help" class="fm-side-note" aria-live="polite">Add this app to your home screen for quick access.</p><p class="fm-side-note">Choose an app to open its workspace. Your account and app data remain in their respective sections.</p></aside>';
   // Mount the drawer as soon as its shell exists; later optional settings
   // enhancements must not prevent the menu from opening.
   document.body.appendChild(shade);
@@ -418,11 +418,6 @@
     a.append(icon,label);links.appendChild(a);
   }
 
-  // Move rider quick earnings/location facts into the side drawer.
-  if(apps[2].match.includes(path)){
-    const perks=document.querySelector(".hero .perks");
-    if(perks){const copy=perks.cloneNode(true);copy.id="fm-rider-quick-facts";copy.style.cssText="display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0";copy.querySelectorAll(".perk").forEach(el=>{el.style.cssText="padding:12px;border-radius:12px;background:#edf4ee;border:1px solid #dbe7dc;color:#183c2b"});const label=document.createElement("div");label.className="fm-side-label";label.textContent="RIDER QUICK VIEW";quickLinks.after(label,copy);perks.style.display="none";}
-  }
   const cursorTip=document.createElement("div");cursorTip.id="fm-cursor-tip";cursorTip.setAttribute("role","tooltip");document.body.appendChild(cursorTip);
   let hoveredText=null;
   function hideCursorTip(){cursorTip.classList.remove("fm-visible");hoveredText=null;}
