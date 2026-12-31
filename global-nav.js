@@ -503,42 +503,49 @@
   const settingsSignOut=document.createElement("button");settingsSignOut.id="fm-settings-signout";settingsSignOut.type="button";settingsSignOut.textContent="↪ Sign out";settingsSignOut.style.cssText="display:none;width:100%;padding:12px;margin-top:8px;border:1px solid #f0d8d3;border-radius:10px;background:#fff1ee;color:#9d352a;font-weight:800;text-align:left";
   settingsSignOut.addEventListener("click",async()=>{try{if(fmAuthClient?.auth)await fmAuthClient.auth.signOut();else if(typeof window.signOut==="function")await window.signOut();else if(typeof window.signOutUser==="function")await window.signOutUser();else{const status=document.getElementById("loginMessage")||document.getElementById("message");if(status)status.textContent="Sign out is not available on this screen.";}}catch(e){alert("Could not sign out: "+(e.message||"Please try again."));}});
   authSettings.append(authHeading,settingsSignIn,settingsSignOut);
-  // Editable account details and everyday preferences live inside this existing Settings section.
-  // Personal account details are managed from the dedicated account/profile screen, not the side drawer.
-  const accountEditor=document.createElement("div");
-  accountEditor.style.cssText="display:block;margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff";
-  const preferenceBox=document.createElement("div");
-  preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;cursor:pointer";
-  preferenceBox.addEventListener("click",event=>{if(event.target===preferenceBox){preferenceTitle.click();}});
-  const preferenceTitle=document.createElement("button");preferenceTitle.type="button";preferenceTitle.textContent="🔔 App preferences  ▾";preferenceTitle.setAttribute("aria-expanded","false");preferenceTitle.style.cssText="display:block;width:100%;padding:8px 0;border:0;background:transparent;text-align:left;color:#183c2b;font:850 14px system-ui;cursor:pointer";
-  const preferenceContent=document.createElement("div");preferenceContent.hidden=true;
-  const soundLabel=document.createElement("label");soundLabel.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 0;font:13px system-ui;color:#294537";
-  const soundToggle=document.createElement("input");soundToggle.type="checkbox";soundToggle.checked=localStorage.getItem("fm_settings_order_sound")!=="off";
+  // Functional shared Settings panel used by Customer, Restaurant, Rider, Admin and Partner apps.
+  const accountEditor=document.createElement("section");
+  accountEditor.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;color:#183c2b";
+  const accountTitle=document.createElement("strong");accountTitle.textContent="👤 Account details";accountTitle.style.cssText="display:block;margin-bottom:10px;font:850 14px system-ui;color:#183c2b";
+  const settingsName=document.createElement("input");settingsName.type="text";settingsName.autocomplete="name";settingsName.placeholder="Full name";settingsName.setAttribute("aria-label","Full name");settingsName.style.cssText="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0;border:1px solid #cbd8ce;border-radius:9px;background:#fff;color:#111";
+  const settingsPhone=document.createElement("input");settingsPhone.type="tel";settingsPhone.autocomplete="tel";settingsPhone.placeholder="Phone number";settingsPhone.setAttribute("aria-label","Phone number");settingsPhone.style.cssText="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0;border:1px solid #cbd8ce;border-radius:9px;background:#fff;color:#111";
+  const settingsEmail=document.createElement("p");settingsEmail.textContent="Email: Sign in to view";settingsEmail.style.cssText="margin:8px 0;font:12px system-ui;color:#34483b;overflow-wrap:anywhere";
+  const detailStatus=document.createElement("p");detailStatus.setAttribute("aria-live","polite");detailStatus.style.cssText="margin:8px 0;font:12px/1.5 system-ui;color:#34483b";
+  const detailSave=document.createElement("button");detailSave.type="button";detailSave.textContent="Save account details";detailSave.style.cssText="display:block;width:100%;padding:11px;margin-top:8px;border:0;border-radius:9px;background:#176344;color:#fff;font-weight:800";
+  const loadSettingsAccount=async()=>{try{const {data,error}=await fmAuthClient.auth.getUser();if(error)throw error;const user=data?.user;if(!user){settingsEmail.textContent="Email: Not signed in";detailStatus.textContent="Sign in to save account details.";return;}settingsEmail.textContent="Email: "+(user.email||"Not available");settingsName.value=user.user_metadata?.full_name||user.user_metadata?.name||"";settingsPhone.value=user.user_metadata?.phone||user.phone||"";}catch(e){detailStatus.textContent="Could not load account details. Please sign in again.";}}; 
+  detailSave.addEventListener("click",async()=>{if(!fmAuthClient?.auth){detailStatus.textContent="Account service is unavailable on this screen.";return;}detailSave.disabled=true;detailSave.textContent="Saving…";try{const {data,error}=await fmAuthClient.auth.updateUser({data:{full_name:settingsName.value.trim(),phone:settingsPhone.value.trim()}});if(error)throw error;settingsEmail.textContent="Email: "+(data?.user?.email||"Not available");detailStatus.textContent="Account details saved successfully."; }catch(e){detailStatus.textContent="Could not save details: "+(e.message||"Please try again.");}finally{detailSave.disabled=false;detailSave.textContent="Save account details";}});
+  accountEditor.append(accountTitle,settingsName,settingsPhone,settingsEmail,detailSave,detailStatus);
+  loadSettingsAccount();
+
+  const preferenceBox=document.createElement("section");preferenceBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;color:#183c2b";
+  const preferenceTitle=document.createElement("strong");preferenceTitle.textContent="🔔 App preferences";preferenceTitle.style.cssText="display:block;margin-bottom:9px;font:850 14px system-ui;color:#183c2b";
+  const soundLabel=document.createElement("label");soundLabel.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 0;font:13px system-ui;color:#183c2b";
+  const soundToggle=document.createElement("input");soundToggle.type="checkbox";soundToggle.checked=localStorage.getItem("fm_settings_order_sound")!=="off";soundToggle.style.cssText="width:18px;height:18px;min-height:18px";
   soundLabel.append(soundToggle,document.createTextNode("Enable order alert sounds"));
-  soundToggle.addEventListener("change",()=>{localStorage.setItem("fm_settings_order_sound",soundToggle.checked?"on":"off");detailStatus.textContent="Order sound preference saved on this device."});
-  const languageLabel=document.createElement("label");languageLabel.textContent="Preferred language";languageLabel.style.cssText="display:block;font:700 12px system-ui;color:#52665a;margin:8px 0 4px";
-  const languageSelect=document.createElement("select");languageSelect.style.cssText="width:100%;padding:11px;border:1px solid #d8e2dc;border-radius:10px;background:#fff;color:#183c2b;font:14px system-ui";
-  [["en","English"],["hi","हिन्दी"],["te","తెలుగు"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;languageSelect.appendChild(option)});
+  soundToggle.addEventListener("change",()=>{localStorage.setItem("fm_settings_order_sound",soundToggle.checked?"on":"off");detailStatus.textContent="Order sound preference saved on this device.";});
+  const languageLabel=document.createElement("label");languageLabel.textContent="Preferred language";languageLabel.style.cssText="display:block;font:700 12px system-ui;color:#34483b;margin:8px 0 4px";
+  const languageSelect=document.createElement("select");languageSelect.style.cssText="width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd8ce;border-radius:9px;background:#fff;color:#111;font:14px system-ui";
+  [["en","English"],["hi","हिन्दी"],["te","తెలుగు"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;languageSelect.appendChild(option);});
   languageSelect.value=localStorage.getItem("fm_settings_language")||"en";
-  languageSelect.addEventListener("change",()=>{localStorage.setItem("fm_settings_language",languageSelect.value);detailStatus.textContent="Language preference saved. App translations will appear as they become available."});
-  const privacyButton=document.createElement("button");privacyButton.type="button";privacyButton.textContent="🔐 Reset password by email";
-  privacyButton.style.cssText="width:100%;padding:11px;margin-top:10px;border:1px solid #dce9df;border-radius:10px;background:#f7fbf7;color:#183c2b;font-weight:800;text-align:left";
-  privacyButton.addEventListener("click",async()=>{
-    const client=getFoodMitraAuthClient();
-    if(!client?.auth){detailStatus.textContent="Sign in to your FoodMitra account first.";return}
-    try{
-      const {data,error}=await client.auth.getUser();if(error)throw error;
-      const email=data?.user?.email;if(!email){detailStatus.textContent="No email address is available for this account.";return}
-      const {error:resetError}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
-      if(resetError)throw resetError;
-      detailStatus.textContent="Password reset email sent to "+email+". Check your inbox and spam folder.";
-    }catch(error){detailStatus.textContent="Could not send reset email: "+(error.message||"Please try again.")}
-  });
-  accountEditorContent.append(accountEditorHelp,detailName,detailPhone,detailEmail,detailSave,detailStatus);accountEditorTitle.addEventListener("click",()=>{accountEditorContent.hidden=!accountEditorContent.hidden;accountEditorTitle.setAttribute("aria-expanded",String(!accountEditorContent.hidden));accountEditorTitle.textContent="👤 Personal details  "+(accountEditorContent.hidden?"▾":"▴")});
-  preferenceContent.append(soundLabel,languageLabel,languageSelect,privacyButton);preferenceTitle.addEventListener("click",()=>{preferenceContent.hidden=!preferenceContent.hidden;preferenceTitle.setAttribute("aria-expanded",String(!preferenceContent.hidden));preferenceTitle.textContent="🔔 App preferences  "+(preferenceContent.hidden?"▾":"▴")});
-  accountEditor.append(accountEditorTitle,accountEditorContent);
-  preferenceBox.append(preferenceTitle,preferenceContent);
-  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountEditor,preferenceBox);
+  languageSelect.addEventListener("change",()=>{localStorage.setItem("fm_settings_language",languageSelect.value);detailStatus.textContent="Language preference saved on this device.";});
+  const notificationButton=document.createElement("button");notificationButton.type="button";notificationButton.textContent="Enable notifications";notificationButton.style.cssText="width:100%;padding:11px;margin-top:10px;border:1px solid #cbd8ce;border-radius:9px;background:#edf6ef;color:#183c2b;font-weight:800;text-align:left";
+  const notificationStatus=document.createElement("p");notificationStatus.style.cssText="margin:6px 0;font:12px/1.5 system-ui;color:#34483b";
+  const syncNotificationStatus=()=>{if(!("Notification" in window)){notificationStatus.textContent="Notifications are not supported by this browser.";return;}notificationStatus.textContent="Notification permission: "+Notification.permission;notificationButton.textContent=Notification.permission==="granted"?"Notifications enabled":"Enable notifications";};syncNotificationStatus();
+  notificationButton.addEventListener("click",async()=>{if(!("Notification" in window)){syncNotificationStatus();return;}try{const permission=await Notification.requestPermission();notificationStatus.textContent=permission==="granted"?"Notifications enabled for this app.":permission==="denied"?"Notifications are blocked. Change permission in your browser settings.":"Notification permission was not granted.";syncNotificationStatus();}catch(e){notificationStatus.textContent="Could not request notification permission on this device."; }});
+  preferenceBox.append(preferenceTitle,soundLabel,languageLabel,languageSelect,notificationButton,notificationStatus);
+
+  const securityBox=document.createElement("section");securityBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;color:#183c2b";
+  const securityTitle=document.createElement("strong");securityTitle.textContent="🔐 Privacy & security";securityTitle.style.cssText="display:block;margin-bottom:8px;font:850 14px system-ui;color:#183c2b";
+  const privacyButton=document.createElement("button");privacyButton.type="button";privacyButton.textContent="Reset password by email";privacyButton.style.cssText="width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;background:#edf6ef;color:#183c2b;font-weight:800;text-align:left";
+  privacyButton.addEventListener("click",async()=>{if(!fmAuthClient?.auth){detailStatus.textContent="Account service is unavailable on this screen.";return;}try{const {data,error}=await fmAuthClient.auth.getUser();if(error)throw error;const email=data?.user?.email;if(!email){detailStatus.textContent="Please sign in before requesting a password reset.";return;}const {error:resetError}=await fmAuthClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(resetError)throw resetError;detailStatus.textContent="Password reset email sent to "+email+". Check your inbox and spam folder.";}catch(e){detailStatus.textContent="Could not send reset email: "+(e.message||"Please try again.");}});
+  securityBox.append(securityTitle,privacyButton);
+
+  const aboutBox=document.createElement("section");aboutBox.style.cssText="margin:12px 0;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;color:#183c2b";
+  const aboutTitle=document.createElement("strong");aboutTitle.textContent="ℹ️ About FoodMitra";aboutTitle.style.cssText="display:block;margin-bottom:6px;font:850 14px system-ui;color:#183c2b";
+  const aboutText=document.createElement("p");aboutText.textContent="FoodMitra · Har Bite Mein Ghar Ka Pyaar";aboutText.style.cssText="margin:0;font:12px/1.5 system-ui;color:#34483b";
+  aboutBox.append(aboutTitle,aboutText);
+
+  settingsContent.append(settingsIntro,settingsVersion,updateButton,updateStatus,authSettings,accountEditor,preferenceBox,securityBox,aboutBox);
   if(apps[1].match.includes(path)){const restaurantSettings=document.getElementById("settingsPage");if(restaurantSettings){restaurantSettings.classList.remove("page","active");restaurantSettings.id="settingsPage";restaurantSettings.style.display="block";settingsContent.appendChild(restaurantSettings);}}
   if(apps[2].match.includes(path)){const riderPreferences=document.getElementById("riderPreferences");if(riderPreferences){languageLabel.remove();languageSelect.remove();settingsContent.appendChild(riderPreferences);}}
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
