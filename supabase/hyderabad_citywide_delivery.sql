@@ -165,3 +165,36 @@ begin
 end; $$;
 revoke all on function public.restaurant_assign_delivery_partner(uuid,uuid) from public;
 grant execute on function public.restaurant_assign_delivery_partner(uuid,uuid) to authenticated;
+
+
+-- Let an approved rider change their own service areas from the Delivery Partner app.
+create or replace function public.delivery_update_service_areas(p_service_areas text[])
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_partner public.delivery_partners%rowtype;
+begin
+ if p_service_areas is null or cardinality(p_service_areas)<1 or cardinality(p_service_areas)>4 then
+  raise exception 'Select at least one delivery area.';
+ end if;
+ if not (p_service_areas <@ array['Kapra','Sainikpuri','AS Rao Nagar','Hyderabad']::text[]) then
+  raise exception 'One or more selected delivery areas are invalid.';
+ end if;
+ if (select count(distinct x) from unnest(p_service_areas) as x) <> cardinality(p_service_areas) then
+  raise exception 'Remove duplicate delivery areas.';
+ end if;
+ update public.delivery_partners
+ set service_areas=p_service_areas,
+     service_area=p_service_areas[1]
+ where user_id=auth.uid() and status='approved'
+ returning * into v_partner;
+ if not found then
+  raise exception 'Only approved delivery partners can change delivery areas.';
+ end if;
+ return jsonb_build_object('service_areas',v_partner.service_areas,'service_area',v_partner.service_area);
+end;
+$$;
+revoke all on function public.delivery_update_service_areas(text[]) from public;
+grant execute on function public.delivery_update_service_areas(text[]) to authenticated;
