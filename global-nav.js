@@ -370,7 +370,7 @@
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
-    button.addEventListener("click",()=>{if(label==="Settings"){const panel=shade.querySelector("#fm-side-app-nav-panel");if(!panel)return;panel.classList.add("fm-settings-mode");settingsBox.hidden=false;settingsBox.removeAttribute("hidden");settingsBox.style.setProperty("display","block","important");settingsContent.hidden=false;settingsContent.removeAttribute("hidden");settingsContent.style.setProperty("display","block","important");panel.scrollTop=0;return;}closeMenu();action()});quickLinks.appendChild(button);
+    button.addEventListener("click",()=>{if(label==="Settings"){const panel=shade.querySelector("#fm-side-app-nav-panel");if(!panel)return;panel.classList.add("fm-settings-mode");if(settingsBox.parentElement!==panel)panel.appendChild(settingsBox);quickLinks.style.setProperty("display","none","important");settingsBox.hidden=false;settingsBox.removeAttribute("hidden");settingsBox.style.setProperty("display","block","important");settingsBox.style.setProperty("visibility","visible","important");settingsBox.style.setProperty("opacity","1","important");settingsContent.hidden=false;settingsContent.removeAttribute("hidden");settingsContent.style.setProperty("display","block","important");settingsContent.style.setProperty("visibility","visible","important");settingsContent.style.setProperty("min-height","55vh","important");panel.scrollTop=0;return;}closeMenu();action()});quickLinks.appendChild(button);
   });
   // Keep account actions in the drawer synchronized with the real Supabase session.
   let fmAuthClient=null;
@@ -457,7 +457,7 @@
   settingsContent.id="fm-settings-content";
   settingsContent.hidden=true;settingsContent.style.cssText="padding:12px;border-top:1px solid #42604d";
   const settingsBack=document.createElement("button");settingsBack.type="button";settingsBack.textContent="← Back to menu";settingsBack.style.cssText="display:block;width:100%;padding:11px 13px;margin:0 0 12px;border:1px solid #587462;border-radius:10px;background:#294735;color:#fff;font:800 13px system-ui;cursor:pointer";
-  settingsBack.addEventListener("click",()=>{const panel=document.getElementById("fm-side-app-nav-panel");if(panel)panel.classList.remove("fm-settings-mode");settingsBox.hidden=true;settingsContent.hidden=true;});
+  settingsBack.addEventListener("click",()=>{const panel=document.getElementById("fm-side-app-nav-panel");if(panel){panel.classList.remove("fm-settings-mode");quickLinks.style.removeProperty("display");panel.insertBefore(settingsBox,quickLinks);}settingsBox.hidden=true;settingsContent.hidden=true;});
   settingsContent.appendChild(settingsBack);
   settingsTitle.addEventListener("click",()=>{settingsContent.hidden=!settingsContent.hidden;settingsTitle.setAttribute("aria-expanded",String(!settingsContent.hidden));settingsTitle.textContent="⚙️ Settings  "+(settingsContent.hidden?"▾":"▴")});
   const settingsIntro=document.createElement("p");
