@@ -352,6 +352,7 @@
   document.body.appendChild(shade);
   shade.addEventListener("click",event=>{if(event.target===shade){shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");}});
   shade.querySelector("#fm-side-app-nav-close").addEventListener("click",()=>{shade.classList.remove("fm-open");document.body.style.overflow="";const t=document.getElementById("fm-side-app-nav-trigger");if(t)t.setAttribute("aria-expanded","false");});
+  const quickLinks=shade.querySelector("#fm-side-quick-links");
   // Customer-only profile entry at the top of the side drawer.
   if(apps[0].match.includes(path)){
     const profile=document.createElement("button");profile.type="button";profile.id="fm-customer-profile-entry";
@@ -362,7 +363,6 @@
     const updateProfileLabel=async()=>{try{const {data:{user}}=await fmAuthClient.auth.getUser();const sub=document.getElementById("fm-customer-profile-subtitle");if(sub)sub.textContent=user?(user.user_metadata?.full_name||user.email||"Signed in"):"Sign in to view your details";}catch(e){}};
     setTimeout(updateProfileLabel,0);fmAuthClient?.auth.onAuthStateChange(()=>setTimeout(updateProfileLabel,0));
   }
-  const quickLinks=shade.querySelector("#fm-side-quick-links");
   // Only Settings remains in this drawer section.
   const quickItems=[["⚙️","Settings",()=>{}]];
   const authMenuButtons={};
