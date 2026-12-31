@@ -263,6 +263,58 @@ header{background:linear-gradient(100deg,#103326 0%,#174d38 100%);color:#f5fbf6}
 
 /* Customer menu ADD buttons: white background, black label, green border */
 .add,.add:hover,.add:focus{background:#ffffff!important;background-image:none!important;border:1.5px solid #1e6349!important;color:#000000!important;-webkit-text-fill-color:#000000!important;box-shadow:none!important}
+
+/* Customer checkout only: replace white surfaces and white text with an attractive pastel palette. */
+#checkoutOverlay .drawer{
+  background:linear-gradient(145deg,#dcefe7 0%,#e8e5f5 52%,#f8e5d2 100%);
+  color:#17231c;
+}
+#checkoutOverlay .drawer-head{
+  background:linear-gradient(100deg,#c9e4d7,#e3ddf1);
+  border-bottom:1px solid #b7cdbf;
+}
+#checkoutOverlay .drawer h2,
+#checkoutOverlay .drawer h3,
+#checkoutOverlay .drawer p,
+#checkoutOverlay .drawer label,
+#checkoutOverlay .drawer span,
+#checkoutOverlay .drawer strong,
+#checkoutOverlay .drawer small,
+#checkoutOverlay .drawer .form-note,
+#checkoutOverlay .drawer .total,
+#checkoutOverlay .drawer #checkoutError,
+#checkoutOverlay .drawer .success-note{
+  color:#17231c!important;
+}
+#checkoutOverlay .drawer .field input,
+#checkoutOverlay .drawer .field textarea,
+#checkoutOverlay .drawer .field select{
+  background:#f4f0fa;
+  color:#17231c;
+  border:1px solid #b8c9bd;
+}
+#checkoutOverlay .drawer .field input::placeholder,
+#checkoutOverlay .drawer .field textarea::placeholder{
+  color:#59665f;
+  opacity:1;
+}
+#checkoutOverlay .drawer .close{
+  background:#d4e6dc;
+  color:#17231c;
+}
+#checkoutOverlay .drawer .menu-btn,
+#checkoutOverlay .drawer .checkout{
+  background:linear-gradient(110deg,#f4bd78,#e9a45d);
+  border:1px solid #bd7d3d;
+  color:#17231c!important;
+  -webkit-text-fill-color:#17231c!important;
+  box-shadow:0 6px 15px #65401c20;
+}
+#checkoutOverlay .drawer .success-note{
+  background:#d9eee0;
+  border:1px solid #9fc9aa;
+}
+
 </style>
 </head>
 <body>
