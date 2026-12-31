@@ -360,7 +360,7 @@
     const button=document.createElement("button");button.type="button";button.className="fm-side-app-link";button.style.cssText="width:100%;text-align:left;cursor:pointer";
     const glyph=document.createElement("span");glyph.className="fm-side-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon;
     const title=document.createElement("span");title.textContent=label;button.append(glyph,title);
-    button.addEventListener("click",()=>{if(label==="Settings"){const box=document.getElementById("fm-app-settings"),content=document.getElementById("fm-settings-content"),panel=document.getElementById("fm-side-app-nav-panel");if(box&&content&&panel){box.hidden=false;content.hidden=false;panel.classList.add("fm-settings-mode");box.scrollIntoView({behavior:"smooth",block:"start"});}return;}closeMenu();action()});quickLinks.appendChild(button);
+    button.addEventListener("click",()=>{if(label==="Settings"){const box=document.getElementById("fm-app-settings"),content=document.getElementById("fm-settings-content"),panel=document.getElementById("fm-side-app-nav-panel");if(box&&content&&panel){box.hidden=false;box.style.display="block";content.hidden=false;content.style.display="block";panel.classList.add("fm-settings-mode");}return;}closeMenu();action()});quickLinks.appendChild(button);
   });
   // Keep account actions in the drawer synchronized with the real Supabase session.
   let fmAuthClient=null;
