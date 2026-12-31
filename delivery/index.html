@@ -18,12 +18,12 @@
 @media(max-width:600px){.jobbuttons .slide-action{flex-basis:100%}.jobbuttons .slide-action span{font-size:14px}.duty-slide{width:auto;min-width:0}.duty-switch{width:82px;height:24px;font-size:8px;padding:1px}.duty-switch input[type=range]::-webkit-slider-thumb{width:18px;height:18px}.duty-switch input[type=range]::-moz-range-thumb{width:16px;height:16px}.duty-slide .slide-action input[type=range]{min-width:52px;width:58px;height:30px}.duty-slide .slide-action input[type=range]::-webkit-slider-thumb{width:26px;height:26px}}
 
 /* Design 9: compact two-tone segmented colours; dimensions intentionally unchanged */
-.duty-switch{background:linear-gradient(90deg,#102f91 0 50%,#d5ddec 50% 100%)!important;color:#111827!important}
+.duty-switch{background:linear-gradient(90deg,#1d4ed8 0 50%,#334155 50% 100%)!important;color:#111827!important}
 .duty-switch span{color:#111827!important;text-shadow:none;letter-spacing:.15px}
 .duty-switch:before,.duty-switch:after{position:absolute;top:50%;transform:translateY(-50%);font-size:8px;line-height:1;z-index:1;pointer-events:none}
-.duty-switch:before{content:"🏍";left:4px;color:#d5ddec}
-.duty-switch:after{content:"🏍";right:4px;color:#52627a}
-.duty-switch input[type=range]::-webkit-slider-thumb{background:#172554;border:1px solid #64748b}
+.duty-switch:before{content:"🏍";left:4px;color:#bfdbfe}
+.duty-switch:after{content:"🏍";right:4px;color:#cbd5e1}
+.duty-switch input[type=range]::-webkit-slider-thumb{background:#0b1220;border:1px solid #334155}
 .duty-switch input[type=range]::-moz-range-thumb{background:#172554;border:1px solid #64748b}
 </style></head><body>
 <header class="top"><div class="brand">FoodMitra<small>DELIVERY PARTNER</small></div><div class="spacer"></div><div id="dutySlide" class="duty-slide hide"><div class="duty-switch" id="dutySwitch"><span id="dutyLabel">OFFLINE</span><input id="dutySlider" type="range" min="0" max="1" step="1" value="0" aria-label="Slide to change online status" onchange="setDutyFromSlider()"></div></div><button id="signOutBtn" class="light hide" onclick="signOut()" style="display:none!important" aria-hidden="true" tabindex="-1">Sign out</button></header>
