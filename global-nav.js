@@ -744,7 +744,7 @@
     body{background:linear-gradient(145deg,#f5f8f5,#edf5ef)!important;color:#000!important}
     body *{color:#000!important}
     body *::before,body *::after{color:#000!important}
-    header,.top{background:#e5f1e8!important;color:#000!important;border-bottom:1px solid #cbdccd!important;box-shadow:0 5px 18px #0000000c!important}
+    header,.top{background:#c9e8ce!important;color:#000!important;border-bottom:1px solid #a9d2b1!important;box-shadow:0 5px 18px #0000000c!important}
     header :is(a,b,strong,small,span),.top :is(a,b,strong,small,span){color:#000!important}
     main,.wrap{color:#000!important}
     main :is(section,article,.card,.panel,.login,.order,.metric,.job,.application,.restaurant,.menu-card,.food-card,.restaurant-card,.profile-card,.dashboard-card,.table-wrap,.form-card,.intro,.rateitem,.empty,.dialog,.reg-dialog){background:#fff!important;color:#000!important;border:1px solid #dce7de!important;box-shadow:0 8px 22px #183c2b0b!important}
@@ -753,13 +753,13 @@
     main a{color:#000!important;text-decoration-color:#15966a}
     main :is(input,select,textarea){background:#fff!important;color:#000!important;border:1px solid #b9cdbd!important}
     main :is(input,select,textarea)::placeholder{color:#000!important;opacity:.65}
-    button,.btn,[type=submit],main button,main .btn,main [type=submit]{background:#dceee1!important;color:#000!important;border:1px solid #a9cbb2!important;box-shadow:0 3px 10px #163b2410!important}
+    button,.btn,[type=submit],main button,main .btn,main [type=submit]{background:#d2efd7!important;color:#000!important;border:1px solid #91c69b!important;box-shadow:0 3px 10px #163b2410!important}
     button *, .btn *,[type=submit] *{color:#000!important}
-    #fm-promo-strip .fm-promo-card{background:#e5f1e8!important;color:#000!important;border:1px solid #cbdccd!important}
+    #fm-promo-strip .fm-promo-card{background:#c9e8ce!important;color:#000!important;border:1px solid #a9d2b1!important}
     #fm-promo-strip .fm-promo-card :is(strong,p,.fm-promo-tag){color:#000!important}
     #fm-side-app-nav-panel,#fm-side-app-nav-panel *,#drawerShade .drawer,#drawerShade .drawer *{color:#000!important}
     #fm-side-app-nav-panel{background:#fff!important}
-    #fm-side-app-nav-panel button,#fm-side-app-nav-panel a,#drawerShade .drawer button,#drawerShade .drawer a{background:#edf5ef!important;color:#000!important}
+    #fm-side-app-nav-panel button,#fm-side-app-nav-panel a,#drawerShade .drawer button,#drawerShade .drawer a{background:#dff1e3!important;color:#000!important}
     table,thead,tbody,tr,th,td{color:#000!important}
   `;
 
