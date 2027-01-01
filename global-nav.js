@@ -469,7 +469,7 @@
   const settingsBack=document.createElement("button");settingsBack.type="button";settingsBack.textContent="← Back to menu";settingsBack.style.cssText="display:block;width:100%;padding:11px 13px;margin:0 0 12px;border:1px solid #587462;border-radius:10px;background:#294735;color:#fff;font:800 13px system-ui;cursor:pointer";
   settingsBack.addEventListener("click",()=>{const panel=document.getElementById("fm-side-app-nav-panel");if(panel){panel.classList.remove("fm-settings-mode");quickLinks.style.removeProperty("display");panel.insertBefore(settingsBox,quickLinks);}settingsBox.hidden=true;settingsContent.hidden=true;});
   settingsContent.appendChild(settingsBack);
-  settingsTitle.addEventListener("click",()=>{settingsContent.hidden=!settingsContent.hidden;settingsTitle.setAttribute("aria-expanded",String(!settingsContent.hidden));settingsTitle.textContent="⚙️ Settings  "+(settingsContent.hidden?"▾":"▴")});
+  settingsTitle.addEventListener("click",()=>{const panel=document.getElementById("fm-side-app-nav-panel");if(panel){panel.classList.remove("fm-settings-mode");quickLinks.style.removeProperty("display");panel.insertBefore(settingsBox,quickLinks);panel.scrollTop=0;}settingsBox.hidden=true;settingsContent.hidden=true;settingsTitle.setAttribute("aria-expanded","false");settingsTitle.textContent="⚙️ Settings  ▾";});
   const settingsIntro=document.createElement("p");
   settingsIntro.textContent="Manage this app on your device and check for the latest version.";
   settingsIntro.style.cssText="font:12px/1.5 system-ui;color:#63746a;margin:4px 0 10px";
@@ -549,7 +549,7 @@
   if(apps[1].match.includes(path)){const restaurantSettings=document.getElementById("settingsPage");if(restaurantSettings){restaurantSettings.classList.remove("page","active");restaurantSettings.id="settingsPage";restaurantSettings.style.display="block";settingsContent.appendChild(restaurantSettings);}}
   if(apps[2].match.includes(path)){const riderPreferences=document.getElementById("riderPreferences");if(riderPreferences){languageLabel.remove();languageSelect.remove();settingsContent.appendChild(riderPreferences);}}
   fmAuthClient?.auth.getSession().then(({data})=>{const signedIn=!!data?.session?.user;settingsSignIn.style.display=signedIn?"none":"block";settingsSignOut.style.display=signedIn?"block":"none";}).catch(()=>{});
-  settingsTitle.hidden=true;
+  settingsTitle.hidden=false;
   settingsBox.append(settingsTitle,settingsContent);
   const drawerPanel=shade.querySelector("#fm-side-app-nav-panel");if(drawerPanel){settingsContent.appendChild(toneBox);drawerPanel.insertBefore(settingsBox,quickLinks);settingsBox.hidden=true;settingsContent.hidden=true;}
   // Do not call the legacy account-loader here: account editing is intentionally inside Settings and the old helper is not defined.
