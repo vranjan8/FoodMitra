@@ -110,6 +110,68 @@ header small{color:#f3c58c!important}
  #bottomNav{border-radius:18px 18px 0 0!important}
 }
 
+
+/* FoodMitra unified visual system inspired by the supplied food SaaS reference */
+:root{
+ --green:#59866a;--green2:#48593d;--orange:#b74014;--cream:#ebf2f0;
+ --ink:#030102;--muted:#66736b;--line:#dce6e1;--white:#ffffff;
+ --fm-sand:#cab8a0;--fm-ochre:#e3a548;--fm-deep:#611106;
+}
+html{background:#ebf2f0}
+body{background:#ebf2f0!important;color:#030102!important}
+header,.top,.app-header,.site-header{background:#48593d!important;color:#fff!important}
+header small,.top small,.brand small{color:#e5eee7!important}
+.hero{background:linear-gradient(118deg,#48593d 0%,#59866a 68%,#b74014 100%)!important;color:#fff!important}
+.hero p,.hero .hint,.hero small{color:#edf3ef!important}
+.panel,.card,.metric,.job,.order-card,.application,.restaurant-card,.food-card,.menu-card,.stat-card,.summary-card{
+ background:#fff!important;border:1px solid #dce6e1!important;
+ box-shadow:0 7px 22px #24382c0c!important;color:#030102;
+}
+.panel h1,.panel h2,.panel h3,.card h1,.card h2,.card h3,
+.job h1,.job h2,.job h3,.application h2,.application h3{color:#48593d}
+button,.btn{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+button.primary,button.green,.primary,.green,.btn-primary,.action-primary{
+ background:#59866a!important;color:#fff!important;border-color:#59866a!important
+}
+button.orange,.orange,.btn-orange,.accent,.cta{
+ background:#b74014!important;color:#fff!important;border-color:#b74014!important
+}
+button.secondary,.secondary,.light,.neutral,.btn-secondary{
+ background:#edf2ef!important;color:#48593d!important;border-color:#d5e1d9!important
+}
+button.danger,.reject,.red{background:#f8e9e5!important;color:#8e2c14!important}
+a{color:#48593d}
+input,select,textarea{
+ background:#fff!important;color:#030102!important;border-color:#d2ded6!important
+}
+input:focus,select:focus,textarea:focus{
+ outline:2px solid #59866a55!important;border-color:#59866a!important
+}
+.tabs button,.tab,.nav-tab{
+ background:#fff!important;color:#48593d!important;border:1px solid #dce6e1!important
+}
+.tabs button.active,.tab.active,.nav-tab.active{
+ background:#48593d!important;color:#fff!important;border-color:#48593d!important
+}
+.pill,.badge,.status{
+ background:#edf2ef!important;color:#48593d!important;border:1px solid #dce6e1
+}
+.drawer,.sidebar,.side-menu,.admin-menu,.modal,.dialog{
+ background:#fff!important;color:#030102!important
+}
+.drawer button,.drawer a,.admin-menu button,.side-menu a,.side-menu button{
+ background:#edf2ef!important;color:#48593d!important
+}
+.empty{background:#fff!important;border-color:#d5e1d9!important;color:#66736b!important}
+.bottom,.bottom-nav,.bottomNav{
+ background:#fff!important;border-color:#dce6e1!important
+}
+.bottom button.active,.bottom-nav button.active,.bottomNav button.active{
+ background:#edf2ef!important;color:#48593d!important
+}
+.metric b,.earning,.price,.amount{color:#48593d}
+hr,.divider{border-color:#dce6e1!important}
+
 </style></head><body>
 <header><div><b>FoodMitra</b><small>RESTAURANT PARTNER</small></div><div style="display:flex;gap:8px;align-items:center"><button id="signOut" class="light hide" onclick="signOut()" aria-hidden="true" tabindex="-1">Sign out</button></div></header>
 <div id="registrationDialog" class="reg-overlay" role="dialog" aria-modal="true" aria-label="Restaurant registration"><section class="reg-dialog"><div class="reg-dialog-head"><strong>Join FoodMitra · Restaurant registration</strong><button type="button" onclick="closeRegistration()" aria-label="Close registration">×</button></div><iframe id="registrationFrame" title="Restaurant registration form" src="../register.html"></iframe></section></div>
