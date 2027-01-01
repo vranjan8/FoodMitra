@@ -53,6 +53,63 @@
 /* Restaurant contrast: never place pale/white text on pale/white surfaces. */
 @media(min-width:800px){.metric{background:#202f46!important;color:#f2f5fb!important;border-color:#ffffff16!important}.metric span{color:#c3cede!important}.metric b{color:#ffd27f!important}}
 #dashboard .metric{background:#202f46!important;color:#f2f5fb!important;border-color:#ffffff16!important}#dashboard .metric span{color:#c3cede!important}#dashboard .metric b{color:#ffd27f!important}.empty{background:#263850!important;color:#edf2fa!important;border-color:#536781!important}.order-details,.order-details *{color:#d2dbea!important}.items{color:#edf2fa!important;border-color:#536781!important}.pill{background:#385b50!important;color:#fff4df!important}.newpill{background:#684b2b!important;color:#fff0d8!important}.menu-row p{color:#c3cede!important}.price{color:#ffd27f!important}.order .hint,.card .hint{color:#c3cede!important}
+
+/* FoodMitra restaurant owner dashboard — approved navy, cream and orange design */
+body{background:#f4f3ef!important;color:#202b3a!important}
+header{background:#17263f!important;border-bottom:1px solid #263a59!important;color:#fff!important}
+header b{color:#fff!important}
+header small{color:#f3c58c!important}
+.wrap{max-width:1180px!important}
+#dashboard .hero{background:linear-gradient(115deg,#17263f 0%,#263d5d 100%)!important;color:#fff!important;border:1px solid #334b6b!important;box-shadow:0 10px 28px #17263f18!important}
+#dashboard .hero h1{color:#fff!important}
+#dashboard .hero p,#dashboard .hero #availabilityText{color:#e7edf5!important}
+#dashboard .hero #availabilityButton{background:#e9783f!important;color:#fff!important}
+#dashboard .hero #fmNotifyButton{background:#fff!important;color:#17263f!important}
+#dashboard .metric{background:#fff!important;color:#202b3a!important;border:1px solid #e4e1da!important;box-shadow:0 4px 14px #17263f0b!important;border-radius:15px!important}
+#dashboard .metric span{color:#687486!important}
+#dashboard .metric b{color:#17263f!important}
+#dashboard .tabs{background:#17263f!important;border:1px solid #263a59!important;box-shadow:0 8px 22px #17263f14!important}
+#dashboard .tabs button{color:#e8edf5!important;background:transparent!important}
+#dashboard .tabs button.active{background:#e9783f!important;color:#fff!important}
+#dashboard .order,#dashboard .card{background:#fff!important;color:#202b3a!important;border:1px solid #e6e2da!important;box-shadow:0 4px 16px #17263f0b!important;border-radius:15px!important}
+#dashboard .order h3,#dashboard .card h2,#dashboard .card b{color:#17263f!important}
+#dashboard .order-details,#dashboard .order-details *{color:#536174!important}
+#dashboard .items{color:#263448!important;border-color:#e8e4dc!important}
+#dashboard .total{color:#17263f!important}
+#dashboard .pill{background:#eaf1ec!important;color:#245c43!important}
+#dashboard .newpill{background:#fff0df!important;color:#a45b1b!important}
+#dashboard .empty{background:#fff!important;color:#687486!important;border:1px dashed #d8d4ca!important}
+#dashboard .menu-row p{color:#687486!important}
+#dashboard .price{color:#b65d2d!important}
+#dashboard input,#dashboard select{background:#fff!important;color:#202b3a!important;border:1px solid #d9d6cf!important}
+#dashboard label{color:#39475a!important}
+#dashboard .primary{background:#e9783f!important;color:#fff!important}
+#dashboard .green{background:#245c43!important;color:#fff!important}
+#dashboard .light{background:#edf0f4!important;color:#26364d!important;border:1px solid #dce2e9!important}
+#dashboard .red{background:#fff0ed!important;color:#a33326!important}
+#bottomNav{background:#17263f!important;border-color:#263a59!important}
+#bottomNav button{color:#e8edf5!important}
+#bottomNav button.active{background:#e9783f!important;color:#fff!important}
+@media(min-width:800px){
+ body{background:#f4f3ef!important}
+ header{padding:14px 30px!important}
+ .wrap{padding:24px 30px 44px!important}
+ #dashboard{grid-template-columns:225px minmax(0,1fr)!important;gap:0 22px!important}
+ #dashboard>.hero,#dashboard>.toolbar,#dashboard>.stats{grid-column:1/-1!important}
+ #dashboard .tabs{background:#17263f!important}
+ #dashboard>.page{grid-column:2!important}
+ #dashboard .order{margin-bottom:14px!important}
+}
+@media(max-width:799px){
+ .wrap{padding:12px 12px 94px!important}
+ #dashboard .hero{border-radius:16px!important;padding:19px!important}
+ #dashboard .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ #dashboard .metric{padding:11px 9px!important}
+ #dashboard .metric span{font-size:11px!important}
+ #dashboard .metric b{font-size:19px!important}
+ #bottomNav{border-radius:18px 18px 0 0!important}
+}
+
 </style></head><body>
 <header><div><b>FoodMitra</b><small>RESTAURANT PARTNER</small></div><div style="display:flex;gap:8px;align-items:center"><button id="signOut" class="light hide" onclick="signOut()" aria-hidden="true" tabindex="-1">Sign out</button></div></header>
 <div id="registrationDialog" class="reg-overlay" role="dialog" aria-modal="true" aria-label="Restaurant registration"><section class="reg-dialog"><div class="reg-dialog-head"><strong>Join FoodMitra · Restaurant registration</strong><button type="button" onclick="closeRegistration()" aria-label="Close registration">×</button></div><iframe id="registrationFrame" title="Restaurant registration form" src="../register.html"></iframe></section></div>
