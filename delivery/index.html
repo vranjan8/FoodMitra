@@ -25,6 +25,36 @@
 .duty-switch:after{content:"🏍";right:4px;color:#cbd5e1}
 .duty-switch input[type=range]::-webkit-slider-thumb{background:#0b1220;border:1px solid #334155}
 .duty-switch input[type=range]::-moz-range-thumb{background:#0b1220!important;border:1px solid #334155!important}
+
+/* FoodMitra rider — matching approved navy, cream and orange dashboard design */
+:root{--green:#17263f;--green2:#243b5d;--orange:#e9783f;--cream:#f4f3ef;--ink:#202b3b;--muted:#687386;--line:#e3e2dc}
+body{background:var(--cream)!important;color:var(--ink)!important}
+.top{background:#17263f!important;color:#fff!important}
+.brand small{color:#d7dfeb!important}
+.light{background:#e9edf3!important;color:#17263f!important}
+.green{background:#243b5d!important;color:#fff!important}
+.orange{background:#e9783f!important;color:#fff!important}
+.hero{background:linear-gradient(115deg,#17263f 0%,#263d60 72%,#e9783f 100%)!important;color:#fff!important}
+.hero p,.hero .hint{color:#e7ebf2!important}
+.panel,.metric,.job{background:#fff!important;border:1px solid #e4e2dc!important;box-shadow:0 7px 22px #17263f0d!important}
+.panel h2,.modalHead h2{color:#17263f!important}
+.metric b,.earning,.rateitem b{color:#243b5d!important}
+.tabs button{background:#fff!important;border:1px solid #e2e0da!important;color:#43516a!important}
+.tabs button.active{background:#17263f!important;color:#fff!important}
+.rateitem{background:#f8f7f3!important;border-color:#e4e2dc!important}
+.job .pill{background:#edf0f5!important;color:#263d60!important}
+.empty{background:#fff!important;border-color:#d9dce2!important;color:#687386!important}
+.bottom{background:#fff!important;border-color:#e3e2dc!important}
+.bottom button.active{background:#e9edf3!important;color:#17263f!important}
+.drawer{background:#fff!important}
+.drawer button,.drawer a{background:#f0f1f3!important;color:#17263f!important}
+.drawer .closeBtn,.modalClose{background:#e9edf3!important;color:#17263f!important}
+.field input,.field select{background:#fff!important;color:#202b3b!important;border-color:#d8dce3!important}
+.slide-action{background:#edf1f6!important;border-color:#b9c6d8!important}
+.slide-action span{color:#17263f!important}
+.duty-switch{background:linear-gradient(90deg,#243b5d 0 50%,#e9783f 50% 100%)!important}
+.duty-switch span{color:#fff!important}
+
 </style></head><body>
 <header class="top"><div class="brand">FoodMitra<small>DELIVERY PARTNER</small></div><div class="spacer"></div><div id="dutySlide" class="duty-slide hide"><div class="duty-switch" id="dutySwitch"><span id="dutyLabel">OFFLINE</span><input id="dutySlider" type="range" min="0" max="1" step="1" value="0" aria-label="Slide to change online status" onchange="setDutyFromSlider()"></div></div><button id="signOutBtn" class="light hide" onclick="signOut()" style="display:none!important" aria-hidden="true" tabindex="-1">Sign out</button></header>
 <main class="wrap">
