@@ -10,6 +10,68 @@
 header{background:linear-gradient(100deg,#0e3024,#1d6045);color:#ffe1d2;padding:17px 20px}.nav{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:25px;font-weight:900}.brand span{color:var(--orange)}a{color:inherit}.back{font-size:13px;color:#ffe0bf;text-decoration:none;font-weight:700}
 main{max-width:960px;margin:34px auto;padding:0 18px;display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;align-items:start}.intro,.form-card{border:1px solid #efdfc8;border-radius:22px;padding:26px;box-shadow:0 12px 32px #6c482015}.intro{background:linear-gradient(145deg,#123b2d,#24714e);color:#ffe1d2;position:sticky;top:20px}.eyebrow{color:#ffd3a4;font-size:11px;letter-spacing:1.8px;font-weight:900}.intro h1{font-size:38px;line-height:1.08;margin:13px 0}.intro p{color:#e0eee6;line-height:1.65;font-size:14px}.steps{padding-left:19px;color:#f9e8d5;font-size:13px;line-height:1.9}.form-card{background:#fffdf8}.form-card h2{margin:0 0 6px;font-size:24px}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}.field{display:block;margin:13px 0}.field span{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;outline-color:var(--green2)}.field textarea{min-height:85px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.submit{width:100%;border:0;border-radius:11px;background:linear-gradient(100deg,#123b2d,#24704d);color:#ffe1d2;padding:14px;font-weight:900;font-size:15px;cursor:pointer;margin-top:8px}.submit:disabled{opacity:.6;cursor:wait}.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}.result{display:none;padding:14px;border-radius:12px;margin-top:14px;font-size:13px;line-height:1.5}.result.ok{display:block;background:#edf7ef;color:#205c35;border:1px solid #cce5d1}.result.err{display:block;background:#fff0ee;color:#9b2820;border:1px solid #f0c5bf}footer{text-align:center;padding:22px;color:#68756e;font-size:12px}
 @media(max-width:720px){main{grid-template-columns:1fr;margin:18px auto}.intro{position:static;padding:22px}.intro h1{font-size:31px}.form-card{padding:20px}.two{grid-template-columns:1fr}.nav{align-items:flex-start}}
+
+/* FoodMitra unified visual system inspired by the supplied food SaaS reference */
+:root{
+ --green:#59866a;--green2:#48593d;--orange:#b74014;--cream:#ebf2f0;
+ --ink:#030102;--muted:#66736b;--line:#dce6e1;--white:#ffffff;
+ --fm-sand:#cab8a0;--fm-ochre:#e3a548;--fm-deep:#611106;
+}
+html{background:#ebf2f0}
+body{background:#ebf2f0!important;color:#030102!important}
+header,.top,.app-header,.site-header{background:#48593d!important;color:#fff!important}
+header small,.top small,.brand small{color:#e5eee7!important}
+.hero{background:linear-gradient(118deg,#48593d 0%,#59866a 68%,#b74014 100%)!important;color:#fff!important}
+.hero p,.hero .hint,.hero small{color:#edf3ef!important}
+.panel,.card,.metric,.job,.order-card,.application,.restaurant-card,.food-card,.menu-card,.stat-card,.summary-card{
+ background:#fff!important;border:1px solid #dce6e1!important;
+ box-shadow:0 7px 22px #24382c0c!important;color:#030102;
+}
+.panel h1,.panel h2,.panel h3,.card h1,.card h2,.card h3,
+.job h1,.job h2,.job h3,.application h2,.application h3{color:#48593d}
+button,.btn{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+button.primary,button.green,.primary,.green,.btn-primary,.action-primary{
+ background:#59866a!important;color:#fff!important;border-color:#59866a!important
+}
+button.orange,.orange,.btn-orange,.accent,.cta{
+ background:#b74014!important;color:#fff!important;border-color:#b74014!important
+}
+button.secondary,.secondary,.light,.neutral,.btn-secondary{
+ background:#edf2ef!important;color:#48593d!important;border-color:#d5e1d9!important
+}
+button.danger,.reject,.red{background:#f8e9e5!important;color:#8e2c14!important}
+a{color:#48593d}
+input,select,textarea{
+ background:#fff!important;color:#030102!important;border-color:#d2ded6!important
+}
+input:focus,select:focus,textarea:focus{
+ outline:2px solid #59866a55!important;border-color:#59866a!important
+}
+.tabs button,.tab,.nav-tab{
+ background:#fff!important;color:#48593d!important;border:1px solid #dce6e1!important
+}
+.tabs button.active,.tab.active,.nav-tab.active{
+ background:#48593d!important;color:#fff!important;border-color:#48593d!important
+}
+.pill,.badge,.status{
+ background:#edf2ef!important;color:#48593d!important;border:1px solid #dce6e1
+}
+.drawer,.sidebar,.side-menu,.admin-menu,.modal,.dialog{
+ background:#fff!important;color:#030102!important
+}
+.drawer button,.drawer a,.admin-menu button,.side-menu a,.side-menu button{
+ background:#edf2ef!important;color:#48593d!important
+}
+.empty{background:#fff!important;border-color:#d5e1d9!important;color:#66736b!important}
+.bottom,.bottom-nav,.bottomNav{
+ background:#fff!important;border-color:#dce6e1!important
+}
+.bottom button.active,.bottom-nav button.active,.bottomNav button.active{
+ background:#edf2ef!important;color:#48593d!important
+}
+.metric b,.earning,.price,.amount{color:#48593d}
+hr,.divider{border-color:#dce6e1!important}
+
 </style>
 </head>
 <body>
